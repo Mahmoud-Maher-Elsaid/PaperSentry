@@ -1,0 +1,5 @@
+{
+  "smoke": {"seed": 231000814, "pub_train": 36, "pub_eval": 16, "sci_train": 96, "sci_eval": 18, "epochs": 1, "batch": 4, "accumulate": 1, "max_length": 96, "patience": 1, "bootstrap": 50},
+  "standard": {"seed": 231000814, "pub_train": 2500, "pub_eval": 0, "sci_train": 0, "sci_eval": 0, "epochs": 2, "epochs_by_kind": {"roles": 2, "bilstm": 8, "verification": 8, "ranking": 4}, "batch": 12, "accumulate": 2, "max_length": 192, "patience": 3, "bootstrap": 2000},
+  "extended": {"seed": 231000814, "pub_train": 12000, "pub_eval": 0, "sci_train": 0, "sci_eval": 0, "epochs": 4, "epochs_by_kind": {"roles": 4, "bilstm": 10, "verification": 10, "ranking": 6}, "batch": 12, "accumulate": 2, "max_length": 224, "patience": 3, "bootstrap": 2000}
+}
