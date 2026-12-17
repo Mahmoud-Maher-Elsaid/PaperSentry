@@ -1,0 +1,1 @@
+{"claims": 103, "max_length": 192, "truncated_inputs": 0, "inputs_with_unk": 2, "unk_tokens": 2, "special_ids": [101, 103, 0, 102, 104], "median_length": 58, "max_observed_length": 180}
