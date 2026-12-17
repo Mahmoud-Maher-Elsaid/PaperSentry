@@ -1,0 +1,21 @@
+{
+  "seed": 231000814,
+  "max_epochs": 100,
+  "patience": 5,
+  "min_delta": 0.001,
+  "batch": 12,
+  "accumulate": 2,
+  "max_length": 192,
+  "dropout": 0.20,
+  "weight_decay": 0.02,
+  "clip_norm": 1.0,
+  "learning_rate": 0.000018,
+  "warmup_epochs": 0.5,
+  "cosine_epochs": 12,
+  "lr_floor": 0.10,
+  "pubmed_label_smoothing": 0.05,
+  "pubmed_ceiling": 12000,
+  "default_budget_minutes": 360,
+  "default_stop_at": "2026-12-18T20:00:00+02:00",
+  "agent_budget": {"initial_docs": 5, "max_docs": 12, "candidate_pool": 12, "rounds": 3}
+}

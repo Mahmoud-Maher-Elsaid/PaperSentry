@@ -1,0 +1,26 @@
+pubmed sentences 29493 abstracts 2500
+  tfidf            recomputed mF1=0.7222 acc=0.8011 reported=0.7222
+  bilstm_context   recomputed mF1=0.7911 acc=0.8461 reported=0.7911
+  bilstm_target    recomputed mF1=0.7167 acc=0.7844 reported=0.7167
+  scibert_context  recomputed mF1=0.8626 acc=0.9148 reported=0.8626
+  scibert_target   recomputed mF1=0.8109 acc=0.8711 reported=0.8109
+scifact claims 300 gold Counter({'SUPPORT': 124, 'NEI': 112, 'CONTRADICT': 64})
+  single                 recomputed mF1=0.4956 dirF1=0.4150 reported=0.4956 predNEI=159
+  single_budget_matched  recomputed mF1=0.4932 dirF1=0.4150 reported=0.4932 predNEI=159
+  without_reranking      recomputed mF1=0.4785 dirF1=0.3953 reported=0.4785 predNEI=164
+  agent                  recomputed mF1=0.5022 dirF1=0.4262 reported=0.5022 predNEI=154
+  classical              recomputed mF1=0.3104 dirF1=0.1643 reported=0.3104 predNEI=210
+  oracle                 recomputed mF1=0.7092 dirF1=0.6136 reported=0.7092 predNEI=119
+  oracle_classical       recomputed mF1=0.3253 dirF1=0.1505 reported=0.3253 predNEI=217
+agent stop reasons Counter({'document_budget': 295, 'conflicting_model_signals': 5})
+agent candidate docs Counter({19: 41, 18: 38, 17: 34, 15: 34, 14: 34, 20: 31, 16: 27, 13: 27, 21: 21, 12: 9, 22: 3, 26: 1})
+agent assessed docs Counter({12: 295, 5: 4, 10: 1})
+agent conflicting 5
+agent!=single on 7 claims; agent correct 3 single correct 2
+agent!=matched on 5 agent correct 3 matched correct 1
+agent action counts [('retrieve', 891), ('rerank', 891), ('select_evidence', 891), ('verify', 891), ('plan_follow_up', 591), ('analyze_claim', 300), ('plan', 300), ('stop', 300)]
+retrieval bm25 R@10 recomputed 0.9295 (n=188) reported 0.9295
+retrieval dense R@10 recomputed 0.9117 (n=188) reported 0.9117
+retrieval hybrid R@10 recomputed 0.9410 (n=188) reported 0.9410
+retrieval hybrid_reranked R@10 recomputed 0.9386 (n=188) reported 0.9386
+single directional confidences: n 141 min 0.502 max 0.886

@@ -1,0 +1,30 @@
+signature results==selection: True c283c5785db6102d8ad8a5ebdfc9f850d8f804aad02660946f4c20af295e60c1
+selection sha matches: True
+prediction pubmed.jsonl True
+prediction scifact.jsonl True
+prediction attribution.json True
+tfidf joblib sha ok: True
+bilstm_context selection.ckpt==index.best: True | file sha ok: True | index sig==record sig: True | best epoch(hist argmax): 3 | file: epoch-0002.pt
+   val macroF1 (selection record) 0.7949 max hist 0.7949
+bilstm_target selection.ckpt==index.best: True | file sha ok: True | index sig==record sig: True | best epoch(hist argmax): 3 | file: epoch-0002.pt
+   val macroF1 (selection record) 0.7234 max hist 0.7234
+scibert_context selection.ckpt==index.best: True | file sha ok: True | index sig==record sig: True | best epoch(hist argmax): 2 | file: epoch-0001.pt
+   val macroF1 (selection record) 0.8668 max hist 0.8668
+scibert_target selection.ckpt==index.best: True | file sha ok: True | index sig==record sig: True | best epoch(hist argmax): 2 | file: epoch-0001.pt
+   val macroF1 (selection record) 0.8192 max hist 0.8192
+classical joblib sha ok: True
+verifier selection.ckpt==index.best: True | file sha ok: True | index sig==record sig: True | best epoch(hist argmax): 3 | file: epoch-0002.pt
+   val macroF1 (selection record) 0.8004 max hist 0.8004
+ranker selection.ckpt==index.best: True | file sha ok: True | index sig==record sig: True | best epoch(hist argmax): 3 | file: epoch-0002.pt
+   val macroF1 (selection record) 0.7898 max hist 0.7898
+data corpus True
+data pubmed_final True
+data scifact_final True
+data pubmed_validation True
+data scifact_validation True
+data pubmed_train True
+data scifact_train True
+config in results: {"seed": 231000814, "pub_train": 2500, "pub_eval": 0, "sci_train": 0, "sci_eval": 0, "epochs": 2, "epochs_by_kind": {"roles": 2, "bilstm": 8, "verification": 8, "ranking": 4}, "batch": 12, "accumulate": 2, "max_length": 192, "patience": 3, "bootstrap": 2000}
+RECOMPUTED signature: c283c5785db6102d8ad8a5ebdfc9f850d8f804aad02660946f4c20af295e60c1
+matches results: True
+matches user fingerprint: True

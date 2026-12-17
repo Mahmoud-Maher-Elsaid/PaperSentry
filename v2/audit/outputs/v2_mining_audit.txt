@@ -1,0 +1,9 @@
+train claims 619 val claims 156 train docs 432 train∩val docs 0 train∩final docs 127
+mined docs 1238 | outside training-linked pool 0 | also linked to a final claim 358
+mined doc is gold evidence for another training claim: 792
+mined doc linked to a near-duplicate/variant training claim: 1 | of which it is that variant's gold evidence: 0
+train verifier 1748 labels {2: 487, 0: 257, 1: 1004} sources {'gold': 748, 'rationale_with_context': 743, 'cited_evidence_absent': 257}
+train ranker 5950 labels {1: 800, 0: 5150} sources {'gold': 800, 'unmarked_cited_sentence': 2683, 'mined_unjudged_sentence': 2467}
+val verifier 229 labels {0: 56, 1: 105, 2: 68} sources {'cited_evidence_absent': 56, 'gold': 173}
+val ranker 831 labels {0: 645, 1: 186} sources {'unmarked_cited_sentence': 645, 'gold': 186}
+mining counts {'near_duplicate_candidates_skipped': 0, 'mined_unjudged_documents': 1238}
