@@ -17,6 +17,28 @@
 
 The whole V2 training charged 172.6 minutes. Each checkpoint, which includes optimiser state, takes 1.3 GB.
 
+## 1b. Measured on the V3 trainer (code-path smoke tests, fold 0, 2026-12-18, bf16)
+
+These are measurements of throughput and memory from smoke runs (2 capped epochs). Their accuracy numbers are not evidence.
+
+| Component | Training examples (fold 0) | Train time per epoch | Full epoch incl. validation + probe | Throughput | Peak reserved VRAM | GPU util (mean) |
+|---|---|---|---|---|---|---|
+| Verifier (B0) | 1,212 pairs | 9.5 s | 12–16 s | 124–127 ex/s | 2.94–3.30 GiB | 68–96% |
+| Verifier (E2, + retrieved NEI) | 2,118 pairs | about 17 s | 23–34 s | 123–125 ex/s | 3.12–3.40 GiB | n/a |
+| Ranker (B0, v2_reference) | 4,225 rows | 26 s | 40–45 s | 158–162 ex/s | 3.50–4.29 GiB | 74–82% |
+| Ranker (E5, exclude_unlabeled) | 2,127 rows | about 13 s | 31–37 s | 155–159 ex/s | 3.36–4.13 GiB | n/a |
+| Held-out evaluation + pipeline (3 conditions, 132 claims) | n/a | n/a | about 90 s per unit | n/a | under 3 GiB | n/a |
+
+- GPU temperature peaked at 80 °C, mean power 109 W. No throttling event was logged.
+- Index build (5,183 abstracts, frozen hybrid): 24.9 s, once per preparation.
+- `best_weights.pt`: 420 MB per component (model state only). Resumable checkpoints (model + AdamW + scheduler) are deleted when the component finishes.
+
+**E1 projection (15 units = 5 folds × 3 seeds), from these measurements:**
+- Expected epochs from V2's selection behaviour: verifier about 10–11 (best epoch ≈ 5 + patience 5); ranker about 6–7 (best epoch ≈ 1–2 + patience 5).
+- Per unit: verifier 11 × 16 s ≈ 3 min, ranker 7 × 45 s ≈ 5 min, evaluation ≈ 1.5 min, giving **≈ 10 min per unit** and **≈ 2.5 h for E1** (range ≈ 2.5–5.5 h if epochs double).
+- Hard ceiling (both components reach 100 epochs in every unit): ≈ 1.7 h per unit, ≈ 26 h for E1. Early stopping makes this implausible but it bounds the worst case.
+- Storage: 15 units × 2 × 420 MB ≈ **12.6 GB** of kept weights, plus ≈ 2.5 GB transient checkpoints per component in progress. 499 GB are free.
+
 ## 2. Per-run estimates for V3
 
 Estimates scale the measurements above. They carry a 1.3× margin for laptop thermal throttling and model loading. **They are estimates, to be replaced by measurements logged in every V3 run.**

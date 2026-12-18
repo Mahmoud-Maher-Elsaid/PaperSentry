@@ -1,0 +1,29 @@
+{
+  "audit": "hard_negatives",
+  "items": 150,
+  "counts": {
+    "missing": 150
+  },
+  "complete": false,
+  "yes_rate_among_decided": null,
+  "yes_rate_wilson95": [
+    0.0,
+    1.0
+  ],
+  "by_source": {
+    "mined_unjudged": {
+      "missing": 50,
+      "wilson95_yes": [
+        0.0,
+        1.0
+      ]
+    },
+    "unmarked_cited": {
+      "missing": 100,
+      "wilson95_yes": [
+        0.0,
+        1.0
+      ]
+    }
+  }
+}

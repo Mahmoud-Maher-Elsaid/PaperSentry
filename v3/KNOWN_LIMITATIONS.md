@@ -41,6 +41,18 @@ These are written before any V3 experiment, so the final report cannot quietly d
 19. **The verified claims are research claims, not real-world ones.** SciFact claims are written by annotators from citation sentences. Real-world health misinformation (Check-COVID, HealthVer) differs in style and difficulty.
 20. **No user study.** There is no evidence that PaperSentry outputs help human fact-checkers.
 
+## Trainer (R6)
+
+23. **Component reuse couples E2–E5 to E1.** Reusing E1's ranker (E2–E4) or verifier (E5) keeps comparisons paired and halves compute, but every E2–E5 result inherits the E1 component's seed variance; E6/E8 retrain all components.
+24. **bf16 training** was adopted after a corrected numerical check (D-031). Its first form was confounded by dropout, which shows that such checks can mislead; the record is environment-specific and training falls back to fp32 if anything changes.
+25. **Retrieved NEI pairs are unjudged** (E2). Some may be unannotated evidence; they are down-weighted (0.35) but not audited. Abstracts linked to any claim in the same Protocol A group are excluded (D-036). In fold 0, 65 of 894 retrieved pairs use an abstract that is gold evidence for some other, ungrouped pool claim; these are kept as plausible NEI for this claim.
+26. **E2 is selected and calibrated on V2-style NEI.** Its inner validation, temperature and held-out pair metrics contain no retrieval-realistic NEI, so only the pipeline metric can register its effect, and early stopping is blind to it. Pre-registered as is; noted for interpretation.
+27. **E6 is chosen on the same outer folds it is evaluated on** (D-033 composition rule), so E6 − B0 in cross-validation is optimistic. Its CV result is reported as exploratory; the confirmatory evaluation (R8) is the unbiased test.
+28. **B0 trains on fewer claims than V2** (about 447 fit claims per fold vs V2's full training split), so B0's absolute numbers are not V2's; comparisons are within V3 only.
+29. **B0's random negative draws are distributionally, not bit-for-bit, identical to V2** (per-claim label/weight/source counts match exactly; V3 seeds per claim-abstract rather than one stream per claim).
+30. **Hard-negative review page reveals the sampling stratum.** In the frozen hard-negative sheet, the field `gold_rationale_same_abstract` is "(none: other abstract)" for every mined item and non-empty for every unmarked item, so a reviewer can tell the two strata apart. The sheet is frozen; the field is needed to judge relevance, so this is disclosed rather than hidden.
+31. **Weights are not bit-reproducible on the GPU.** Measured: the same seed twice gave training losses within 5 × 10⁻⁵ and identical validation and pipeline F1, but different weight hashes (non-deterministic attention backward, #15). Seed-to-seed variation is far larger.
+
 ## Human audits
 
 22. **The audits need a human.** The grouping (50 pairs), hard-negative (150 items) and contradiction (100 items) audits were prepared and frozen by code. The verdicts must come from a human annotator, and with one annotator there is no inter-annotator agreement estimate. Their sample sizes give wide intervals (for example 10/100 has a Wilson 95% CI of 5.5–17.4%).

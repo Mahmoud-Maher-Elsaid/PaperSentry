@@ -1,0 +1,30 @@
+{
+  "audit": "grouping",
+  "items": 50,
+  "counts": {
+    "missing": 50
+  },
+  "complete": false,
+  "yes_rate_among_decided": null,
+  "yes_rate_wilson95": [
+    0.0,
+    1.0
+  ],
+  "by_bin": {
+    "0.55-0.60": {
+      "missing": 10
+    },
+    "0.60-0.65": {
+      "missing": 10
+    },
+    "0.65-0.75": {
+      "missing": 10
+    },
+    "0.75-0.85": {
+      "missing": 10
+    },
+    "0.85-1.01": {
+      "missing": 10
+    }
+  }
+}

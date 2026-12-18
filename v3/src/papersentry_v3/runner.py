@@ -32,7 +32,7 @@ class RunRecorder:
         try:
             import torch
 
-            self.cuda = torch.cuda.is_available()
+            self.cuda = torch.cuda.is_available() and torch.cuda.device_count() > 0
             if self.cuda:
                 torch.cuda.reset_peak_memory_stats()
         except ImportError:

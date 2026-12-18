@@ -1,0 +1,30 @@
+{
+  "audit": "contradictions",
+  "items": 100,
+  "counts": {
+    "missing": 100
+  },
+  "complete": false,
+  "yes_rate_among_decided": null,
+  "yes_rate_wilson95": [
+    0.0,
+    1.0
+  ],
+  "by_rule": {
+    "negate_auxiliary": {
+      "missing": 53,
+      "wilson95_yes": [
+        0.0,
+        1.0
+      ]
+    },
+    "antonym": {
+      "missing": 47,
+      "wilson95_yes": [
+        0.0,
+        1.0
+      ]
+    }
+  },
+  "usable_item_ids": []
+}

@@ -209,3 +209,137 @@
   6. Fold files record whether the reserve was drawn from the current groups.
 - **Accepted:** `seal_pubmed` reads PubMed dev/test sentence text (not labels) solely to exclude overlapping abstracts (D-027). The exclusion of the PubMed sealed slice from training loaders will be enforced when the PubMed loader is written (P1).
 - **Status:** adopted. All three audit samples were regenerated before any verdict was entered, so no frozen sample was replaced after use.
+
+---
+
+## R6: grouping workflow and E1-E5 trainer (2026-12-18)
+
+### D-029 · 2026-12-18 · Grouping threshold and the human review workflow
+- **Context:** an AI-proposed review of the 50 grouping pairs exists (private, git-ignored: `audits/private/grouping.ai_proposed.csv`). It is not a human annotation.
+- **Project lead's decisions:**
+  - τ stays at 0.65;
+  - item 10 is treated as UNSURE, not YES, so under the proposal bin 0.60–0.65 has 2 YES and the D-017 rule does not lower τ;
+  - AI verdicts never go into `human_overlapping`.
+- **Binding rule unchanged:** the official outcome comes only from a human reviewer through D-017 (`confirm-grouping`). If the human finds ≥ 3 overlapping pairs in a below-threshold bin, the rule lowers τ, and that overrides 0.65. Leakage protection is never weakened to avoid this.
+- **UNSURE:** completes an item but never counts towards lowering τ (`protocol.confirm_grouping` counts only `yes`).
+- **Workflow (`review.py`):**
+  1. `review-sheet` writes an offline HTML page that is **blind**: no similarity scores, strata or AI suggestions, so the reviewer is not anchored.
+  2. `review-import` validates the reviewer's CSV, writes only the verdict and notes columns (identifiers re-verified against the frozen digest), refuses AI-proposal files, and records provenance in `protocol/audits/grouping_provenance.json`.
+  3. `review-agreement` then reports human–AI agreement (Cohen's κ) for transparency.
+- **Preservation:** the AI proposal file is kept unchanged, including its original "yes (medium)" for item 10; the lead's override is recorded here.
+- **Status:** adopted. Human verdicts pending.
+
+### D-030 · 2026-12-18 · Defect fixed: B0 ranker supervision did not reproduce V2
+- **Found while implementing R6:** `supervision.ranker_rows(policy="v2_reference")` used every judged sentence at weight 1.0. V2 instead:
+  - samples 4 negatives at weight 0.45 per evidence abstract (unmarked sentences), and per cited abstract of claims without evidence;
+  - uses no negatives from cited non-evidence abstracts of claims that have evidence elsewhere.
+- **Fixed** to mirror `papersentry_v2.inputs.scifact_supervision`, with a regression test comparing per-claim label and weight counts against V2's own function.
+- **Impact:** the `exclude_unlabeled` policy (V3 default) is unchanged. The frozen hard-negative audit sample is unaffected (it is built from sentence statuses, not ranker rows).
+- **Status:** adopted.
+
+### D-031 · 2026-12-18 · Trainer design
+- **Hyperparameters** (`experiments.BASE`, identical to V2 followup-01 so that B0 reproduces V2):
+  - max 100 epochs (a ceiling only), patience 5, min_delta 0.001;
+  - AdamW, weight decay 0.02 on weight matrices only (biases and LayerNorm excluded; within the usual 0.01–0.1 BERT range; V2-validated);
+  - dropout 0.2, gradient clipping at norm 1.0;
+  - linear warmup over 0.5 epoch, then cosine decay to 10% over 12 epochs, held at 10% afterwards;
+  - batch 12 × accumulation 2, maximum length 192.
+- **Class imbalance:** V2's sqrt-inverse effective-frequency weights (clipped 0.65–1.65) for B0. E3 uses inverse effective frequency (clipped 0.5–3.0).
+- **Monitoring:** every epoch logs:
+  - weighted training loss;
+  - validation NLL and macro-F1 (plus ranker recall@3);
+  - a training probe built like validation, and the train–validation gaps;
+  - learning rate, throughput and peak VRAM;
+  - GPU utilisation, temperature and power (`nvidia-smi` sampling).
+
+  The report flags whether the selected epoch comes after the validation-NLL minimum, and the overfitting onset.
+- **Early stopping:** on the pre-registered selection metric. The restored checkpoint is the true best epoch; patience counts epochs without an improvement of at least min_delta.
+- **Resume:** atomic, SHA-256-verified checkpoints of each completed epoch (model, optimiser, scheduler, monitor, history). Epoch-level seeding keeps the data order identical after a resume. A signature over configuration, data identity, seed and precision refuses to resume a changed run (all tested).
+- **Determinism and data:** CUBLAS workspace is configured and deterministic algorithms are requested (`warn_only`: PyTorch's memory-efficient attention backward is not deterministic, KNOWN_LIMITATIONS #15). Data construction is seeded per fold (config seed + fold), so seeds differ only in training stochasticity.
+- **Mixed precision:** the first bf16 check failed: 7.7% mean relative loss deviation against a 5% tolerance, with a 3.4% difference before any update. The cause was dropout masks drawn differently by the bf16 and fp32 attention kernels, not numerics. The check was corrected to run the 10-step trajectory with dropout off, and it now also reports an fp32-vs-fp32 repeat.
+  - Corrected result: logit max |Δ| 0.0049, argmax agreement 1.0, loss deviation 0.03% (repeat 0.0%).
+  - bf16 is used only while this record matches the GPU, torch version and SciBERT revision; otherwise fp32. Regression test added.
+- **Storage:** after a component finishes, its best weights (model state only, about 420 MB, SHA-256 recorded) are kept for reuse and inspection. The resumable checkpoints (with optimiser state) are deleted.
+- **Status:** adopted.
+
+### D-032 · 2026-12-18 · Pipeline evaluation and component reuse (pre-registered before any result)
+- **Pipeline** (identical for all experiments; `experiments.PIPELINE`, `evaluate.pipeline`):
+  - frozen hybrid retrieval returns the top 3 abstracts;
+  - the ranker scores every sentence;
+  - predicted rationale = top-3 sentences with probability ≥ 0.5, or the single best sentence if none passes;
+  - the verifier reads that rationale (V2 span format) and NEI predictions are dropped;
+  - scored with the original SciFact scorer on held-out claims.
+- **Conditions:**
+  - `hybrid` (primary);
+  - `hybrid_reranked`: the top-20 pool reordered by the best ranker sentence (the old reranker, ablation only, D-016);
+  - `oracle_documents`: the claim's cited abstracts (decomposition).
+- **Temperature:** fitted on the inner slice only.
+- **Reuse:** E2–E4 change only the verifier and reuse E1's ranker for the same fold and seed; E5 changes only the ranker and reuses E1's verifier. The runner refuses reuse unless the component configuration digests are identical and the source unit exists. This keeps comparisons paired and halves compute.
+- **Status:** adopted.
+
+### D-033 · 2026-12-18 · Statistics: out-of-fold pooling, paired grouped bootstrap, primary comparisons and the E6 rule
+- **Clarifies EVALUATION_PROTOCOL §11, before any result exists:** "seed-averaged probabilities" cannot apply to the pipeline, because sentence selection differs per seed.
+- **Instead:**
+  - per seed, the held-out predictions of all 5 folds (each pool claim exactly once) are pooled;
+  - the point estimate is the mean ± SD over seeds;
+  - the paired bootstrap resamples Protocol A claim groups (10,000 draws, seed 231000814). In each draw it recomputes the metric from summed counts per seed (F1 never averaged per claim), averages over seeds, and takes the difference between experiments on the same resampled claims.
+- **Verdicts:**
+  - improvement: the CI excludes 0 and the gain is ≥ 0.02;
+  - "reliable but below 0.02": the CI excludes 0 with a smaller gain;
+  - worse;
+  - no reliable difference.
+- **Pre-registered primary comparisons** (supersedes "recorded before E2 runs" in D-010):
+  1. E6 − B0, `pipeline:hybrid:abstract_label_only`, 5 seeds;
+  2. E3 − B0, `directional_error_rate`, 3 seeds;
+  3. E5 − B0, `ranker_recall_at_3`, 3 seeds.
+
+  Everything else is secondary (Holm-corrected) or descriptive.
+- **E6 composition rule:**
+  - A component from E2–E5 enters E6 only if its own primary-metric comparison with B0 has a 95% CI excluding 0 in the favourable direction:
+    - E2: `pipeline:hybrid:abstract_label_only`;
+    - E3: `directional_error_rate`;
+    - E4: `directional_error_rate`, only if its audit is complete;
+    - E5: `ranker_recall_at_3`.
+  - If none qualifies, E6 is not run, and the null result is reported as the Tier 1 outcome.
+- **Status:** adopted.
+
+### D-034 · 2026-12-18 · E5 is pointwise; pairwise/listwise ranking deferred (E5b)
+- **Reason:** under `exclude_unlabeled`, evidence abstracts contain no judged negative sentences: unmarked sentences are unlabelled (D-024). Within-abstract pairs would therefore require treating unlabelled sentences as negatives, which is the very practice E5 tests.
+- **E5 =** unlabelled sentences excluded + selection on inner rationale recall@3, with a pointwise loss.
+- **E5b** (pairwise against judged negatives from the same claim's non-evidence cited abstracts) is deferred until the hard-negative audit reports the rate of relevant unmarked sentences.
+- **Status:** adopted.
+
+### D-035 · 2026-12-18 · E2 definition and a property of its training distribution
+- **E2 (RC1)** adds NEI pairs for every fit claim, all with BM25 top-3 sentences:
+  - judged pairs: cited abstracts without evidence for claims with evidence (weight 0.65, the same as V2's judged NEI);
+  - 2 unjudged pairs per claim: top hybrid-retrieved abstracts not linked to the claim and not near-duplicates of its linked abstracts (weight 0.35, because they may hide unannotated evidence).
+- **Observed in the code-path smoke test (not a result):** in fold 0, judged pairs are rare (12) and retrieved pairs number 894, so NEI becomes the majority verifier class (173 → 1,079 of 2,118 pairs). The sqrt class weights partially compensate. Any E2 effect must be read with this in mind.
+- **Status:** adopted.
+
+### D-036 · 2026-12-18 · Independent review of the R6 trainer: findings and fixes (before any experiment)
+An independent read-only review of the trainer, data paths, statistics, gating and review workflow found the defects below. Each fix has a regression test (`tests/test_training_data.py`, `tests/test_review.py`, `tests/test_trainer.py`).
+
+| ID | Severity | Defect | Fix |
+|---|---|---|---|
+| A1 | High | Epoch seeds were `seed + epoch + 1`, so consecutive pre-registered seeds replayed each other's shuffles shifted by one epoch, understating seed variance. Data seeds `config seed + fold` had the same flaw across folds. | Seeds derived by `paths.derived_seed` (SeedSequence over hashed parts) for epochs and per-fold data. |
+| A2 | Medium | Finished units were skipped on configuration digest only. Reused components were checked on configuration only, not data, precision or folds. `stats` did not check fold identities. After a fold rebuild, stale results or components could be silently reused. | Unit key = configuration + fold identity + precision + index + smoke settings; a mismatching result raises an error instead of being returned or overwritten. Reuse recomputes the component signature on the current data and refuses a mismatch. `stats` refuses smoke results, other configurations, mixed fold identities and differing shared-component signatures. |
+| A3 | Medium | The gate test called real `train()` and would start real GPU training once the gates pass. | Test stubs gates and the unit runner. |
+| A4 | Medium | E2's retrieved NEI could use the gold abstract of a paraphrase or negation in the same Protocol A group (9 pairs in fold 0). | Abstracts linked to any claim of the same group are excluded and counted (`group_linked_skipped`). |
+| A6 | Low | `torch.cuda.is_available()` is True with no visible device. | `precision.cuda_usable()` also requires `device_count() > 0`; applied in `runs` and `runner`. |
+| A7 | Low | Folds became `final` from a free-text `--status` starting with "confirmed". | `final` only from a `confirmation` record written by `confirm-grouping`, which now also requires the `review-import` provenance for the current sheet hash. |
+| A8 | Low | Reproducibility metadata was incomplete; `experiment.json` was overwritten outside the lock. | Per-unit `unit.json` (configuration, unit key, data seed, fold identity, index signature, preparation hash, environment, git commit, source-tree digest, package versions, environment variables). Invocations are appended to `invocations.jsonl` under the lock. |
+| A10 | Low | The review page escaped only `</`; the import wrote the official sheet before verifying it. | All `<` and `>` in embedded data are escaped; the import verifies a staged copy, then replaces the sheet atomically. |
+| (own) | Medium | The frozen grouping sheet lists items by similarity (Spearman ρ = 0.96 between item number and cosine). The review page showed that order and the item numbers, revealing strata. | The page shows items in a fixed shuffled order as "Pair k of N". |
+
+Documented rather than changed: A5 (the hard-negative page reveals the stratum through a frozen field, KNOWN_LIMITATIONS #30), A9 (smoke reuse across epoch caps, docstring corrected), A11 (B0 draws are distributionally identical to V2, #29).
+
+**Statistics amendments, made before any result exists:**
+- (a) The paired bootstrap also resamples training seeds, paired across the two experiments, so the CI reflects seed variance as well as claim sampling.
+- (b) `contradict_recall` (held-out gold CONTRADICT pairs predicted CONTRADICT) is added, so E4's matrix metric is computable.
+
+No evaluation definition was changed after seeing results: none exist.
+
+**Verification after the fixes:**
+- 66 V3 tests pass (also with the GPU hidden).
+- Smoke runs of E1, E2 (reusing E1's ranker under the new identity check) and E5 (reusing E1's verifier) completed on the GPU.
+- **Status:** adopted.

@@ -72,23 +72,39 @@ def mined_sentences(train_rows: list[dict], documents: dict[int, dict], held_out
 
 
 def ranker_rows(sentences: list[Sentence], policy: str, seed: int) -> list[dict]:
+    """Ranker supervision rows.
+
+    exclude_unlabeled (V3 default, D-024): rationale -> positive (1.0); judged_non_rationale -> negative (1.0);
+        unlabeled and mined sentences are never used.
+    v2_reference (B0 only; mirrors papersentry_v2.inputs.scifact_supervision, D-030): rationale -> positive;
+        per evidence abstract 4 sampled unmarked sentences -> negative (0.45); for claims without any evidence,
+        4 sampled sentences per cited abstract -> negative (0.45); cited abstracts without evidence of a claim
+        that has evidence elsewhere contribute no negatives; mined sentences -> negative (0.20).
+    """
     if policy not in RANKER_POLICIES:
         raise ValueError(f"Unknown ranker policy {policy}.")
     rows, by_doc = [], {}
     for s in sentences:
         by_doc.setdefault((s.claim_id, s.doc), []).append(s)
+    has_evidence = {s.claim_id for s in sentences if s.status == "rationale"}
     for (claim_id, _), items in sorted(by_doc.items()):
         rng = random.Random(seed + claim_id)
-        unlabeled = [s for s in items if s.status == "unlabeled"]
+        statuses = {s.status for s in items}
         for s in items:
             if s.status == "rationale":
                 rows.append(asdict(s) | {"label": 1, "weight": 1.0})
-            elif s.status == "judged_non_rationale":
+            elif s.status == "judged_non_rationale" and policy == "exclude_unlabeled":
                 rows.append(asdict(s) | {"label": 0, "weight": 1.0})
             elif s.status == "mined_unjudged" and policy == "v2_reference":
                 rows.append(asdict(s) | {"label": 0, "weight": 0.20})
         if policy == "v2_reference":
-            for s in rng.sample(unlabeled, min(4, len(unlabeled))):
+            if "rationale" in statuses:
+                pool = [s for s in items if s.status == "unlabeled"]
+            elif claim_id not in has_evidence and "judged_non_rationale" in statuses:
+                pool = [s for s in items if s.status == "judged_non_rationale"]
+            else:
+                pool = []
+            for s in rng.sample(pool, min(4, len(pool))):
                 rows.append(asdict(s) | {"label": 0, "weight": 0.45})
     return rows
 

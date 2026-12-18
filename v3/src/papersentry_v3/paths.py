@@ -42,6 +42,18 @@ def digest(value) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+def derived_seed(*parts) -> int:
+    """A 31-bit seed from a SeedSequence over hashed parts: distinct inputs give unrelated random streams.
+
+    Replaces additive seeds (seed + epoch), under which consecutive pre-registered seeds replayed each other's
+    shuffles shifted by one epoch (independent review finding A1).
+    """
+    import numpy as np
+
+    words = [int.from_bytes(hashlib.sha256(str(p).encode()).digest()[:4], "big") for p in parts]
+    return int(np.random.SeedSequence(words).generate_state(1)[0] & 0x7FFFFFFF)
+
+
 def write_protocol(name: str, value) -> Path:
     path = contained("protocol", name)
     write_json(path, value)

@@ -1,0 +1,42 @@
+{
+  "prepared": "2026-12-18T11:28:06.600058+00:00",
+  "asset_revisions": {
+    "scientific": "24f92d32b1bfb0bcaf9ab193ff3ad01e87732fc1",
+    "dense": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "hardware": {
+    "python": "3.11.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "torch_version": "2.7.1+cu128",
+    "torch_cuda_build": "12.8",
+    "cpu_threads": 20,
+    "cuda": true,
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+        "vram_bytes": 8589410304
+      }
+    ],
+    "bf16": true
+  },
+  "precision_environment": {
+    "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "scibert_revision": "24f92d32b1bfb0bcaf9ab193ff3ad01e87732fc1",
+    "bf16_supported": true
+  },
+  "precision_mode": "bf16",
+  "precision_check_passed": true,
+  "retrieval_index_signature": "e9ebc590a65e8b05014c894db5b777f3e45362a4c64c0e412c2b26d64e0e7932",
+  "retrieval_index_documents": 5183,
+  "retrieval_index_build_seconds": 3.8,
+  "folds_digest": {
+    "A": "08c5c69b03187b49e31a4032115900e92268f897013df575f157f935b33afc9c",
+    "B": "7a2cf24202a1196088eb42167a98f914accff2b050499c2808d2d2ad552f7ccc"
+  },
+  "folds_final": {
+    "A": false,
+    "B": false
+  }
+}

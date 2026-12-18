@@ -1,6 +1,8 @@
 # PaperSentry V3: experiment matrix
 
-**Status:** R0–R5 implemented. **No experiment has run.** Readiness per experiment: `python v3/run.py gates`.
+**Status:** R0–R5 and the R6 trainer implemented (E1–E5, `run.py train`). **No experiment has run**; only code-path smoke tests (never evidence). Readiness: `python v3/run.py gates` and `run.py train-status --experiment E1`.
+
+**Component reuse (D-032):** E2–E4 train only the verifier and reuse E1's ranker for the same fold and seed; E5 trains only the ranker and reuses E1's verifier. E1 must therefore finish first, for the same seeds.
 
 **Defaults:**
 - **Initial runs:** Protocol A 5-fold CV × **3 seeds** (15 runs per configuration).
@@ -39,10 +41,10 @@ V3 reimplements its own reference **B0** (the V2 recipe on SciBERT, including V2
 | ID | Configuration (vs B0) | Root cause | Primary metric | Runs | GPU-h | Value | Extra gate |
 |---|---|---|---|---|---|---|---|
 | **E1** | **B0 reference** (verifier + ranker) under the V3 protocol | n/a | All | 15 + 15 | 2.1 | Required first | Core |
-| E2 | M1: retrieval-realistic NEI supervision | RC1 | Pipeline abstract-label F1 | 15 | 1.1 | High | Core |
+| E2 | M1: retrieval-realistic NEI supervision (judged + 2 retrieved unjudged NEI pairs per claim, D-035) | RC1 | Pipeline abstract-label F1 | 15 | 1.1 | High | Core |
 | E3 | M2: class-aware loss + NLL-aware selection | RC2, RC4 | Directional-error rate | 15 | 1.1 | High | Core |
 | E4 | M3: **manually verified** contradiction minimal pairs only | RC2 | CONTRADICT recall; directional errors | 15 | 1.2 | High | Contradiction audit complete |
-| E5 | M5: pairwise/listwise ranker; unmarked sentences unlabelled (`exclude_unlabeled`); recall@3 selection | RC3 | Rationale recall@3 | 15 | 1.5 | High | Hard-negative audit complete |
+| E5 | M5: unmarked sentences unlabelled (`exclude_unlabeled`); recall@3 selection; pointwise loss (pairwise deferred as E5b, D-034) | RC3 | Rationale recall@3 | 15 | 1.5 | High | Hard-negative audit complete |
 | E6 | Best of E2–E5 combined (**shortlisted, 5 seeds**) + B0 re-run at 5 seeds | n/a | Pipeline abstract-label F1 | 25 + 25 | 5.4 | High | Core |
 | E7 | M10: per-fold calibration and abstention on E6 | RC4 | ECE, AURC | post-hoc | 0.2 | High | n/a |
 | E8 | Ablations of E6 (each component removed; **old reranker added back as an arm**) | n/a | Pipeline F1 | 5 × 15 | 5.3 | High | n/a |

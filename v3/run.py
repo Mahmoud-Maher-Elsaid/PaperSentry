@@ -17,7 +17,8 @@ for name, relative in {
         raise ValueError(f"Refusing redirected V3 cache: {target}")
     target.mkdir(parents=True, exist_ok=True)
     os.environ[name] = str(target)
-os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
+os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1",
+                  CUBLAS_WORKSPACE_CONFIG=":4096:8", TOKENIZERS_PARALLELISM="false")
 sys.path[:0] = [str(V3 / "src"), str(ROOT / "v2" / "src"), str(ROOT / "src")]
 
 from papersentry_v3.cli import main  # noqa: E402

@@ -1,0 +1,48 @@
+{
+  "checked": "2026-12-18T11:28:00.239133+00:00",
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "scibert_revision": "24f92d32b1bfb0bcaf9ab193ff3ad01e87732fc1",
+    "bf16_supported": true
+  },
+  "tolerances": {
+    "logit_max_abs": 0.1,
+    "argmax_agreement": 0.95,
+    "loss_mean_rel": 0.05,
+    "steps": 10
+  },
+  "passed": true,
+  "mode": "bf16",
+  "logit_max_abs_diff": 0.00493,
+  "argmax_agreement": 1.0,
+  "loss_mean_rel_diff": 0.0003,
+  "fp32_repeat_mean_rel_diff": 0.0,
+  "fp32_losses": [
+    1.01034,
+    0.92145,
+    0.96328,
+    0.86062,
+    0.76795,
+    0.78259,
+    0.72189,
+    0.68986,
+    0.66684,
+    0.67
+  ],
+  "bf16_losses": [
+    1.01056,
+    0.92139,
+    0.96334,
+    0.86092,
+    0.76817,
+    0.78294,
+    0.72108,
+    0.6898,
+    0.66663,
+    0.66999
+  ],
+  "all_finite": true,
+  "dropout": "disabled during the trajectory, so only numerics differ"
+}

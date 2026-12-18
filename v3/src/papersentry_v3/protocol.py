@@ -6,15 +6,17 @@ Committed outputs (v3/protocol/) contain claim or abstract identifiers, hashes a
 import random
 import re
 from collections import Counter
+from datetime import UTC, datetime
 
 import numpy as np
 
 from papersentry.data.schema import linked_documents, pubmed
-from papersentry.utils.paths import json_lines, local, read_json
+from papersentry.utils.paths import json_lines, local, read_json, sha256
 from papersentry_v3 import audits, contradictions, folds, grouping, seal, supervision
 from papersentry_v3.access import RESERVE, claim_label, shared_corpus, t1_all, training_pool
 from papersentry_v3.paths import (
     EXPLORATORY,
+    PRIVATE_AUDITS,
     PUBMED_TRAIN_RAW,
     PUBMED_USED,
     T1_SCIFACT,
@@ -38,7 +40,12 @@ def _similarity(rows: list[dict]) -> np.ndarray:
     return vectors @ vectors.T
 
 
-def build_groups(threshold: float | None = None, status: str | None = None) -> dict:
+def build_groups(threshold: float | None = None, status: str | None = None,
+                 confirmation: dict | None = None) -> dict:
+    """Build Protocol A/B groups. Only confirm_grouping may pass a confirmation, which is what makes folds final
+    (review finding A7: a free-text status starting with "confirmed" used to finalise folds)."""
+    if confirmation is None and (status or "").strip().lower().startswith("confirmed"):
+        raise PermissionError("Groups are confirmed only by 'confirm-grouping' from a human-imported audit.")
     cfg = config()
     threshold = cfg["embedding_threshold"] if threshold is None else threshold
     rows = t1_all()
@@ -57,6 +64,7 @@ def build_groups(threshold: float | None = None, status: str | None = None) -> d
               "B": {"rules": list(RULES_B), "effective_merges": b["effective_merges"],
                     "assignment": {str(k): v for k, v in sorted(b["assignment"].items())}}}
     result["digest"] = digest({k: result[k] for k in ("threshold", "inputs", "A", "B")})
+    result["confirmation"] = confirmation
     write_protocol("groups.json", result)
     write_protocol("component_audit.json", audit | {"groups_digest": result["digest"]})
     return {"groups": result, "audit": audit}
@@ -101,7 +109,7 @@ def build_folds() -> dict:
         report = folds.balance_report(fold_of, kept_labels, kept, cfg["label_balance_tolerance"])
         result = {"protocol": name, "folds": cfg["folds"], "groups_digest": groups["digest"],
                   "threshold_status": groups["threshold_status"],
-                  "final": groups["threshold_status"].startswith("confirmed"),
+                  "final": bool(groups.get("confirmation")),
                   "reserve_groups_digest": seal.registry()[RESERVE]["groups_digest"],
                   "reserve_drawn_from_current_groups": seal.registry()[RESERVE]["groups_digest"] == groups["digest"],
                   "excluded_reserve_overlap": excluded, "fold_of": {str(i): f for i, f in sorted(fold_of.items())},
@@ -252,6 +260,12 @@ def confirm_grouping() -> dict:
     summary = audits.summarise("grouping")
     if not summary["complete"]:
         raise ValueError("The grouping audit has missing verdicts.")
+    provenance_path = contained("protocol", "audits", "grouping_provenance.json")
+    sheet = PRIVATE_AUDITS / "grouping.csv"
+    if not provenance_path.exists() or read_json(provenance_path).get("official_sheet_sha256") != sha256(sheet):
+        raise PermissionError("The grouping verdicts must come from a human reviewer through 'review-import' "
+                              "(no provenance record for the current sheet).")
+    provenance = read_json(provenance_path)
     cfg = config()
     threshold = read_json(contained("protocol", "groups.json"))["threshold"]
     lowered = [float(name.split("-")[0]) for name, counts in summary["by_bin"].items()
@@ -259,6 +273,9 @@ def confirm_grouping() -> dict:
     new = min([threshold, *lowered])
     status = ("confirmed by grouping audit" if new == threshold
               else f"confirmed by grouping audit (lowered from {threshold} to {new})")
-    build_groups(new, status)
+    build_groups(new, status, confirmation={
+        "rule": "D-017", "confirmed_at": datetime.now(UTC).isoformat(), "reviewer_id": provenance["reviewer_id"],
+        "audit_sheet_sha256": sha256(sheet), "provenance_sha256": sha256(provenance_path),
+        "by_bin": summary["by_bin"], "threshold_before": threshold, "threshold_after": new})
     return {"threshold": new, "status": status, "by_bin": summary["by_bin"], "folds": build_folds(),
             "config_threshold": cfg["embedding_threshold"]}

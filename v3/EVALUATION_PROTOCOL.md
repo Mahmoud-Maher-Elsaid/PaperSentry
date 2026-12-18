@@ -217,7 +217,7 @@ Seed lists are in `v3/config.json`.
 
 **Comparisons:**
 - All comparisons are **paired**: the same folds, claims and seeds, with a grouped paired bootstrap over claim groups (10,000 draws, fixed seed).
-- Seed mean ± SD is reported. The paired bootstrap uses seed-averaged probabilities, with seed spread shown alongside.
+- Per seed, the out-of-fold predictions of all 5 folds are pooled (each pool claim is held out exactly once); seed mean ± SD is reported. The paired bootstrap recomputes each metric from summed counts per seed and averages over seeds (D-033; this replaces "seed-averaged probabilities", which cannot apply when sentence selection differs per seed).
 
 **Pre-registration:**
 - At most 3 primary comparisons are recorded in the decision log before they run.

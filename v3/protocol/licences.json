@@ -58,16 +58,18 @@
   "scibert": {
     "kind": "model",
     "licence": "Apache-2.0 (expected)",
-    "status": "unverified",
-    "source": "allenai/scibert_scivocab_uncased model card",
-    "use": "operator to confirm"
+    "status": "verified",
+    "source": "https://github.com/allenai/scibert/blob/master/LICENSE.txt; https://huggingface.co/allenai/scibert_scivocab_uncased/discussions/1",
+    "use": "operator to confirm",
+    "updated": "2026-12-18T01:03:26.434545+00:00"
   },
   "minilm": {
     "kind": "model",
     "licence": "Apache-2.0 (expected)",
-    "status": "unverified",
-    "source": "sentence-transformers/all-MiniLM-L6-v2 model card",
-    "use": "operator to confirm"
+    "status": "verified",
+    "source": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "use": "operator to confirm",
+    "updated": "2026-12-18T01:03:36.726391+00:00"
   },
   "pubmedbert": {
     "kind": "model",
