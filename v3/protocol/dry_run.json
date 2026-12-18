@@ -1,6 +1,6 @@
 {
   "protocol": "A",
-  "folds_digest": "08c5c69b03187b49e31a4032115900e92268f897013df575f157f935b33afc9c",
+  "folds_digest": "ebb07e8088926f3b768370351d883f0a20e79cdc76a90bd93cfcebfb9d187c2f",
   "folds": [
     {
       "fold": 0,
@@ -8,29 +8,29 @@
       "fit_claims": 447,
       "inner_claims": 79,
       "verifier_pairs_by_source": {
-        "cited_evidence_absent": 173,
-        "gold": 522,
-        "rationale_with_context": 517
+        "gold": 540,
+        "rationale_with_context": 537,
+        "cited_evidence_absent": 179
       },
       "sentence_status_counts": {
-        "judged_non_rationale": 1561,
-        "unlabeled": 2451,
-        "rationale": 566
+        "unlabeled": 2541,
+        "rationale": 577,
+        "judged_non_rationale": 1519
       },
       "ranker_rows": {
-        "exclude_unlabeled": 2127,
-        "v2_reference": 5095
+        "exclude_unlabeled": 2096,
+        "v2_reference": 4302
       },
       "mining": {
         "near_duplicate_skipped": 0,
         "mined_documents": 894,
-        "mined_documents_linked_to_held_out": 26
+        "mined_documents_linked_to_held_out": 28
       },
       "probe_pairs": {
-        "fit_probe": 437,
-        "inner_validation": 128
+        "fit_probe": 475,
+        "inner_validation": 110
       },
-      "held_out_documents_in_fit_links": 12
+      "held_out_documents_in_fit_links": 10
     },
     {
       "fold": 1,
@@ -38,48 +38,48 @@
       "fit_claims": 447,
       "inner_claims": 79,
       "verifier_pairs_by_source": {
-        "gold": 513,
-        "rationale_with_context": 507,
-        "cited_evidence_absent": 182
+        "gold": 516,
+        "rationale_with_context": 511,
+        "cited_evidence_absent": 180
       },
       "sentence_status_counts": {
-        "unlabeled": 2608,
-        "rationale": 558,
-        "judged_non_rationale": 1642
+        "unlabeled": 2470,
+        "rationale": 560,
+        "judged_non_rationale": 1521
       },
       "ranker_rows": {
-        "exclude_unlabeled": 2200,
-        "v2_reference": 5198
+        "exclude_unlabeled": 2081,
+        "v2_reference": 4254
       },
       "mining": {
         "near_duplicate_skipped": 0,
         "mined_documents": 894,
-        "mined_documents_linked_to_held_out": 24
+        "mined_documents_linked_to_held_out": 35
       },
       "probe_pairs": {
-        "fit_probe": 479,
-        "inner_validation": 140
+        "fit_probe": 471,
+        "inner_validation": 134
       },
-      "held_out_documents_in_fit_links": 10
+      "held_out_documents_in_fit_links": 14
     },
     {
       "fold": 2,
-      "held_out_claims": 132,
+      "held_out_claims": 131,
       "fit_claims": 447,
-      "inner_claims": 79,
+      "inner_claims": 80,
       "verifier_pairs_by_source": {
-        "gold": 520,
-        "rationale_with_context": 515,
-        "cited_evidence_absent": 182
+        "cited_evidence_absent": 177,
+        "gold": 539,
+        "rationale_with_context": 534
       },
       "sentence_status_counts": {
-        "unlabeled": 2391,
-        "rationale": 553,
-        "judged_non_rationale": 1619
+        "judged_non_rationale": 1686,
+        "unlabeled": 2493,
+        "rationale": 577
       },
       "ranker_rows": {
-        "exclude_unlabeled": 2172,
-        "v2_reference": 5130
+        "exclude_unlabeled": 2263,
+        "v2_reference": 4274
       },
       "mining": {
         "near_duplicate_skipped": 0,
@@ -87,10 +87,10 @@
         "mined_documents_linked_to_held_out": 43
       },
       "probe_pairs": {
-        "fit_probe": 489,
-        "inner_validation": 123
+        "fit_probe": 464,
+        "inner_validation": 119
       },
-      "held_out_documents_in_fit_links": 12
+      "held_out_documents_in_fit_links": 15
     },
     {
       "fold": 3,
@@ -98,18 +98,18 @@
       "fit_claims": 446,
       "inner_claims": 81,
       "verifier_pairs_by_source": {
-        "gold": 540,
-        "rationale_with_context": 538,
-        "cited_evidence_absent": 179
+        "gold": 549,
+        "rationale_with_context": 545,
+        "cited_evidence_absent": 184
       },
       "sentence_status_counts": {
-        "unlabeled": 2511,
-        "rationale": 578,
-        "judged_non_rationale": 1575
+        "unlabeled": 2476,
+        "rationale": 592,
+        "judged_non_rationale": 1665
       },
       "ranker_rows": {
-        "exclude_unlabeled": 2153,
-        "v2_reference": 5142
+        "exclude_unlabeled": 2257,
+        "v2_reference": 4308
       },
       "mining": {
         "near_duplicate_skipped": 0,
@@ -117,38 +117,38 @@
         "mined_documents_linked_to_held_out": 28
       },
       "probe_pairs": {
-        "fit_probe": 490,
-        "inner_validation": 131
+        "fit_probe": 500,
+        "inner_validation": 123
       },
-      "held_out_documents_in_fit_links": 6
+      "held_out_documents_in_fit_links": 10
     },
     {
       "fold": 4,
-      "held_out_claims": 131,
+      "held_out_claims": 132,
       "fit_claims": 447,
-      "inner_claims": 80,
+      "inner_claims": 79,
       "verifier_pairs_by_source": {
-        "cited_evidence_absent": 180,
-        "gold": 541,
-        "rationale_with_context": 538
+        "gold": 525,
+        "rationale_with_context": 523,
+        "cited_evidence_absent": 180
       },
       "sentence_status_counts": {
-        "judged_non_rationale": 1535,
-        "unlabeled": 2479,
-        "rationale": 581
+        "unlabeled": 2514,
+        "rationale": 559,
+        "judged_non_rationale": 1621
       },
       "ranker_rows": {
-        "exclude_unlabeled": 2116,
-        "v2_reference": 5103
+        "exclude_unlabeled": 2180,
+        "v2_reference": 4268
       },
       "mining": {
         "near_duplicate_skipped": 0,
         "mined_documents": 894,
-        "mined_documents_linked_to_held_out": 30
+        "mined_documents_linked_to_held_out": 32
       },
       "probe_pairs": {
-        "fit_probe": 479,
-        "inner_validation": 130
+        "fit_probe": 449,
+        "inner_validation": 129
       },
       "held_out_documents_in_fit_links": 11
     }

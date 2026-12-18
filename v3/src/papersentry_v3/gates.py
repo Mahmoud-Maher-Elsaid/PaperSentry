@@ -1,7 +1,7 @@
 """Per-experiment readiness gates (DECISION_LOG D-013, D-021). Returns unmet conditions; empty means ready."""
 
 from papersentry.utils.paths import read_json
-from papersentry_v3 import assets, seal
+from papersentry_v3 import assets, protocol, seal
 from papersentry_v3.access import RESERVE
 from papersentry_v3.paths import contained
 
@@ -22,15 +22,15 @@ def _asset_ok(name: str) -> bool:
 
 
 def conditions() -> dict[str, bool]:
-    folds = {p: _json("protocol", f"folds_{p}.json") for p in ("A", "B")}
+    try:
+        fold_checks = protocol.verify_folds()
+    except (OSError, ValueError, KeyError, TypeError):
+        fold_checks = {}
     selfcheck = _json("protocol", "scorer_selfcheck.json")
     return {
-        "folds_A_final_and_balanced": bool(folds["A"] and folds["A"]["final"]
-                                           and folds["A"]["balance"]["label_balance_pass"]
-                                           and folds["A"]["balance"]["group_integrity_pass"]),
-        "folds_B_final_and_intact": bool(folds["B"] and folds["B"]["final"]
-                                         and folds["B"]["balance"]["group_integrity_pass"]),
-        "grouping_audit_complete": _audit_complete("grouping"),
+        "folds_A_final_and_balanced": "A" in fold_checks,
+        "folds_B_final_and_intact": "B" in fold_checks,
+        "grouping_audit_complete": bool(fold_checks),
         "confirmatory_sealed": bool(seal.registry().get("scifact-open") or seal.registry().get(RESERVE)),
         "scorer_selfcheck_passed": bool(selfcheck and selfcheck["passed"]),
         "licence_scifact": assets.usable("scifact"),

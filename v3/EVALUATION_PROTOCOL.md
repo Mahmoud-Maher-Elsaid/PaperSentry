@@ -3,7 +3,7 @@
 **Status:**
 - **Implemented and sealed:** grouping, folds, internal reserve and the PubMed slice (R1–R2, 2026-12-18).
 - **Pending:**
-  - **Folds:** final only after the manual grouping audit (§2.4).
+  - **Folds:** final after validated grouping confirmation (§2.4 and D-037).
   - **SciFact-Open:** not yet downloaded or licensed (§5).
 
 **Rule:** every number reported as *confirmatory* comes from data no PaperSentry version has used for training, selection, calibration, threshold setting, error analysis or design decisions. It is computed **once**, after the final configuration is frozen in the decision log.
@@ -57,6 +57,8 @@ At τ = 0.65 the edges are: lexical 41, negation 23, embedding 370 and documents
 109 A-groups and 118 B-groups contain claims with different labels. That is expected and is the reason for grouping: a claim and its negation (SUPPORT vs CONTRADICT) must not be split. No component needed balance relaxation.
 
 ### 2.4 Manual grouping audit (pre-registered rule, D-017)
+
+**D-037 amendment for this release.** The project lead authorised an AI-only alternative before E1 training. The original human workflow below remains available. The AI workflow validates the original 50-pair manifest, unfilled sheet, archived Claude proposal, blinded Codex pass, and reconciled private CSV. Item 10 and every disagreement are UNSURE. YES and UNSURE add pair-specific must-links to both protocols, including below 0.65. NO leaves existing automated edges intact. The primary cosine threshold remains 0.65 regardless of AI voting patterns. Recomputed folds must pass split integrity checks against the unchanged reserve. AI outputs measure agreement between these two passes and carry no human-annotation status.
 
 **Sample.** 50 claim pairs, 10 per cosine bin: [0.55, 0.60), [0.60, 0.65), [0.65, 0.75), [0.75, 0.85) and [0.85, 1.0]. Pairs already merged lexically, and any pair involving a sealed reserve claim, are excluded.
 

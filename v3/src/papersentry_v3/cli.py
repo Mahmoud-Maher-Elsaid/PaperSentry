@@ -4,14 +4,14 @@ import argparse
 import json
 import logging
 
-from papersentry_v3 import assets, audits, gates, protocol, review, selfcheck
+from papersentry_v3 import ai_review, assets, audits, gates, protocol, review, selfcheck
 from papersentry_v3.paths import contained
 from papersentry_v3.runner import RunRecorder
 
 COMMANDS = ("assets", "licence", "groups", "reserve", "folds", "seal-pubmed", "audit-sheets", "audit-summary",
             "scorer-selfcheck", "dry-run", "gates", "confirm-grouping", "review-sheet", "review-import",
             "review-agreement", "prepare-training", "precision-check", "train", "train-status", "results",
-            "compare", "smoke-clean")
+            "compare", "smoke-clean", "review-ai-grouping", "validate-ai-grouping", "fold-check")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     cli.add_argument("--file", help="review-import: reviewer CSV inside v3/audits/private/")
     cli.add_argument("--reviewer", help="review-import: reviewer ID (initials or role)")
     cli.add_argument("--proposal", help="review-agreement: AI proposal CSV inside v3/audits/private/")
+    cli.add_argument("--ai-assisted", action="store_true", help="confirm-grouping: authorised D-037 alternative")
     cli.add_argument("--experiment", help="train/train-status/results: E1..E5")
     cli.add_argument("--folds", default="0,1,2,3,4", help="train: comma-separated outer folds")
     cli.add_argument("--seeds", default="initial", help="train/results/compare: initial | shortlisted | list")
@@ -35,6 +36,8 @@ def main(argv: list[str] | None = None) -> int:
     cli.add_argument("--right", help="compare: reference experiment")
     cli.add_argument("--metric", default="pipeline:hybrid:abstract_label_only", help="compare: metric")
     args = cli.parse_args(argv)
+    if args.ai_assisted and args.command != "confirm-grouping":
+        cli.error("--ai-assisted applies only to confirm-grouping.")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     for noisy in ("transformers", "urllib3", "filelock"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
@@ -50,7 +53,13 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "folds":
         result = protocol.build_folds()
     elif args.command == "confirm-grouping":
-        result = protocol.confirm_grouping()
+        result = protocol.confirm_grouping(ai_assisted=args.ai_assisted)
+    elif args.command == "review-ai-grouping":
+        result = ai_review.finalise()
+    elif args.command == "validate-ai-grouping":
+        result = ai_review.validate()[0]
+    elif args.command == "fold-check":
+        result = protocol.verify_folds()
     elif args.command == "seal-pubmed":
         entry = protocol.seal_pubmed()
         result = {k: v for k, v in entry.items() if k != "ids"}

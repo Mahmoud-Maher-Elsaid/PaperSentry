@@ -1,270 +1,72 @@
 # PaperSentry V3: E1 final training readiness
 
-**Date:** 2026-12-18. **Base commit:** `f64005e` plus the R6 work described here.
+**Readiness date:** 2026-12-18 (Cairo time)
+**Base commit:** `66e237c17e70b987f5f564fc32f14a845b4f41f6`
+**Status: READY for operator-run initial E1 training.** The bounded engineering smoke runs, validation gates, and regression suites passed. Full E1 research training has **not** been started. The final command appears at the end.
 
-## Verdict: E1 is NOT ready to run
+## Final decisions and audit provenance
 
-**One external blocker remains: the human grouping audit.**
+- Primary similarity threshold remains **0.65**. Item 10 is **UNSURE**.
+- All 50 official pairs were reviewed independently by this AI reviewer, blind to the existing Claude proposal during the first pass. The proposed and independent verdicts were compared only after the first-pass record was fixed. A disagreement becomes UNSURE. The separate final file records rationale, confidence, reviewer provenance, UTC timestamp, and hashes for the original sheet, manifest, and proposal. No AI decision is represented as a human annotation.
+- Final adjudication: **10 YES, 34 NO, 6 UNSURE**. There were 46 exact agreements; four disagreements were conservatively marked UNSURE. The five strata counts (YES/NO/UNSURE) are **1/8/1, 2/7/1, 0/10/0, 1/7/2, 6/2/2**.
+- All YES and UNSURE pairs are protected as must-link relations for leakage control. Automated edges are retained. The AI-only alternative is documented as a transparent amendment in `EVALUATION_PROTOCOL.md` and D-037 in `DECISION_LOG.md`; the original human-audit workflow remains available and the original human sheet is unchanged.
+- The primary threshold was not changed in response to AI votes. The original STANDARD evaluation retains its frozen designation. Any future V3 reuse of that previously evaluated split must be labeled exploratory follow-up, not independent confirmation.
+- The original human audit, Claude proposal, source archives, sealed test set, V2 and STANDARD artifacts remain unchanged. The AI audit and visual review materials remain private and git-ignored.
 
-- The 50 grouping pairs need verdicts from a human team member. An AI proposal exists, but it is not a human annotation; it is stored separately and can never be imported.
-- Until those verdicts exist, the Protocol A/B folds stay provisional (`final: false`), and `run.py train` refuses to start E1.
-- This was verified on the real repository: the command exits with `PermissionError: E1 is not ready: folds_A_final_and_balanced; folds_B_final_and_intact; grouping_audit_complete; …`.
+## Group and fold integrity
 
-**Everything that does not need human approval is done:**
-- The trainer, evaluation and statistics are implemented.
-- An independent review was carried out; every defect it found is fixed and has a regression test.
-- All test suites pass.
-- Smoke runs completed on the GPU, and the measurements below come from them.
+The final 50 records, source hashes, proposal identities, explicit item 10 decision, and required fields passed `validate-ai-grouping`. Both protocols were recalculated and validated before publication. Both have five balanced folds covering the same 658 eligible claims, with fold sizes 131–132 and maximum label deviation 0.0073. There are **zero overlapping claim groups crossing outer or inner train/validation folds** in either protocol. The 117-claim reserve remains intact; no pool claim was removed due to reserve adjacency. Threshold 0.65 and original automated edges are preserved.
 
-**No experiment has been trained.** Smoke runs (2 capped epochs, fold 0 only) check the code path; their accuracy numbers are not results and are not reported as such.
+Fold fingerprints:
 
----
+- Protocol A: `ebb07e8088926f3b768370351d883f0a20e79cdc76a90bd93cfcebfb9d187c2f`
+- Protocol B: `5965b7943f4db94d0feac89b2cbe096231070f8cee18492feb488ea64ac10bd4`
 
-## 1. Final research decisions
+Training preparation, checkpoint reuse, status, and aggregation bind to current fold fingerprints. Stale or unfinished artifacts with a different fingerprint are rejected; no old output is overwritten or deleted.
 
-| Decision | Record |
+## Trainer and experimental protocol
+
+E1 uses the existing SciBERT verifier and evidence ranker, a 100 epoch ceiling, validation early stopping with patience **5** and macro-F1 minimum improvement **0.001**, and restores the best validation-selected checkpoint. AdamW uses learning rate 1.8e-5 and weight decay 0.02 on weight matrices, dropout 0.20, gradient clipping at 1.0, warmup and cosine decay, and class-imbalance-aware loss weights. Each epoch records training and validation losses and macro-F1, generalization gaps, throughput, GPU memory, and device telemetry. Precision is selected only after the environment-specific numerical check.
+
+Initial experiments use 3 pre-registered seeds (231000814–816); finalists use 5 (add 817–818). Model selection uses inner training/validation data. The protocol does not tune on the official development split previously used for final evaluation. Any additional analysis on that previously evaluated split must be labeled exploratory. No research metric is claimed by this readiness check.
+
+## Validation completed
+
+| Gate | Result |
 |---|---|
-| Grouping threshold stays at **τ = 0.65** (project lead) | DECISION_LOG D-029 |
-| Item 10 of the grouping audit is **UNSURE**, not YES (project lead). Under the AI proposal, bin 0.60–0.65 then has 2 YES, below the D-017 trigger of 3, so the proposal supports keeping 0.65 | D-029 |
-| AI verdicts are **never** written to `human_overlapping`. The AI proposal (`audits/private/grouping.ai_proposed.csv`, git-ignored) is kept unchanged, including its original "yes (medium)" for item 10 | D-029 |
-| The binding outcome is the **human** audit through the pre-registered D-017 rule. If the human finds ≥ 3 overlaps in a below-threshold bin, τ is lowered (more merging), overriding 0.65. Leakage protection is never weakened to avoid this | D-017, D-029 |
-| UNSURE completes an item but never counts towards lowering τ | `protocol.confirm_grouping` |
-| B0 reproduces the V2 recipe exactly; a V2-parity defect in the B0 ranker supervision was found and fixed | D-030, D-031 |
-| Pipeline, temperature and component reuse pre-registered before any result | D-032 |
-| Statistics: out-of-fold pooling per seed; paired bootstrap over Protocol A claim groups **and** seeds; 3 primary comparisons and the E6 composition rule pre-registered | D-033, D-036 |
-| E5 is pointwise (pairwise deferred to E5b); E2 defined, with its class-balance property disclosed | D-034, D-035 |
+| AI grouping audit validation | PASS, 50 complete and source hashes verified |
+| Fold integrity | PASS, A and B outer/inner leakage checks, balanced partitions and reserve checks |
+| Scorer self-check | PASS, all 7 built-in checks |
+| Training preparation | PASS, verified local model assets and bf16 precision check |
+| Dry-run | PASS, all five Protocol A fold plans |
+| GPU smoke train and evaluation | PASS, bounded fold 0 / one seed / one capped epoch per component |
+| Resume and checkpoint integrity | PASS, CPU continuous/resumed equivalence and checkpoint SHA guard |
+| V3 tests | PASS, 73 passed |
+| V2 tests | PASS, 26 passed |
+| Original project tests | PASS, 30 passed |
+| Ruff | PASS, repository-wide |
+| E1 launch readiness/status | PASS, zero completed units and no blockers; full E1 was not launched |
+| Independent code review | PASS, no release blocker; reviewer did not access private claim audit material |
 
-## 2. Implemented architecture (all in `v3/src/papersentry_v3/`)
+The GPU smoke was an engineering check only. It ran for 269.8 seconds overall; the verifier and ranker trained 22.10 and 77.49 seconds respectively, with full epoch-plus-validation times of 25.17 and 93.51 seconds. No smoke accuracy or other score is reported as a research result. CPU resume equivalence and GPU bounded smoke are separate checks.
 
-| Module | Role |
-|---|---|
-| `review.py` | Blind offline HTML review page: no scores, strata or AI suggestions, fixed shuffled order. The import validates the reviewer's CSV, refuses AI-proposal files, writes only the verdict and notes columns, re-verifies identifiers on a staged copy, replaces the sheet atomically and writes a provenance record. Also computes human–AI agreement (Cohen's κ) |
-| `experiments.py` | Frozen registry: `BASE` hyperparameters (= V2 followup-01), B0 components, E1–E5 deltas, which component each experiment trains or reuses, configuration and component digests |
-| `data.py` | Per-fold data: outer held-out / fit / inner split (Protocol A groups, reserve excluded), verifier and ranker sets, E2 retrieval-realistic NEI, E4 human-verified contradictions |
-| `supervision.py` | Sentence statuses and ranker policies (`v2_reference` = V2; `exclude_unlabeled`) |
-| `trainer.py` | Monitor (early stopping), class weights, LR schedule, epoch loop, resumable checkpoints, overfitting diagnostics, `fit` / `load` |
-| `precision.py` | fp32-vs-bf16 numerical check; bf16 allowed only with a passing record for this exact environment |
-| `evaluate.py` | Held-out verifier evaluation (temperature fitted on inner claims), ranker recall@3, end-to-end pipeline scored with the original SciFact scorer |
-| `runs.py` | Preparation record, gates, gated training over folds × seeds, component reuse with identity proof, `unit.json` reproducibility records, status |
-| `stats.py` | Results aggregation; paired two-level bootstrap comparisons |
-| `gpu.py` | `nvidia-smi` sampler (utilisation, memory, temperature, power every 5 s) |
-| `retrieval.py` | Frozen STANDARD hybrid index (BM25 + MiniLM), cached in `v3/.cache/index` |
+## Hardware, runtime, and storage
 
-**Output layout** (all git-ignored):
-- Each unit writes to `v3/runs/<exp>/fold-<f>/seed-<s>/`:
-  - `{verifier,ranker}/report.json`, `best_weights.pt` and `supervision.json`;
-  - `evaluation.json` (IDs, labels, logits and per-claim counts only);
-  - `unit.json`.
-- Experiment-level files go to `v3/runs/<exp>/`: `train.log`, `experiment.json`, `invocations.jsonl` and `results_<seeds>.json`.
-- Comparisons go to `v3/runs/comparisons/`.
+Measured environment: RTX 3070 Ti Laptop GPU, 8 GiB VRAM, driver 610.91, CUDA 12.8, PyTorch 2.7.1+cu128, Python 3.11.0. The numerical check passed for bf16 (100% argmax agreement, maximum logit difference 0.00358, relative loss difference 0.057%). Smoke device memory peaked at 4,595 MiB; PyTorch reserved 3.00 GiB for verifier and 3.51 GiB for ranker. GPU temperature reached 76 °C. These measurements were made under other regression workload, so timing may vary.
 
-## 3. Training configuration (B0 = E1; `experiments.BASE`)
+Based on the measured epoch and per-unit evaluation times, initial E1 (15 fold/seed units, verifier plus ranker) is estimated at **about 3.6–6.6 hours** for roughly 6–12 epochs per component, with material hardware and early-stopping variation. This is a planning estimate, not a performance result or a promise. Thirty retained component checkpoints are estimated at about **12.3 GiB**; reserve **at least 18 GiB** for checkpoints and transient files. The workspace had approximately 498 GiB free at measurement time.
 
-| Setting | Value | Justification |
-|---|---|---|
-| Encoder | SciBERT scivocab-uncased, revision `24f92d32…`, SHA-256-verified | Same as V2/STANDARD; offline |
-| Epoch ceiling | 100 (a ceiling, never a target) | Brief; early stopping decides |
-| Early stopping | patience 5, min_delta 0.001, best checkpoint restored | Brief; V2 semantics |
-| Selection metric | verifier: inner macro-F1 (E3: inner NLL); ranker: inner macro-F1 (E5: recall@3) | Pre-registered per experiment |
-| Optimiser | AdamW, lr 1.8e-5; weight decay 0.02 on weight matrices only (no decay on biases or LayerNorm) | V2-validated; within the usual 0.01–0.1 BERT range |
-| Schedule | linear warmup over 0.5 epoch, then cosine decay to 10% over 12 epochs, held at 10% afterwards | V2 |
-| Regularisation | dropout 0.2; gradient clipping at norm 1.0 (non-finite gradient = error) | V2 |
-| Batch | 12 × gradient accumulation 2; max length 192 | Fits 8 GB with margin (peak 4.3 GiB measured) |
-| Class imbalance | sqrt-inverse effective-frequency weights clipped to [0.65, 1.65] (V2); E3: inverse, clipped to [0.5, 3.0]; loss normalised by the group's summed weights | V2 / RC2 |
-| Precision | bf16 autocast for the forward pass; fp32 loss and fp32 evaluation; only after the check passes (§4) | Measured |
-| Seeds | initial 231000814–816 (3); shortlisted adds 817–818 (5) | `config.json`, pre-registered |
-| Determinism | `CUBLAS_WORKSPACE_CONFIG=:4096:8`; deterministic algorithms requested (`warn_only`); SeedSequence-derived epoch and data seeds | Review A1 |
+## Limitations and remaining work
 
-## 4. Early stopping, selection and overfitting design
+The AI-assisted audit is explicitly not human annotation. It covers the authorized 50-pair sample and cannot establish human inter-annotator reliability. Protocol A intentionally permits distinct claim groups from the same abstract, while Protocol B is retained as the stricter sensitivity protocol. Full E1 and all V3 research evaluations remain unrun. Official upstream scorer-script parity is an optional follow-up and was not part of the passed seven-check built-in scorer gate. Separate E4/E5 audit requirements remain relevant to those experiments, not E1. GPU kernels may introduce small nondeterministic numerical variation across runs or environments.
 
-- **Monitor:** tracks the true best value and epoch (strict improvement; ties keep the earlier epoch). Patience counts epochs without an improvement of at least `min_delta` against a separate anchor. Direction-aware, so NLL selection uses min. NaN raises an error.
-- **Every epoch logs:**
-  - weighted training loss;
-  - inner-validation NLL and macro-F1 (plus recall@3 for the ranker);
-  - a training probe built like validation (NLL and F1);
-  - train − validation F1 and validation − train NLL gaps;
-  - learning rate, throughput and peak VRAM;
-  - GPU utilisation, temperature and power.
-- **Each report** records:
-  - the selected epoch and its value, and why training stopped (`early_stopping` or `epoch_ceiling`);
-  - the epoch with minimum validation NLL;
-  - a flag when the selected epoch comes after the NLL minimum (the RC4 pattern);
-  - the overfitting onset epoch;
-  - the gaps at the selected epoch.
-- **Restore and resume:**
-  - The best epoch's weights are restored from an atomic, SHA-256-verified checkpoint.
-  - Resume restores model, optimiser, scheduler, monitor and history, and epoch seeding replays the same data order.
-  - A signature over job, hyperparameters, options, seed, precision and exact data refuses to resume, or to return, a run whose configuration changed.
-  - Tested: an interrupted and resumed run reproduces the uninterrupted loss history.
-- **Mixed-precision check** (`protocol/precision_check.json`):
-  - Method: fp32 vs bf16 forward on 48 real fold-0 pairs, then 10 AdamW steps from identical weights with dropout off.
-  - First version failed: 7.7% loss deviation. The cause was dropout masks drawn differently by the bf16 and fp32 kernels, not numerics. The check was corrected (D-031).
-  - **Result:** max |Δlogit| 0.0049 (tolerance 0.10); argmax agreement 1.0 (≥ 0.95); loss deviation 0.03% (≤ 5%); fp32 repeat 0.0%; all values finite. bf16 passes for this GPU, torch and SciBERT revision; any change falls back to fp32.
+The readiness and public source documentation contain no claim text. The final private audit, dataset content, model weights, checkpoints, and run outputs are excluded from Git. The repository visibility was verified as PRIVATE.
 
-## 5. Leakage safeguards
+## Exact final PowerShell command
 
-| Risk | Safeguard | Verified by |
-|---|---|---|
-| Held-out claims in training, selection or calibration | Outer split by Protocol A groups; inner split by groups inside fit claims; temperature fitted on inner claims only; threshold and k are pre-registered constants | Test `test_fold_partitions_are_disjoint…` (claims and groups disjoint, 658 pool claims); independent review measured 0 overlap in all 5 folds |
-| Sealed internal reserve (117) | `training_pool()` excludes it and raises if unsealed; folds digest checked against groups | Tests; review |
-| Final SciFact dev / SciFact-Open labels | Never read: dev is gated by `EXPLORATORY_ACCESS`; no V3 code path opens it | `sealed.json` hash unchanged (`279dbd34…`) |
-| Paraphrase or negation evidence used as NEI (E2) | Abstracts linked to any claim of the same group excluded | Regression test; fold-0 smoke: 10 skipped |
-| Mining from held-out abstracts | Mining index built from fit-linked abstracts only; held-out-linked hits counted | Review |
-| Stale or reused components from other folds | Reuse recomputes the signature on current data; results keyed by fold identity, precision and index; stats refuse mixed identities | Regression tests (review A2) |
-| AI verdicts entering the official audit | Import refuses AI-proposal files; `confirm-grouping` requires `review-import` provenance matching the current sheet hash; folds become final only through `confirm-grouping` | Regression tests (review A7) |
-| Accidental real training | Gates + current preparation record + GPU; `--max-epochs` only for smoke; smoke isolated in `v3/.cache/smoke`; the gating test cannot launch training | Real refusal observed; regression test (review A3) |
-
-## 6. Test results (run on 2026-12-18 after all fixes)
-
-| Suite | Result |
-|---|---|
-| V3 (`cd v3; pytest`) | **66 passed** (also 66 passed with the GPU hidden) |
-| V2 (`cd v2; pytest`) | **26 passed** |
-| Root / STANDARD (`pytest tests`) | **30 passed** |
-| Ruff (whole repository) | **All checks passed** |
-| STANDARD integrity (`v2/audit/scripts/integrity.py`) | matches results: True; matches fingerprint `c283c578…`: True |
-| V2 checkpoints and IG explanation (SHA-256) | all 7 unchanged (`f71c472d…`, `1ba2e76a…`, `e821c56c…`, `40702103…`, `be562715…`, `8e57cc9e…`, `9ca1e0a5…`) |
-| Official grouping sheet | unchanged (`ba826a66…`, 50 empty verdicts) |
-| Files changed outside `v3/` | none |
-
-## 7. Independent audit results
-
-A separate read-only reviewer (CPU only, no file changes) examined leakage, early stopping, the loss, B0 fidelity, evaluation, statistics, gating, the review workflow and reproducibility. Full findings and fixes are in DECISION_LOG D-036.
-
-**Defects fixed (each with a regression test):**
-- **A1 (high):** consecutive seeds replayed each other's shuffles.
-- **A2:** stale results or components could be silently reused after a fold rebuild.
-- **A3:** the gate test would have launched real training once the gates passed.
-- **A4:** E2 NEI could use a paraphrase's gold abstract.
-- **A6:** a CUDA check accepted no visible device.
-- **A7:** folds could be finalised by free text.
-- **A8:** reproducibility metadata was incomplete.
-- **A10:** page escaping and a non-atomic import.
-- **Own finding:** the review page revealed the similarity order (ρ = 0.96).
-
-**Disclosed, not changed:** see KNOWN_LIMITATIONS #23–31.
-- The hard-negative page reveals the sampling stratum through a frozen field.
-- E2 is selected on V2-style NEI.
-- E6 selection is optimistic in cross-validation.
-- B0 trains on fewer claims than V2.
-- GPU weights are not bit-reproducible.
-
-**Confirmed correct by the reviewer:**
-- 0 claim or group overlap in all folds.
-- Monitor equivalent to V2's `EarlyStop` over 20,000 random sequences.
-- Resume and checkpoint correctness.
-- Loss normalisation, class weights and schedule identical to V2.
-- Scorer input formats and per-claim count sums.
-- Bootstrap pairing and F1 recomputed from counts.
-
-**Reproducibility across seeds (GPU, fold 0, 1 epoch):**
-- The same seed run twice gave training loss 0.92703 vs 0.92708 and identical validation macro-F1 (0.6202) and pipeline F1, but different weight hashes (non-deterministic attention backward).
-- A different seed gave clearly different values (loss 0.984, F1 0.473).
-
-## 8. GPU and storage (measured; details in COMPUTE_BUDGET §1b)
-
-| Component (fold 0) | Examples | Full epoch | Throughput | Peak VRAM |
-|---|---|---|---|---|
-| Verifier B0 | 1,212 | 12–16 s | 125 ex/s | 3.3 GiB |
-| Verifier E2 | 2,118 | 23–34 s | 124 ex/s | 3.4 GiB |
-| Ranker B0 | 4,225 | 40–45 s | 160 ex/s | 4.3 GiB |
-| Ranker E5 | 2,127 | 31–37 s | 157 ex/s | 4.1 GiB |
-| Evaluation per unit | 132 claims | ≈ 90 s | n/a | < 3 GiB |
-
-- GPU utilisation averaged 68–96% during training. Temperature peaked at 80 °C, mean power 109 W.
-- **E1 estimate:** 15 units at ≈ 10 min each gives **≈ 2.5 h** (range 2.5–5.5 h). The 100-epoch hard ceiling would be ≈ 26 h.
-- **Storage:** ≈ 12.6 GB of kept weights for E1, plus ≈ 2.5 GB transient per component in progress; 499 GB free.
-- VRAM peaks at 4.3 of 8 GiB, so the RTX 3070 Ti Laptop GPU has headroom.
-
-## 9. Remaining blockers
-
-| # | Blocker | Who | Blocks |
-|---|---|---|---|
-| 1 | **Human grouping audit (50 pairs)**, then `confirm-grouping` | A human team member (not the AI) | E1–E5 and everything after |
-| 2 | Hard-negative audit (150 items) | Human | E5 |
-| 3 | Contradiction audit (100 items) | Human | E4 |
-| 4 | PubMedBERT / DeBERTa downloads and licences | Operator | E9, E10 |
-| 5 | SciFact-Open download and seal | Operator | C1 |
-
-Only blocker 1 affects E1.
-
-## 10. Operator workflow (PowerShell, from the repository root)
+Run this from PowerShell only when ready to begin the full 15-unit E1 initial-seed experiment. This command was checked against the live E1 gate and does **not** set smoke or epoch limits. It was not executed during this readiness work.
 
 ```powershell
-Set-Location F:\AI\Ran_Project\PaperSentry
-$py = ".\.venv\Scripts\python.exe"
+Set-Location 'F:\AI\Ran_Project\PaperSentry'
+& '.\.venv\Scripts\python.exe' -B v3\run.py train --experiment E1 --seeds initial
 ```
-
-**Step 1: human grouping review** (a team member; the only external gate)
-1. Open `v3\audits\private\grouping_review.html` in any browser. It works offline and contains claim text, so do not share it outside the team.
-2. Answer all 50 pairs: yes / no / unsure. Enter a reviewer ID (initials or role).
-3. Click **Download verdicts CSV** and save `grouping_verdicts.csv` into `v3\audits\private\`.
-
-**Step 2: import and confirm** (state-changing; run once)
-```powershell
-& $py -B v3\run.py review-import --name grouping --file grouping_verdicts.csv --reviewer <ID>
-& $py -B v3\run.py audit-summary --name grouping
-& $py -B v3\run.py confirm-grouping
-& $py -B v3\run.py review-agreement --name grouping --proposal grouping.ai_proposed.csv   # transparency only
-& $py -B v3\run.py gates
-```
-- **Expected:** `review-import` prints the counts and writes `v3\protocol\audits\grouping_provenance.json`. `confirm-grouping` prints the threshold (0.65 unless the rule lowers it) and the rebuilt folds. `gates` shows E1 with no unmet gates.
-- **Failure conditions:**
-  - `PermissionError … AI proposal`: the wrong file was given.
-  - `ValueError … exactly once` or `invalid`: the CSV is incomplete.
-  - `FileExistsError`: the sheet already holds verdicts.
-  - If the rule lowers τ, the folds change. Check that `gates` passes, and read D-020 if the reserve no longer matches the groups.
-
-**Step 3: preparation** (verified on 2026-12-18; about 3 min)
-```powershell
-& $py -B v3\run.py prepare-training
-```
-- **Expected:** `"precision_mode": "bf16"`, `"precision_check_passed": true`, `"folds_final": {"A": true, "B": true}`.
-- **Failure conditions:** a model asset fails SHA-256 verification; `precision_mode` is fp32 (allowed, but training is slower, about 1.5–2×).
-
-**Step 4: training dry run** (verified on 2026-12-18; about 4 min; writes only to `v3\.cache\smoke`)
-```powershell
-& $py -B v3\run.py train --experiment E1 --smoke --max-epochs 2 --folds 0 --seeds 231000814
-& $py -B v3\run.py smoke-clean
-```
-- **Expected:** two verifier epochs and two ranker epochs in the log, then an evaluation summary. Peak VRAM ≤ 4.5 GiB.
-
-**Step 5: E1 training. NOT executed; run only after steps 1–4 succeed:**
-```powershell
-& $py -B v3\run.py train --experiment E1 --seeds initial
-```
-- Trains 5 folds × 3 seeds = 15 units (verifier + ranker each), then evaluates each unit.
-- Expected wall-clock time ≈ 2.5 h (up to ≈ 5.5 h).
-- **Refuses** if any gate is unmet, the preparation is stale, no GPU is visible, or `--max-epochs` is given.
-
-**Monitoring** (in a second window)
-```powershell
-Get-Content v3\runs\E1\train.log -Wait -Tail 20
-nvidia-smi -l 5
-& $py -B v3\run.py train-status --experiment E1
-```
-
-**Resume after an interruption:** rerun the same E1 command.
-- Finished units are skipped; an interrupted component resumes from its last completed epoch.
-- A changed configuration, data or precision raises an error instead of mixing runs. Move the affected unit folder aside to retrain it.
-
-**Validate results** (after all 15 units)
-```powershell
-& $py -B v3\run.py results --experiment E1 --seeds initial
-```
-- **Expected:** `v3\runs\E1\results_initial.json` with mean ± SD per metric and training diagnostics:
-  - stop reasons;
-  - selected epochs;
-  - selected-after-NLL-minimum counts;
-  - train–validation gaps;
-  - peak VRAM.
-- **Check:** `units = 15` and every component `early_stopping` (an `epoch_ceiling` stop needs explanation). Non-finite losses or gradients stop training with an error, so they cannot pass silently.
-- E2–E5 come next (they reuse E1's components for the same folds and seeds). Comparisons use `compare --left E3 --right E1 --metric directional_error_rate`. The 3 primary comparisons are pre-registered in D-033, and the final test set is never touched.
-
-## 11. Exact final PowerShell training command
-
-```powershell
-Set-Location F:\AI\Ran_Project\PaperSentry; & ".\.venv\Scripts\python.exe" -B v3\run.py train --experiment E1 --seeds initial
-```
-
-**Do not run it until the human grouping audit is imported and confirmed** (§10 steps 1–4). Run before that, it exits with `PermissionError` and trains nothing.

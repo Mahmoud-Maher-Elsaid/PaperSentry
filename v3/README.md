@@ -1,6 +1,6 @@
 # PaperSentry V3 (research mode: R0–R5 protocol, R6 trainer implemented)
 
-V3 contains protocol tooling and the gated E1–E5 trainer. **No experiment has been trained**; only code-path smoke tests (never evidence). Training is refused until the human grouping audit finalises the folds: see [docs/E1_FINAL_TRAINING_READINESS.md](docs/E1_FINAL_TRAINING_READINESS.md). STANDARD (`src/`, `artifacts/`) and V2 (`v2/`) are frozen and untouched.
+V3 contains protocol tooling and the gated E1–E5 trainer. D-037 finalises the E1 folds through the authorised AI-assisted grouping review, with the private verification files retained in the originating workspace. See [E1 training readiness](docs/E1_FINAL_TRAINING_READINESS.md) for measured smoke checks and the operator command. STANDARD and V2 remain frozen.
 
 | Document | Purpose |
 |---|---|
@@ -24,10 +24,10 @@ V3 contains protocol tooling and the gated E1–E5 trainer. **No experiment has 
 $py = ".\.venv\Scripts\python.exe"
 & $py -B v3/run.py gates             # readiness per experiment
 & $py -B v3/run.py assets            # verify local assets, write the licence ledger
-& $py -B v3/run.py review-sheet --name grouping                 # blind offline review page (private)
-& $py -B v3/run.py review-import --name grouping --file grouping_verdicts.csv --reviewer <ID>
+& $py -B v3/run.py validate-ai-grouping
+& $py -B v3/run.py fold-check
 & $py -B v3/run.py audit-summary
-& $py -B v3/run.py confirm-grouping  # apply the D-017 rule; finalise folds (needs review-import provenance)
+& $py -B v3/run.py train-status --experiment E1
 & $py -B v3/run.py prepare-training  # assets, index, bf16 check, preparation record
 & $py -B v3/run.py train --experiment E1 --seeds initial        # gated; see docs/E1_FINAL_TRAINING_READINESS.md
 & $py -B v3/run.py licence --name scibert --set verified --source "<where read>"

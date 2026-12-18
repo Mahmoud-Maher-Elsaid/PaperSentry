@@ -12,7 +12,7 @@ import numpy as np
 
 from papersentry.data.schema import linked_documents, pubmed
 from papersentry.utils.paths import json_lines, local, read_json, sha256
-from papersentry_v3 import audits, contradictions, folds, grouping, seal, supervision
+from papersentry_v3 import ai_review, audits, contradictions, folds, grouping, seal, supervision
 from papersentry_v3.access import RESERVE, claim_label, shared_corpus, t1_all, training_pool
 from papersentry_v3.paths import (
     EXPLORATORY,
@@ -40,34 +40,57 @@ def _similarity(rows: list[dict]) -> np.ndarray:
     return vectors @ vectors.T
 
 
-def build_groups(threshold: float | None = None, status: str | None = None,
-                 confirmation: dict | None = None) -> dict:
-    """Build Protocol A/B groups. Only confirm_grouping may pass a confirmation, which is what makes folds final
-    (review finding A7: a free-text status starting with "confirmed" used to finalise folds)."""
-    if confirmation is None and (status or "").strip().lower().startswith("confirmed"):
-        raise PermissionError("Groups are confirmed only by 'confirm-grouping' from a human-imported audit.")
+def _group_digest(groups: dict) -> str:
+    fields = {key: groups[key] for key in ("threshold", "inputs", "A", "B")}
+    if groups.get("confirmation"):
+        fields["confirmation"] = groups["confirmation"]
+    return digest(fields)
+
+
+def build_groups(threshold: float | None = None, status: str | None = None) -> dict:
+    """Build provisional groups; only validated adjudication can finalise them."""
+    if (status or "").strip().lower().startswith("confirmed"):
+        raise PermissionError("Groups are confirmed only by 'confirm-grouping' from a validated audit.")
+    path = contained("protocol", "groups.json")
+    if path.exists() and read_json(path).get("confirmation"):
+        raise PermissionError("Confirmed groups are frozen. Provisional construction cannot overwrite them.")
+    result = _calculate_groups(threshold, status, None, [])
+    _publish_groups(result)
+    return result
+
+
+def _calculate_groups(threshold: float | None, status: str | None, confirmation: dict | None,
+                      protected: list[tuple[int, int]]) -> dict:
     cfg = config()
     threshold = cfg["embedding_threshold"] if threshold is None else threshold
     rows = t1_all()
     labels = {row["id"]: claim_label(row) for row in rows}
     edges = grouping.claim_edges(rows, _similarity(rows), threshold)
-    a = grouping.build_groups(rows, edges, RULES_A)
-    b = grouping.build_groups(rows, edges, RULES_B)
+    rules_a, rules_b = RULES_A, RULES_B
+    if protected:
+        edges["ai_protection"] = protected
+        rules_a = (*rules_a, "ai_protection")
+        rules_b = (*rules_b, "ai_protection")
+    a = grouping.build_groups(rows, edges, rules_a)
+    b = grouping.build_groups(rows, edges, rules_b)
     audit = {name: grouping.component_audit(rows, g["assignment"], edges, rules, labels,
                                             cfg["giant_component_fraction"])
-             for name, g, rules in (("A", a, RULES_A), ("B", b, RULES_B))}
+             for name, g, rules in (("A", a, rules_a), ("B", b, rules_b))}
     result = {"threshold": threshold, "threshold_status": status or cfg["embedding_threshold_status"],
               "inputs": fingerprint(list(T1_SCIFACT)), "embedding_asset": "models/assets.json:dense",
               "edge_counts": {k: len(v) for k, v in edges.items()},
-              "A": {"rules": list(RULES_A), "effective_merges": a["effective_merges"],
+              "A": {"rules": list(rules_a), "effective_merges": a["effective_merges"],
                     "assignment": {str(k): v for k, v in sorted(a["assignment"].items())}},
-              "B": {"rules": list(RULES_B), "effective_merges": b["effective_merges"],
+              "B": {"rules": list(rules_b), "effective_merges": b["effective_merges"],
                     "assignment": {str(k): v for k, v in sorted(b["assignment"].items())}}}
-    result["digest"] = digest({k: result[k] for k in ("threshold", "inputs", "A", "B")})
     result["confirmation"] = confirmation
-    write_protocol("groups.json", result)
-    write_protocol("component_audit.json", audit | {"groups_digest": result["digest"]})
+    result["digest"] = _group_digest(result)
     return {"groups": result, "audit": audit}
+
+
+def _publish_groups(result: dict) -> None:
+    write_protocol("groups.json", result["groups"])
+    write_protocol("component_audit.json", result["audit"] | {"groups_digest": result["groups"]["digest"]})
 
 
 def _groups(name: str) -> dict:
@@ -91,8 +114,21 @@ def build_reserve() -> dict:
 
 
 def build_folds() -> dict:
-    cfg = config()
     groups = read_json(contained("protocol", "groups.json"))
+    out = _calculate_folds(groups)
+    if groups.get("confirmation"):
+        verify_folds(groups, out)
+    for name, result in out.items():
+        write_protocol(f"folds_{name}.json", result)
+    return {name: result["balance"] for name, result in out.items()}
+
+
+def fold_digest(record: dict) -> str:
+    return digest({key: record[key] for key in ("protocol", "groups_digest", "fold_of")})
+
+
+def _calculate_folds(groups: dict) -> dict:
+    cfg = config()
     reserve = seal.sealed_ids(RESERVE)
     if not reserve:
         raise ValueError("Seal the internal reserve before building folds.")
@@ -100,7 +136,7 @@ def build_folds() -> dict:
     labels = {row["id"]: claim_label(row) for row in pool}
     out = {}
     for name in ("A", "B"):
-        assignment = _groups(name)
+        assignment = {int(k): v for k, v in groups[name]["assignment"].items()}
         straddling = {root for i, root in assignment.items() if i in reserve}
         excluded = sorted(i for i in labels if assignment[i] in straddling)
         kept = {i: assignment[i] for i in labels if i not in excluded}
@@ -114,9 +150,8 @@ def build_folds() -> dict:
                   "reserve_drawn_from_current_groups": seal.registry()[RESERVE]["groups_digest"] == groups["digest"],
                   "excluded_reserve_overlap": excluded, "fold_of": {str(i): f for i, f in sorted(fold_of.items())},
                   "balance": report}
-        result["digest"] = digest({k: result[k] for k in ("protocol", "groups_digest", "fold_of")})
-        write_protocol(f"folds_{name}.json", result)
-        out[name] = report
+        result["digest"] = fold_digest(result)
+        out[name] = result
     return out
 
 
@@ -251,12 +286,19 @@ def dry_run() -> dict:
 SUB_THRESHOLD_MIN_YES = 3
 
 
-def confirm_grouping() -> dict:
+def confirm_grouping(ai_assisted: bool = False) -> dict:
     """Apply the pre-registered rule (DECISION_LOG D-017) to the completed grouping audit, then finalise folds.
 
     If at least SUB_THRESHOLD_MIN_YES decided pairs in a below-threshold bin are judged overlapping, the threshold
     is lowered to the lowest such bin's lower edge (more merging, never less) and groups and folds are rebuilt.
     """
+    if ai_assisted:
+        summary, protected = ai_review.validate()
+        if config()["embedding_threshold"] != ai_review.THRESHOLD:
+            raise ValueError("D-037 requires the configured threshold to remain 0.65.")
+        confirmation = _ai_confirmation(summary)
+        return _confirm(ai_review.THRESHOLD, "confirmed by D-037 AI-assisted audit", confirmation, protected)
+
     summary = audits.summarise("grouping")
     if not summary["complete"]:
         raise ValueError("The grouping audit has missing verdicts.")
@@ -266,16 +308,126 @@ def confirm_grouping() -> dict:
         raise PermissionError("The grouping verdicts must come from a human reviewer through 'review-import' "
                               "(no provenance record for the current sheet).")
     provenance = read_json(provenance_path)
-    cfg = config()
-    threshold = read_json(contained("protocol", "groups.json"))["threshold"]
+    existing_groups = read_json(contained("protocol", "groups.json"))
+    threshold = existing_groups["threshold"]
     lowered = [float(name.split("-")[0]) for name, counts in summary["by_bin"].items()
                if float(name.split("-")[1]) <= threshold + 1e-9 and counts.get("yes", 0) >= SUB_THRESHOLD_MIN_YES]
     new = min([threshold, *lowered])
     status = ("confirmed by grouping audit" if new == threshold
               else f"confirmed by grouping audit (lowered from {threshold} to {new})")
-    build_groups(new, status, confirmation={
+    confirmation = {
         "rule": "D-017", "confirmed_at": datetime.now(UTC).isoformat(), "reviewer_id": provenance["reviewer_id"],
         "audit_sheet_sha256": sha256(sheet), "provenance_sha256": sha256(provenance_path),
-        "by_bin": summary["by_bin"], "threshold_before": threshold, "threshold_after": new})
-    return {"threshold": new, "status": status, "by_bin": summary["by_bin"], "folds": build_folds(),
-            "config_threshold": cfg["embedding_threshold"]}
+        "by_bin": summary["by_bin"], "threshold_before": threshold, "threshold_after": new}
+    existing = existing_groups.get("confirmation")
+    if (existing and existing["rule"] == "D-017"
+            and all(existing[key] == confirmation[key] for key in ("audit_sheet_sha256", "provenance_sha256"))):
+        return _confirm(threshold, existing_groups["threshold_status"], existing, [])
+    return _confirm(new, status, confirmation, [])
+
+
+def _ai_confirmation(summary: dict) -> dict:
+    return {"rule": ai_review.RULE, "audit": summary, "threshold_after": ai_review.THRESHOLD}
+
+
+def _check_confirmation(groups: dict) -> None:
+    confirmation = groups["confirmation"]
+    if confirmation["rule"] == ai_review.RULE:
+        summary, protected = ai_review.validate()
+        if (confirmation != _ai_confirmation(summary)
+                or groups["threshold"] != ai_review.THRESHOLD
+                or config()["embedding_threshold"] != ai_review.THRESHOLD):
+            raise ValueError("AI confirmation no longer matches the audit or the authorised threshold.")
+        for name in ("A", "B"):
+            assignment = groups[name]["assignment"]
+            if any(assignment[str(left)] != assignment[str(right)] for left, right in protected):
+                raise ValueError("A protected AI audit pair is split between groups.")
+    elif confirmation["rule"] == "D-017":
+        path = contained("protocol", "audits", "grouping_provenance.json")
+        sheet = contained("audits", "private", "grouping.csv")
+        provenance = read_json(path)
+        if (sha256(path) != confirmation["provenance_sha256"]
+                or sha256(sheet) != confirmation["audit_sheet_sha256"]
+                or provenance.get("official_sheet_sha256") != confirmation["audit_sheet_sha256"]):
+            raise ValueError("The human audit provenance changed after confirmation.")
+    else:
+        raise ValueError("Unknown grouping confirmation rule.")
+
+
+def verify_folds(groups: dict | None = None, records: dict | None = None) -> dict:
+    """Recompute integrity from assignments and verify both outer and inner splits."""
+    groups = groups if groups is not None else read_json(contained("protocol", "groups.json"))
+    records = records if records is not None else {
+        name: read_json(contained("protocol", f"folds_{name}.json")) for name in ("A", "B")}
+    if set(records) != {"A", "B"}:
+        raise ValueError("Both Protocol A and B folds are required.")
+    if (not groups.get("confirmation") or groups["digest"] != _group_digest(groups)
+            or groups["inputs"] != fingerprint(list(T1_SCIFACT))):
+        raise ValueError("Grouping confirmation, digest, or source inputs are invalid.")
+    _check_confirmation(groups)
+    pool = training_pool()
+    labels = {row["id"]: claim_label(row) for row in pool}
+    reserve_entry = seal.registry()[RESERVE]
+    reserve = set(reserve_entry["ids"])
+    if (reserve_entry["content_digest"] != digest({
+            k: v for k, v in reserve_entry.items() if k not in {"sealed_at", "content_digest"}})
+            or reserve_entry["count"] != len(reserve) or reserve_entry["inputs"] != groups["inputs"]):
+        raise ValueError("The sealed reserve registry entry failed integrity validation.")
+    cfg = config()
+    out = {}
+    a_to_b = {}
+    for i, root_a in groups["A"]["assignment"].items():
+        root_b = groups["B"]["assignment"][i]
+        if a_to_b.setdefault(root_a, root_b) != root_b:
+            raise ValueError("Protocol A groups must refine Protocol B groups.")
+    for name, record in records.items():
+        assignment = {int(k): v for k, v in groups[name]["assignment"].items()}
+        if set(assignment) != set(labels) | reserve:
+            raise ValueError(f"Protocol {name} groups do not cover the frozen pool and reserve.")
+        excluded_roots = {assignment[i] for i in reserve}
+        excluded = {i for i in labels if assignment[i] in excluded_roots}
+        fold_of = {int(k): v for k, v in record["fold_of"].items()}
+        if (not record["final"] or record["protocol"] != name or record["folds"] != cfg["folds"]
+                or record["groups_digest"] != groups["digest"] or record["digest"] != fold_digest(record)
+                or set(fold_of) != set(labels) - excluded or set(record["excluded_reserve_overlap"]) != excluded
+                or set(fold_of.values()) != set(range(cfg["folds"]))):
+            raise ValueError(f"Protocol {name} has a stale fold identity or incorrect pool membership.")
+        balance = folds.balance_report(fold_of, {i: labels[i] for i in fold_of},
+                                       {i: assignment[i] for i in fold_of}, cfg["label_balance_tolerance"])
+        if record["balance"] != balance or not balance["group_integrity_pass"] or (
+            name == "A" and not balance["label_balance_pass"]
+        ):
+            raise ValueError(f"Protocol {name} fails group integrity or its required label balance.")
+        for fold in range(cfg["folds"]):
+            by_id = {row["id"]: row for row in pool}
+            held = [by_id[i] for i, f in sorted(fold_of.items()) if f == fold]
+            train = [by_id[i] for i, f in sorted(fold_of.items()) if f != fold]
+            fit, inner = supervision.inner_split(train, assignment, labels, 0.15, cfg["seed"] + fold)
+            held_ids, fit_ids, inner_ids = [{row["id"] for row in part} for part in (held, fit, inner)]
+            held_groups, fit_groups, inner_groups = [{assignment[i] for i in part}
+                                                       for part in (held_ids, fit_ids, inner_ids)]
+            if (fit_ids | inner_ids != {row["id"] for row in train}
+                    or fit_ids & inner_ids or held_ids & (fit_ids | inner_ids)
+                    or held_groups & (fit_groups | inner_groups) or fit_groups & inner_groups):
+                raise ValueError(f"Protocol {name} fold {fold} crosses protected groups.")
+        out[name] = {"digest": record["digest"], "claims": len(fold_of), "excluded_reserve_overlap": len(excluded),
+                     "folds": cfg["folds"], "outer_and_inner_group_overlap": 0, "label_balance_pass":
+                         balance["label_balance_pass"]}
+    return out
+
+
+def _confirm(threshold, status, confirmation, protected) -> dict:
+    existing_path = contained("protocol", "groups.json")
+    if existing_path.exists():
+        existing = read_json(existing_path).get("confirmation")
+        if existing and existing != confirmation:
+            raise PermissionError("An existing grouping confirmation is frozen.")
+    result = _calculate_groups(threshold, status, confirmation, protected)
+    candidates = _calculate_folds(result["groups"])
+    report = verify_folds(result["groups"], candidates)
+    _publish_groups(result)
+    for name, record in candidates.items():
+        write_protocol(f"folds_{name}.json", record)
+    return {"threshold": threshold, "status": status, "confirmation": confirmation, "folds": report,
+            "components": {name: audit["components"] for name, audit in result["audit"].items()},
+            "edge_counts": result["groups"]["edge_counts"]}

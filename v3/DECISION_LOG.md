@@ -343,3 +343,12 @@ No evaluation definition was changed after seeing results: none exist.
 - 66 V3 tests pass (also with the GPU hidden).
 - Smoke runs of E1, E2 (reusing E1's ranker under the new identity check) and E5 (reusing E1's verifier) completed on the GPU.
 - **Status:** adopted.
+### D-037 · 2026-12-18 · Authorised AI-only grouping adjudication
+
+AI_GROUPING_AUTHORIZATION: scifact-grouping-d037
+
+- The project lead authorised two AI passes on the frozen grouping sample, fixed the primary embedding threshold at 0.65, and fixed item 10 as UNSURE. This amendment applies to the V3 grouping audit alone, before real E1 training.
+- Codex locked a first pass based on the pair texts before viewing Claude's archived decisions. YES covers the same proposition or a genuine polarity reversal. NO covers distinct propositions. Disagreements and unresolved pairs are UNSURE. The private reconciliation records both AI sources, confidence, rationale, UTC time, and SHA-256 provenance.
+- Apply YES and UNSURE as explicit must-link edges in both protocols. Keep the original lexical, negation, and embedding edges, plus shared-document edges in Protocol B. AI votes cannot reduce the threshold. The human import and D-017 route remain available as a distinct workflow.
+- Bind the adjudication to fold fingerprints and check both folds before publication. Keep the sealed reserve intact. Any pool claims connected to a reserve component remain excluded. Treat results for previous fold fingerprints as stale without removing stored files.
+- Record this as AI-assisted leakage protection. It supplies neither human annotation nor independent human validation. The hard-negative and contradiction audits retain their original requirements.

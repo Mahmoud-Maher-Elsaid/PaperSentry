@@ -18,6 +18,7 @@ from papersentry.data.schema import LABELS, linked_documents, words
 from papersentry.retrieval.index import BM25
 from papersentry.utils.paths import read_json
 from papersentry_v3 import audits, supervision
+from papersentry_v3 import protocol as split_protocol
 from papersentry_v3.access import claim_label, shared_corpus, training_pool
 from papersentry_v3.paths import PRIVATE_AUDITS, config, contained, derived_seed, digest
 
@@ -34,10 +35,11 @@ class FoldData:
     fit: list[dict]
     inner: list[dict]
     assignment: dict
+    folds_digest: str = ""
 
     @property
     def identity(self) -> dict:
-        return {"fold": self.fold, "held": sorted(r["id"] for r in self.held),
+        return {"fold": self.fold, "folds_digest": self.folds_digest, "held": sorted(r["id"] for r in self.held),
                 "fit": sorted(r["id"] for r in self.fit), "inner": sorted(r["id"] for r in self.inner)}
 
 
@@ -45,7 +47,7 @@ def fold_data(fold: int, protocol: str = "A") -> FoldData:
     cfg = config()
     folds = read_json(contained("protocol", f"folds_{protocol}.json"))
     groups = read_json(contained("protocol", "groups.json"))
-    if folds["groups_digest"] != groups["digest"]:
+    if (folds["groups_digest"] != groups["digest"] or folds["digest"] != split_protocol.fold_digest(folds)):
         raise ValueError("Fold file does not match the current groups.")
     fold_of = {int(k): v for k, v in folds["fold_of"].items()}
     if not 0 <= fold < folds["folds"]:
@@ -58,7 +60,7 @@ def fold_data(fold: int, protocol: str = "A") -> FoldData:
     train = [pool[i] for i, f in sorted(fold_of.items()) if f != fold]
     labels = {r["id"]: claim_label(r) for r in train}
     fit, inner = supervision.inner_split(train, assignment, labels, INNER_FRACTION, cfg["seed"] + fold)
-    return FoldData(fold, held, fit, inner, assignment)
+    return FoldData(fold, held, fit, inner, assignment, folds["digest"])
 
 
 def data_seed(fold: int) -> int:

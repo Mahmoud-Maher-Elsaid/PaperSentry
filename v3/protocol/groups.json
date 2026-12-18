@@ -1,6 +1,6 @@
 {
   "threshold": 0.65,
-  "threshold_status": "provisional-conservative: 0.65 merges more than needed; confirmation pending the manual grouping audit (DECISION_LOG D-017)",
+  "threshold_status": "confirmed by D-037 AI-assisted audit",
   "inputs": {
     "data/processed/standard/scifact_train.jsonl": "d82940d5bf27a0a681feaf3dfb3c4aa8e067f5ac3fbf9382ad78abca811d170c",
     "data/processed/standard/scifact_validation.jsonl": "68b34f6ed41272b78d1d6a4bf47c275fc9d4541ee06030c540d1c8c9fb7d71a0"
@@ -10,18 +10,21 @@
     "lexical": 41,
     "negation": 23,
     "embedding": 370,
-    "documents": 336
+    "documents": 336,
+    "ai_protection": 16
   },
   "A": {
     "rules": [
       "lexical",
       "negation",
-      "embedding"
+      "embedding",
+      "ai_protection"
     ],
     "effective_merges": {
       "lexical": 41,
       "negation": 23,
-      "embedding": 210
+      "embedding": 210,
+      "ai_protection": 5
     },
     "assignment": {
       "0": 0,
@@ -418,7 +421,7 @@
       "696": 696,
       "698": 466,
       "703": 703,
-      "704": 704,
+      "704": 351,
       "705": 705,
       "709": 705,
       "710": 705,
@@ -459,7 +462,7 @@
       "778": 778,
       "779": 778,
       "780": 780,
-      "782": 782,
+      "782": 780,
       "787": 787,
       "788": 787,
       "789": 789,
@@ -599,7 +602,7 @@
       "1033": 618,
       "1034": 1034,
       "1035": 1034,
-      "1036": 1036,
+      "1036": 1034,
       "1037": 1037,
       "1038": 1037,
       "1040": 1040,
@@ -661,9 +664,9 @@
       "1148": 1148,
       "1153": 1153,
       "1156": 1156,
-      "1157": 1157,
-      "1158": 1157,
-      "1159": 1157,
+      "1157": 1156,
+      "1158": 1156,
+      "1159": 1156,
       "1161": 1161,
       "1162": 1162,
       "1164": 1164,
@@ -682,7 +685,7 @@
       "1182": 1182,
       "1183": 1183,
       "1186": 1186,
-      "1188": 1188,
+      "1188": 345,
       "1190": 1190,
       "1193": 1193,
       "1195": 1195,
@@ -806,13 +809,15 @@
       "lexical",
       "negation",
       "embedding",
-      "documents"
+      "documents",
+      "ai_protection"
     ],
     "effective_merges": {
       "lexical": 41,
       "negation": 23,
       "embedding": 210,
-      "documents": 50
+      "documents": 50,
+      "ai_protection": 0
     },
     "assignment": {
       "0": 0,
@@ -1592,5 +1597,63 @@
       "1407": 1407
     }
   },
-  "digest": "9129ab3f33f107d979c8d0404f699edffe72cedd68422ad1e6f0f135a71f6027"
+  "confirmation": {
+    "rule": "D-037",
+    "audit": {
+      "rule": "D-037",
+      "method": "ai-assisted-only",
+      "human_annotations": false,
+      "complete": true,
+      "items": 50,
+      "counts": {
+        "no": 34,
+        "unsure": 6,
+        "yes": 10
+      },
+      "threshold": 0.65,
+      "bin_counts": {
+        "0.55-0.60": {
+          "no": 8,
+          "unsure": 1,
+          "yes": 1
+        },
+        "0.60-0.65": {
+          "unsure": 1,
+          "yes": 2,
+          "no": 7
+        },
+        "0.65-0.75": {
+          "no": 10
+        },
+        "0.75-0.85": {
+          "no": 7,
+          "unsure": 2,
+          "yes": 1
+        },
+        "0.85-1.01": {
+          "yes": 6,
+          "no": 2,
+          "unsure": 2
+        }
+      },
+      "agreement_table": {
+        "NO|NO": 34,
+        "NO|UNSURE": 1,
+        "UNSURE|UNSURE": 2,
+        "UNSURE|YES": 3,
+        "YES|YES": 10
+      },
+      "disagreements": 4,
+      "forced_pair_count": 16,
+      "timestamp_utc": "2026-12-18T12:28:05.851577+00:00",
+      "manifest_identities_digest": "ff99c256d6800808daeb898aecce4dd06818eb8b008575d415df902a989a5902",
+      "manifest_sha256": "afb9ee1ef463bf77f77945a794b0ed42c7bea3f28d1ffe00b3af7f0032580077",
+      "official_sha256": "ba826a66a0d62967b62a072e671ba5a8450404c059184b956d484b22d9793498",
+      "claude_sha256": "77ea06a570b2786748e7be093c913d24aa189769135e08d06de529000cc9da2b",
+      "codex_sha256": "0b7c759d1138422d2952bc60dea8f9a9e257af45946abb489a71b7f82890565a",
+      "final_ai_audit_sha256": "24482729c4699188432a224021f72ff8cb0b39708d2770c0944f0102efdc653c"
+    },
+    "threshold_after": 0.65
+  },
+  "digest": "5e02d16cf72d3bb9088f935007f26e2a27e4b3b988d06be3436127806635358e"
 }

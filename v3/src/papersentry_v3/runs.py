@@ -23,7 +23,7 @@ import torch
 from papersentry.utils.locking import exclusive
 from papersentry.utils.paths import local, read_json, sha256, write_json
 from papersentry.utils.runtime import hardware
-from papersentry_v3 import data, evaluate, experiments, gates, precision, retrieval, trainer
+from papersentry_v3 import data, evaluate, experiments, gates, precision, protocol, retrieval, trainer
 from papersentry_v3.access import shared_corpus
 from papersentry_v3.gpu import GpuSampler
 from papersentry_v3.paths import config, contained, digest
@@ -59,6 +59,7 @@ def _verify_assets() -> dict:
 
 def prepare() -> dict:
     """Verify assets, build the frozen retrieval index, check mixed precision, and record the environment."""
+    protocol.verify_folds()
     revisions = _verify_assets()
     device = "cuda" if precision.cuda_usable() else "cpu"
     started = time.perf_counter()
@@ -118,7 +119,8 @@ def _component(cfg: dict, job: str, fold_data, fold: int, seed: int, folder: Pat
     """
     options = cfg["components"][job]
     sets = _sets(job, options, fold_data, device)
-    identity = data.example_identity(sets["train"] + sets["validation"] + sets["train_probe"])
+    identity = digest({"fold": fold_data.identity,
+                       "examples": data.example_identity(sets["train"] + sets["validation"] + sets["train_probe"])})
     if job in cfg["train"]:
         report = trainer.fit(job, sets, options, folder / job, seed, device, mode, sampler, max_epochs, identity)
         report_extra = {"supervision": sets.get("extra") or sets.get("mining") or {}}
@@ -181,9 +183,15 @@ def run_unit(cfg: dict, fold: int, seed: int, device, mode: str, smoke: bool = F
             return read_json(result_path)
         raise ValueError(f"{folder} holds a result for different folds, precision, index or configuration; "
                          "move it aside before re-running (results are never overwritten silently).")
+    unit_path = folder / "unit.json"
+    if ((unit_path.exists() and read_json(unit_path).get("unit_key") != key)
+            or (not unit_path.exists() and any((folder / job).exists() for job in ("verifier", "ranker")))):
+        raise ValueError(f"{folder} holds an unfinished unit with stale or missing provenance; move it aside "
+                         "before re-running (checkpoints are preserved).")
     started = time.perf_counter()
     preparation = contained("protocol", PREPARATION)
-    write_json(folder / "unit.json", {
+    if not unit_path.exists():
+        write_json(unit_path, {
         "experiment": cfg["experiment"], "fold": fold, "seed": seed, "smoke": smoke, "max_epochs": max_epochs,
         "unit_key": key, "config_digest": cfg["digest"], "config": cfg, "precision": mode,
         "fold_identity": digest(fold_data.identity), "data_seed": data.data_seed(fold),
@@ -265,11 +273,21 @@ def status(experiment: str, smoke: bool = False) -> dict:
     cfg = experiments.resolve(experiment)
     units = []
     for fold in range(config()["folds"]):
+        expected = None
         for seed in config()["seeds"]["shortlisted"]:
             folder = unit_dir(experiment, fold, seed, smoke)
             if not folder.exists():
                 continue
-            entry = {"fold": fold, "seed": seed, "evaluated": (folder / "evaluation.json").exists()}
+            if expected is None:
+                expected = digest(data.fold_data(fold).identity)
+            unit_file = folder / "unit.json"
+            evaluation = folder / "evaluation.json"
+            current = (unit_file.exists() and read_json(unit_file).get("fold_identity") == expected
+                       and (not evaluation.exists() or read_json(evaluation).get("fold_identity") == expected))
+            entry = {"fold": fold, "seed": seed, "evaluated": current and evaluation.exists(), "stale": not current}
+            if not current:
+                units.append(entry)
+                continue
             for job in ("verifier", "ranker"):
                 report = folder / job / "report.json"
                 if report.exists():

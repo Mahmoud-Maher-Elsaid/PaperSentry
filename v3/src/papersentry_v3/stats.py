@@ -17,8 +17,8 @@ import numpy as np
 
 from papersentry.data.schema import LABELS
 from papersentry.utils.paths import read_json, write_json
-from papersentry_v3 import evaluate, experiments
-from papersentry_v3.paths import config, contained
+from papersentry_v3 import data, evaluate, experiments, protocol
+from papersentry_v3.paths import config, contained, digest
 from papersentry_v3.runs import seeds, unit_dir
 
 DRAWS = 10_000
@@ -29,8 +29,10 @@ LOWER_IS_BETTER = {"directional_error_rate"}
 
 def _units(experiment: str, seed_list: list[int]) -> dict:
     """Completed, non-smoke units produced by the CURRENT configuration, all on one set of fold identities."""
+    protocol.verify_folds()
     expected = experiments.resolve(experiment)["digest"]
-    out, identities = {}, {}
+    identities = {fold: digest(data.fold_data(fold).identity) for fold in range(config()["folds"])}
+    out = {}
     for seed in seed_list:
         for fold in range(config()["folds"]):
             path = unit_dir(experiment, fold, seed) / "evaluation.json"
@@ -39,8 +41,8 @@ def _units(experiment: str, seed_list: list[int]) -> dict:
             unit = read_json(path)
             if unit.get("smoke") or unit.get("config_digest") != expected:
                 raise ValueError(f"{path} is a smoke result or comes from a different configuration.")
-            if identities.setdefault(fold, unit["fold_identity"]) != unit["fold_identity"]:
-                raise ValueError(f"{experiment} fold {fold}: units were evaluated on different fold contents.")
+            if identities[fold] != unit.get("fold_identity"):
+                raise ValueError(f"{experiment} fold {fold}: result was evaluated on stale fold contents.")
             out[(fold, seed)] = unit
     return out
 

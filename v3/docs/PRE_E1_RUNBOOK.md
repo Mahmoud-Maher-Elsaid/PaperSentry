@@ -1,6 +1,6 @@
 # PaperSentry V3: pre-E1 runbook
 
-> **Superseded in part (2026-12-18, later the same day).** The "no E1 training command exists" finding below is no longer true: the R6 trainer has since been implemented, reviewed and smoke-tested (DECISION_LOG D-029–D-036). The current operator workflow, blockers and exact commands are in [E1_FINAL_TRAINING_READINESS.md](E1_FINAL_TRAINING_READINESS.md). Gate and audit steps here remain valid, except that grouping verdicts must now be entered through `review-sheet` / `review-import` (required by `confirm-grouping`).
+> **Historical runbook.** D-037 completed the authorised AI-assisted grouping route for this release. Use [E1 final training readiness](E1_FINAL_TRAINING_READINESS.md) for the active verification and training commands. The earlier steps below document the provisional workflow and the separate human-audit route.
 
 **Prepared:** 2026-12-18, against commit `f64005e` plus these uncommitted operator changes:
 - `v3/protocol/licences.json`: SciBERT and MiniLM recorded as `verified`;

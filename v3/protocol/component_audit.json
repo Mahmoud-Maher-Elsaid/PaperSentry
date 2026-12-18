@@ -1,13 +1,13 @@
 {
   "A": {
     "claims": 775,
-    "components": 501,
-    "singletons": 302,
+    "components": 496,
+    "singletons": 294,
     "size_histogram": {
-      "1": 302,
-      "2": 151,
+      "1": 294,
+      "2": 153,
       "3": 30,
-      "4": 13,
+      "4": 14,
       "5": 3,
       "6": 1,
       "8": 1
@@ -21,7 +21,8 @@
         "documents": 1,
         "mixed_labels": true,
         "edges_by_rule": {
-          "embedding": 18
+          "embedding": 18,
+          "ai_protection": 1
         }
       },
       {
@@ -79,7 +80,8 @@
         "documents": 1,
         "mixed_labels": false,
         "edges_by_rule": {
-          "embedding": 6
+          "embedding": 6,
+          "ai_protection": 1
         }
       },
       {
@@ -112,7 +114,7 @@
         }
       }
     ],
-    "mixed_label_components": 109
+    "mixed_label_components": 110
   },
   "B": {
     "claims": 775,
@@ -137,7 +139,8 @@
         "mixed_labels": true,
         "edges_by_rule": {
           "embedding": 18,
-          "documents": 7
+          "documents": 7,
+          "ai_protection": 1
         }
       },
       {
@@ -200,7 +203,8 @@
         "mixed_labels": false,
         "edges_by_rule": {
           "embedding": 1,
-          "documents": 4
+          "documents": 4,
+          "ai_protection": 1
         }
       },
       {
@@ -239,5 +243,5 @@
     ],
     "mixed_label_components": 118
   },
-  "groups_digest": "9129ab3f33f107d979c8d0404f699edffe72cedd68422ad1e6f0f135a71f6027"
+  "groups_digest": "5e02d16cf72d3bb9088f935007f26e2a27e4b3b988d06be3436127806635358e"
 }
