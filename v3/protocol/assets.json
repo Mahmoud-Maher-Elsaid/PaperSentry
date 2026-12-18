@@ -1,0 +1,47 @@
+{
+  "checked": "2026-12-18T00:49:21.200065+00:00",
+  "assets": {
+    "scibert": {
+      "status": "present-verified",
+      "revision": "24f92d32b1bfb0bcaf9ab193ff3ad01e87732fc1",
+      "repository": "allenai/scibert_scivocab_uncased"
+    },
+    "minilm": {
+      "status": "present-verified",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "repository": "sentence-transformers/all-MiniLM-L6-v2"
+    },
+    "pubmedbert": {
+      "status": "absent",
+      "expected_path": "v3/.cache/hf/hub/models--microsoft--BiomedNLP-BiomedBERT-base-uncased-abstract"
+    },
+    "deberta-v3-base": {
+      "status": "absent",
+      "expected_path": "v3/.cache/hf/hub/models--microsoft--deberta-v3-base"
+    },
+    "specter2": {
+      "status": "absent",
+      "expected_path": "v3/.cache/hf/hub/models--allenai--specter2_base"
+    },
+    "medcpt": {
+      "status": "absent",
+      "expected_path": "v3/.cache/hf/hub/models--ncbi--MedCPT-Query-Encoder"
+    },
+    "scifact-open": {
+      "status": "absent",
+      "expected_path": "v3/data/external/scifact_open"
+    },
+    "scifact-evaluator": {
+      "status": "absent",
+      "expected_path": "v3/data/external/scifact_evaluator"
+    },
+    "healthver": {
+      "status": "absent",
+      "expected_path": "v3/data/external/healthver"
+    },
+    "check-covid": {
+      "status": "absent",
+      "expected_path": "v3/data/external/check_covid"
+    }
+  }
+}

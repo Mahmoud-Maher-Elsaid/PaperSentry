@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": {
+    "original_counts": true,
+    "original_f1_label_only": true,
+    "original_f1_selection": true,
+    "rationale_cap_and_partial": true,
+    "open_counts": true,
+    "open_f1": true,
+    "open_sensitivity": true
+  },
+  "checked": "2026-12-18T00:49:21.422823+00:00",
+  "official_script_crosscheck": "pending: operator must place the official evaluator locally (R0)"
+}

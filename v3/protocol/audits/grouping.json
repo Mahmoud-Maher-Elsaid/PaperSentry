@@ -1,0 +1,367 @@
+{
+  "audit": "grouping",
+  "seed": 231000814,
+  "items": [
+    {
+      "item_id": 0,
+      "bin": [
+        0.55,
+        0.6
+      ]
+    },
+    {
+      "item_id": 1,
+      "bin": [
+        0.55,
+        0.6
+      ]
+    },
+    {
+      "item_id": 2,
+      "bin": [
+        0.55,
+        0.6
+      ]
+    },
+    {
+      "item_id": 3,
+      "bin": [
+        0.55,
+        0.6
+      ]
+    },
+    {
+      "item_id": 4,
+      "bin": [
+        0.55,
+        0.6
+      ]
+    },
+    {
+      "item_id": 5,
+      "bin": [
+        0.55,
+        0.6
+      ]
+    },
+    {
+      "item_id": 6,
+      "bin": [
+        0.55,
+        0.6
+      ]
+    },
+    {
+      "item_id": 7,
+      "bin": [
+        0.55,
+        0.6
+      ]
+    },
+    {
+      "item_id": 8,
+      "bin": [
+        0.55,
+        0.6
+      ]
+    },
+    {
+      "item_id": 9,
+      "bin": [
+        0.55,
+        0.6
+      ]
+    },
+    {
+      "item_id": 10,
+      "bin": [
+        0.6,
+        0.65
+      ]
+    },
+    {
+      "item_id": 11,
+      "bin": [
+        0.6,
+        0.65
+      ]
+    },
+    {
+      "item_id": 12,
+      "bin": [
+        0.6,
+        0.65
+      ]
+    },
+    {
+      "item_id": 13,
+      "bin": [
+        0.6,
+        0.65
+      ]
+    },
+    {
+      "item_id": 14,
+      "bin": [
+        0.6,
+        0.65
+      ]
+    },
+    {
+      "item_id": 15,
+      "bin": [
+        0.6,
+        0.65
+      ]
+    },
+    {
+      "item_id": 16,
+      "bin": [
+        0.6,
+        0.65
+      ]
+    },
+    {
+      "item_id": 17,
+      "bin": [
+        0.6,
+        0.65
+      ]
+    },
+    {
+      "item_id": 18,
+      "bin": [
+        0.6,
+        0.65
+      ]
+    },
+    {
+      "item_id": 19,
+      "bin": [
+        0.6,
+        0.65
+      ]
+    },
+    {
+      "item_id": 20,
+      "bin": [
+        0.65,
+        0.75
+      ]
+    },
+    {
+      "item_id": 21,
+      "bin": [
+        0.65,
+        0.75
+      ]
+    },
+    {
+      "item_id": 22,
+      "bin": [
+        0.65,
+        0.75
+      ]
+    },
+    {
+      "item_id": 23,
+      "bin": [
+        0.65,
+        0.75
+      ]
+    },
+    {
+      "item_id": 24,
+      "bin": [
+        0.65,
+        0.75
+      ]
+    },
+    {
+      "item_id": 25,
+      "bin": [
+        0.65,
+        0.75
+      ]
+    },
+    {
+      "item_id": 26,
+      "bin": [
+        0.65,
+        0.75
+      ]
+    },
+    {
+      "item_id": 27,
+      "bin": [
+        0.65,
+        0.75
+      ]
+    },
+    {
+      "item_id": 28,
+      "bin": [
+        0.65,
+        0.75
+      ]
+    },
+    {
+      "item_id": 29,
+      "bin": [
+        0.65,
+        0.75
+      ]
+    },
+    {
+      "item_id": 30,
+      "bin": [
+        0.75,
+        0.85
+      ]
+    },
+    {
+      "item_id": 31,
+      "bin": [
+        0.75,
+        0.85
+      ]
+    },
+    {
+      "item_id": 32,
+      "bin": [
+        0.75,
+        0.85
+      ]
+    },
+    {
+      "item_id": 33,
+      "bin": [
+        0.75,
+        0.85
+      ]
+    },
+    {
+      "item_id": 34,
+      "bin": [
+        0.75,
+        0.85
+      ]
+    },
+    {
+      "item_id": 35,
+      "bin": [
+        0.75,
+        0.85
+      ]
+    },
+    {
+      "item_id": 36,
+      "bin": [
+        0.75,
+        0.85
+      ]
+    },
+    {
+      "item_id": 37,
+      "bin": [
+        0.75,
+        0.85
+      ]
+    },
+    {
+      "item_id": 38,
+      "bin": [
+        0.75,
+        0.85
+      ]
+    },
+    {
+      "item_id": 39,
+      "bin": [
+        0.75,
+        0.85
+      ]
+    },
+    {
+      "item_id": 40,
+      "bin": [
+        0.85,
+        1.01
+      ]
+    },
+    {
+      "item_id": 41,
+      "bin": [
+        0.85,
+        1.01
+      ]
+    },
+    {
+      "item_id": 42,
+      "bin": [
+        0.85,
+        1.01
+      ]
+    },
+    {
+      "item_id": 43,
+      "bin": [
+        0.85,
+        1.01
+      ]
+    },
+    {
+      "item_id": 44,
+      "bin": [
+        0.85,
+        1.01
+      ]
+    },
+    {
+      "item_id": 45,
+      "bin": [
+        0.85,
+        1.01
+      ]
+    },
+    {
+      "item_id": 46,
+      "bin": [
+        0.85,
+        1.01
+      ]
+    },
+    {
+      "item_id": 47,
+      "bin": [
+        0.85,
+        1.01
+      ]
+    },
+    {
+      "item_id": 48,
+      "bin": [
+        0.85,
+        1.01
+      ]
+    },
+    {
+      "item_id": 49,
+      "bin": [
+        0.85,
+        1.01
+      ]
+    }
+  ],
+  "question": "Do the two claims express the same or an overlapping proposition (including rewording or negation of each other), so that training on one leaks information about the other?",
+  "allowed_verdicts": [
+    "yes",
+    "no",
+    "unsure"
+  ],
+  "verdict_column": "human_overlapping",
+  "sheet": "v3/audits/private/grouping.csv (git-ignored; contains text)",
+  "identities_digest": "ff99c256d6800808daeb898aecce4dd06818eb8b008575d415df902a989a5902",
+  "created_sheet_sha256": "ba826a66a0d62967b62a072e671ba5a8450404c059184b956d484b22d9793498",
+  "status": "awaiting human verdicts"
+}

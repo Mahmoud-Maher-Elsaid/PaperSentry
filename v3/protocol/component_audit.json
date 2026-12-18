@@ -1,0 +1,243 @@
+{
+  "A": {
+    "claims": 775,
+    "components": 501,
+    "singletons": 302,
+    "size_histogram": {
+      "1": 302,
+      "2": 151,
+      "3": 30,
+      "4": 13,
+      "5": 3,
+      "6": 1,
+      "8": 1
+    },
+    "largest_fraction": 0.0103,
+    "giant_components": [],
+    "largest": [
+      {
+        "root_claim_id": 990,
+        "size": 8,
+        "documents": 1,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "embedding": 18
+        }
+      },
+      {
+        "root_claim_id": 34,
+        "size": 6,
+        "documents": 4,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "lexical": 1,
+          "embedding": 15
+        }
+      },
+      {
+        "root_claim_id": 85,
+        "size": 5,
+        "documents": 2,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "lexical": 2,
+          "embedding": 10
+        }
+      },
+      {
+        "root_claim_id": 389,
+        "size": 5,
+        "documents": 1,
+        "mixed_labels": false,
+        "edges_by_rule": {
+          "negation": 1,
+          "embedding": 10
+        }
+      },
+      {
+        "root_claim_id": 755,
+        "size": 5,
+        "documents": 3,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "embedding": 10
+        }
+      },
+      {
+        "root_claim_id": 44,
+        "size": 4,
+        "documents": 1,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "lexical": 1,
+          "embedding": 6
+        }
+      },
+      {
+        "root_claim_id": 63,
+        "size": 4,
+        "documents": 1,
+        "mixed_labels": false,
+        "edges_by_rule": {
+          "embedding": 6
+        }
+      },
+      {
+        "root_claim_id": 109,
+        "size": 4,
+        "documents": 2,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "lexical": 1,
+          "embedding": 4
+        }
+      },
+      {
+        "root_claim_id": 164,
+        "size": 4,
+        "documents": 1,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "embedding": 6
+        }
+      },
+      {
+        "root_claim_id": 336,
+        "size": 4,
+        "documents": 1,
+        "mixed_labels": false,
+        "edges_by_rule": {
+          "lexical": 2,
+          "embedding": 6
+        }
+      }
+    ],
+    "mixed_label_components": 109
+  },
+  "B": {
+    "claims": 775,
+    "components": 451,
+    "singletons": 239,
+    "size_histogram": {
+      "1": 239,
+      "2": 148,
+      "3": 34,
+      "4": 17,
+      "5": 10,
+      "6": 2,
+      "8": 1
+    },
+    "largest_fraction": 0.0103,
+    "giant_components": [],
+    "largest": [
+      {
+        "root_claim_id": 990,
+        "size": 8,
+        "documents": 1,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "embedding": 18,
+          "documents": 7
+        }
+      },
+      {
+        "root_claim_id": 34,
+        "size": 6,
+        "documents": 4,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "lexical": 1,
+          "embedding": 15,
+          "documents": 4
+        }
+      },
+      {
+        "root_claim_id": 85,
+        "size": 6,
+        "documents": 3,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "lexical": 2,
+          "embedding": 10,
+          "documents": 8
+        }
+      },
+      {
+        "root_claim_id": 10,
+        "size": 5,
+        "documents": 1,
+        "mixed_labels": false,
+        "edges_by_rule": {
+          "lexical": 1,
+          "embedding": 2,
+          "documents": 4
+        }
+      },
+      {
+        "root_claim_id": 15,
+        "size": 5,
+        "documents": 1,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "embedding": 2,
+          "documents": 4
+        }
+      },
+      {
+        "root_claim_id": 200,
+        "size": 5,
+        "documents": 2,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "embedding": 4,
+          "documents": 3
+        }
+      },
+      {
+        "root_claim_id": 351,
+        "size": 5,
+        "documents": 1,
+        "mixed_labels": false,
+        "edges_by_rule": {
+          "embedding": 1,
+          "documents": 4
+        }
+      },
+      {
+        "root_claim_id": 389,
+        "size": 5,
+        "documents": 1,
+        "mixed_labels": false,
+        "edges_by_rule": {
+          "negation": 1,
+          "embedding": 10,
+          "documents": 4
+        }
+      },
+      {
+        "root_claim_id": 420,
+        "size": 5,
+        "documents": 1,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "embedding": 6,
+          "documents": 4
+        }
+      },
+      {
+        "root_claim_id": 523,
+        "size": 5,
+        "documents": 1,
+        "mixed_labels": true,
+        "edges_by_rule": {
+          "lexical": 1,
+          "negation": 1,
+          "embedding": 4,
+          "documents": 4
+        }
+      }
+    ],
+    "mixed_label_components": 118
+  },
+  "groups_digest": "9129ab3f33f107d979c8d0404f699edffe72cedd68422ad1e6f0f135a71f6027"
+}

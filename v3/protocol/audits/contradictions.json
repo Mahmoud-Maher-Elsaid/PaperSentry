@@ -1,0 +1,417 @@
+{
+  "audit": "contradictions",
+  "seed": 231000814,
+  "items": [
+    {
+      "item_id": 0,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 1,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 2,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 3,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 4,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 5,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 6,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 7,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 8,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 9,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 10,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 11,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 12,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 13,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 14,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 15,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 16,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 17,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 18,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 19,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 20,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 21,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 22,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 23,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 24,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 25,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 26,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 27,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 28,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 29,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 30,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 31,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 32,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 33,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 34,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 35,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 36,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 37,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 38,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 39,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 40,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 41,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 42,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 43,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 44,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 45,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 46,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 47,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 48,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 49,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 50,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 51,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 52,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 53,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 54,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 55,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 56,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 57,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 58,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 59,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 60,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 61,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 62,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 63,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 64,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 65,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 66,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 67,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 68,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 69,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 70,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 71,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 72,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 73,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 74,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 75,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 76,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 77,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 78,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 79,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 80,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 81,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 82,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 83,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 84,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 85,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 86,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 87,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 88,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 89,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 90,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 91,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 92,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 93,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 94,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 95,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 96,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 97,
+      "rule": "antonym"
+    },
+    {
+      "item_id": 98,
+      "rule": "negate_auxiliary"
+    },
+    {
+      "item_id": 99,
+      "rule": "negate_auxiliary"
+    }
+  ],
+  "question": "Is the generated claim fluent AND a genuine contradiction of the original, such that the original's evidence would CONTRADICT it? Answer yes only if both hold.",
+  "allowed_verdicts": [
+    "yes",
+    "no",
+    "unsure"
+  ],
+  "verdict_column": "human_usable",
+  "sheet": "v3/audits/private/contradictions.csv (git-ignored; contains text)",
+  "identities_digest": "d1b1ab7c6674b0c58a3824cbe11b77ba8dda0ba9b48eed699fd8d697947e9672",
+  "created_sheet_sha256": "3f2d39ae7603a102b833ed46b3096a25d3227288eebed299636274eedd880190",
+  "status": "awaiting human verdicts"
+}

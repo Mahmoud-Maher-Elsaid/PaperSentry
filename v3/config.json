@@ -1,0 +1,30 @@
+{
+  "seed": 231000814,
+  "folds": 5,
+  "reserve_fraction": 0.15,
+  "label_balance_tolerance": 0.03,
+  "giant_component_fraction": 0.25,
+  "embedding_threshold": 0.65,
+  "embedding_threshold_status": "provisional-conservative: 0.65 merges more than needed; confirmation pending the manual grouping audit (DECISION_LOG D-017)",
+  "embedding_audit_pairs": 50,
+  "pubmed_sealed_abstracts": 5000,
+  "hard_negative_audit": {
+    "unmarked_cited": 100,
+    "mined": 50
+  },
+  "contradiction_audit": 100,
+  "seeds": {
+    "initial": [
+      231000814,
+      231000815,
+      231000816
+    ],
+    "shortlisted": [
+      231000814,
+      231000815,
+      231000816,
+      231000817,
+      231000818
+    ]
+  }
+}

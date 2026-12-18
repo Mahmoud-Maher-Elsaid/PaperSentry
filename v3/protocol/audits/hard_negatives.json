@@ -1,0 +1,617 @@
+{
+  "audit": "hard_negatives",
+  "seed": 231000814,
+  "items": [
+    {
+      "item_id": 0,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 1,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 2,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 3,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 4,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 5,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 6,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 7,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 8,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 9,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 10,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 11,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 12,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 13,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 14,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 15,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 16,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 17,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 18,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 19,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 20,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 21,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 22,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 23,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 24,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 25,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 26,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 27,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 28,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 29,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 30,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 31,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 32,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 33,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 34,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 35,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 36,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 37,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 38,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 39,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 40,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 41,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 42,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 43,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 44,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 45,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 46,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 47,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 48,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 49,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 50,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 51,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 52,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 53,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 54,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 55,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 56,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 57,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 58,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 59,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 60,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 61,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 62,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 63,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 64,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 65,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 66,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 67,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 68,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 69,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 70,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 71,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 72,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 73,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 74,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 75,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 76,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 77,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 78,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 79,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 80,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 81,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 82,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 83,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 84,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 85,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 86,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 87,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 88,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 89,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 90,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 91,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 92,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 93,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 94,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 95,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 96,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 97,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 98,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 99,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 100,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 101,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 102,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 103,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 104,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 105,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 106,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 107,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 108,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 109,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 110,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 111,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 112,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 113,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 114,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 115,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 116,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 117,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 118,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 119,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 120,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 121,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 122,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 123,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 124,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 125,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 126,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 127,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 128,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 129,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 130,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 131,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 132,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 133,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 134,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 135,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 136,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 137,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 138,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 139,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 140,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 141,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 142,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 143,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 144,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 145,
+      "source": "mined_unjudged"
+    },
+    {
+      "item_id": 146,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 147,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 148,
+      "source": "unmarked_cited"
+    },
+    {
+      "item_id": 149,
+      "source": "mined_unjudged"
+    }
+  ],
+  "question": "Is this sentence relevant evidence (supporting or contradicting) for the claim? Gold rationale text is shown for reference.",
+  "allowed_verdicts": [
+    "yes",
+    "no",
+    "unsure"
+  ],
+  "verdict_column": "human_relevant",
+  "sheet": "v3/audits/private/hard_negatives.csv (git-ignored; contains text)",
+  "identities_digest": "38a787e769d00ac9ca57d6998ab0c1af3ee28d706af3dd13a388d7bda3d6d27f",
+  "created_sheet_sha256": "9734a6fe87ce174202f5a7f29198aa0129a60751db576b583e38213dd4b8d56b",
+  "status": "awaiting human verdicts"
+}
