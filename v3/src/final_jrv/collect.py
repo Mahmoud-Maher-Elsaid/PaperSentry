@@ -79,12 +79,12 @@ def collect(log) -> dict:
     e1_units, jrv_units = {}, {}
     selected = (s["screening"] or {}).get("selected")
     for f in range(5):
-        e = _maybe(RUNS / "E1_ref" / f"fold-{f}" / f"seed-{seed}" / "summary.json")
+        e = _maybe(RUNS / "E1_CAL" / f"fold-{f}" / f"seed-{seed}" / "summary.json")
         if e:
             e1_units[f] = {k: e[k] for k in ("reproduction", "e1_frozen_inner_f1", "e1_tier2_inner_f1",
                                              "e1_tier2_calib")} | {
                 "e1_frozen_outer": e["e1_frozen_outer"],
-                "e1_tier2_outer": {k: v for k, v in e["e1_tier2_outer"].items() if k != "pairs"},
+                "e1_tier2_outer": {k: v for k, v in e["e1_tier2_outer"].items() if k not in ("pairs", "decision_confidence")},
                 "e1_tier2_outer_pairs": {k: v for k, v in e["e1_tier2_outer"]["pairs"].items() if k != "reliability"},
                 "e1_frozen_outer_pairs": {k: v for k, v in e["e1_frozen_outer_pairs_approx"].items()
                                           if k != "reliability"}}
@@ -92,7 +92,7 @@ def collect(log) -> dict:
             m = _maybe(RUNS / selected / f"fold-{f}" / f"seed-{seed}" / "metrics_outer.json")
             r = _maybe(RUNS / selected / f"fold-{f}" / f"seed-{seed}" / "report.json")
             if m and r:
-                jrv_units[f] = {k: v for k, v in m.items() if k not in ("per_claim",)} | {
+                jrv_units[f] = {k: v for k, v in m.items() if k not in ("per_claim", "decision_confidence")} | {
                     "report": {k: r[k] for k in ("status", "epochs_run", "best_epoch", "best_default_inner_f1",
                                                  "calib", "peak_gpu_gib", "data_stats")}}
                 jrv_units[f]["pairs"] = {k: v for k, v in m["pairs"].items() if k != "reliability"}
@@ -217,5 +217,46 @@ def collect(log) -> dict:
                    "Frozen system, internal reserve", "confusion_reserve", figures)
     s["figures"] = figures
     write_json(FINAL / "summary.json", s)
+    update_readme(read_json(FINAL / "summary.json"))
     log(f"collect: summary.json with {len(figures)} figures; JRV folds {sorted(jrv_units)}; E1 folds {sorted(e1_units)}")
     return s
+
+
+BEGIN, END = "<!-- FINAL_JRV:BEGIN (generated from v3/results/FINAL_JRV/final/summary.json) -->", "<!-- FINAL_JRV:END -->"
+
+
+def readme_block(s: dict) -> str:
+    """README results section, generated only from summary.json (verify checks the README contains it verbatim)."""
+    lines = [BEGIN, "## FINAL_JRV results", ""]
+    res = s.get("reserve")
+    if res:
+        r, c = res["final"]["abstract_label_only"], res["final_ci"]["abstract_label_only"]["ci95"]
+        lines += [f"Confirmatory (sealed internal reserve, single access, {res['claims']} claims): frozen system Tier "
+                  f"{res['tier']} ({res['plan']}), abstract label-only F1 {r['f1']:.4f} (95% group-bootstrap CI "
+                  f"{c[0]:.4f}-{c[1]:.4f}), precision {r['precision']:.4f}, recall {r['recall']:.4f}.", ""]
+    comp = s.get("comparison_pooled_outer") or {}
+    if comp.get("systems"):
+        lines += [f"Development evidence (outer folds {comp['folds']}, seed {s['seed']}, pooled):", "",
+                  "| System | P | R | F1 |", "|---|---|---|---|"]
+        for name, m in comp["systems"].items():
+            v = m["abstract_label_only"]
+            lines.append(f"| {name} | {v['precision']:.4f} | {v['recall']:.4f} | {v['f1']:.4f} |")
+        lines.append("")
+    lines += ["Cross-validation numbers are development evidence; only the reserve result is confirmatory. "
+              "Single training seed. See `PaperSentry_Final_Report.pdf` and `docs/final/`.", END]
+    return "\n".join(lines)
+
+
+def update_readme(s: dict) -> None:
+    from final_jrv.config import MINI, ROOT
+
+    if MINI:
+        return
+    path = ROOT / "README.md"
+    text = path.read_text(encoding="utf-8")
+    block = readme_block(s)
+    if BEGIN in text and END in text:
+        text = text[:text.index(BEGIN)] + block + text[text.index(END) + len(END):]
+    else:
+        text = text.rstrip() + "\n\n" + block + "\n"
+    path.write_text(text, encoding="utf-8")

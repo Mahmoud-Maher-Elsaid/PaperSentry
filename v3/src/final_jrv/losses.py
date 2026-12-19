@@ -24,8 +24,9 @@ def joint_loss(label_logits, rationale_logits, batch, weights: torch.Tensor, pos
     y = batch["labels"]
     eps = batch["smoothing"].unsqueeze(-1)
     target = F.one_hot(y, 3).float() * (1 - eps) + eps / 3
-    per_pair = -(target * logp).sum(-1) * weights[y]
-    label_loss = per_pair.sum() / weights[y].sum()
+    w = weights[y] * batch["label_weight"]
+    per_pair = -(target * logp).sum(-1) * w
+    label_loss = per_pair.sum() / w.sum().clamp_min(1e-6)
     if lam == 0:
         return label_loss, label_loss.detach(), torch.zeros((), device=label_loss.device)
     mask = batch["sep_mask"].float()

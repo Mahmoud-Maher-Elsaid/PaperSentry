@@ -1,8 +1,14 @@
 {
+  "batch": {
+    "accumulate": 1,
+    "micro_batch": 16,
+    "probe_peak_gib_micro16_len512": 4.399531364440918,
+    "rule": "16x1 if 20-step peak at 16x512 < 6.5 GiB else 8x2"
+  },
   "bf16": true,
   "budget": {
-    "elapsed_min": 11.298098079363506,
-    "remaining_min": 288.7019019206365
+    "elapsed_min": 73.91727511485418,
+    "remaining_min": 226.0827248851458
   },
   "core_gates": {
     "asset_scibert": true,
@@ -16,7 +22,7 @@
     "scorer_selfcheck_passed": true
   },
   "cuda": true,
-  "disk_free_gib": 484.4505310058594,
+  "disk_free_gib": 479.51868438720703,
   "folds_verified": [
     "A",
     "B"

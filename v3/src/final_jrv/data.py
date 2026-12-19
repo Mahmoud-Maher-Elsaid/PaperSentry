@@ -110,3 +110,12 @@ def eval_label(row: dict, doc: int) -> int:
     return gold[doc]["label"] if doc in gold else LABEL_INDEX["NEI"]
 
 
+
+
+def window_label(gold: dict, doc: int, offset: int, kept: int) -> int:
+    """D-041 window label without smoothing: the abstract's label if the window holds a gold rationale sentence of an
+    evidence abstract, otherwise NEI."""
+    item = gold.get(doc)
+    if item and any(offset <= i < offset + kept for i in item["sentences"]):
+        return item["label"]
+    return LABEL_INDEX["NEI"]

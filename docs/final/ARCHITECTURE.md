@@ -22,8 +22,9 @@ claim
 
   It is scaled to fit an 8 GB GPU and the time budget: SciBERT-base instead of Longformer-large, 4–8 negatives per claim resampled every epoch, and negatives mined by **our own** inference retriever.
 - **Windows instead of truncation.** The SciFact abstracts in our pairs have P95 = 590 SciBERT tokens, so single-window truncation would lose 12.6% of gold rationale sentences. Sentence-aligned windows avoid this without Longformer's memory cost.
-  - **Inference:** the abstract's label comes from the window with the highest P(SUPPORT) + P(CONTRADICT). Each sentence's rationale probability comes from the window that contains it.
-  - **Training:** each gold pair contributes every window that holds a rationale sentence; each NEI pair contributes all of its windows.
+  - **Inference (D-042):** `decide.aggregate_abstract` is the only function that produces abstract-level decisions. A window passes if its calibrated argmax is not NEI, max(P_sup, P_con) ≥ τ_label, and some sentence has P_rat ≥ τ_rat. The abstract takes the label of the passing window with the highest directional probability (conflicts are counted). If no window passes, the abstract is NEI. Rationales are the top 3 sentences (by probability, returned in document order) from passing windows that carry the abstract's label. Confidence is the winning probability, or 1 − max directional probability for NEI.
+  - **Training (D-041):** windows of gold abstracts that hold a rationale sentence get the abstract's label (rule 1). Gold windows without one get NEI with smoothing 0.1 and weight 0.5 (rule 2). All windows of annotated NEI abstracts get NEI at full weight (rule 3). All windows of mined negatives get NEI with smoothing 0.1 and rationale weight 0.5 (rule 4). Negatives are sampled per abstract.
+  - **Calibration:** the temperature is fitted on inner-validation window labels. Thresholds and k are chosen by end-to-end F1 through `aggregate_abstract`. ECE and Brier are reported at abstract level, before and after temperature scaling.
 - **One model replaces two** (ranker + verifier), so each CV unit trains one job.
 
 ## The decision rule cannot override NEI
@@ -54,4 +55,10 @@ Mining queries use only the fold's fit claims, and the retriever uses no labels.
 - **Final model for Tier 1:**
   - **Plan A** (if the budget allows): retrain on all 658 development claims for the median CV best epoch. Its temperature and thresholds are tuned on pooled out-of-fold outer predictions, which is an **approximation** for a retrained checkpoint (addendum 12).
   - **Plan B:** the CV unit with the best inner tuned F1, which keeps its own inner calibration (a dedicated calibration partition).
-- **Freeze:** `FREEZE_MANIFEST.json` records the tier and plan, the weight and calibration hashes, the config hash, the retrieval index signature, the preprocessing settings, the SHA-256 of all source files, and the git HEAD. It is committed together with the D-040 decision-log entry (`CONFIRMATORY_UNSEAL: scifact-internal-reserve`) before the reserve is opened. The reserve is opened once through `seal.unseal`, and no reopen mechanism exists.
+- **Freeze:** `FREEZE_MANIFEST.json` records the tier and plan, the weight and calibration hashes, the config hash, the retrieval index signature, the preprocessing settings, the SHA-256 of all source files, and the git HEAD. It is committed together with the D-040 decision-log entry (`CONFIRMATORY_UNSEAL: scifact-internal-reserve`) before the reserve is opened.
+- **Reserve, crash-safe (D-044):** both steps run in one process, because the seal cannot release claim text without labels.
+  - **R1:** unseal once, keep only {id, claim}, predict, write `predictions.jsonl` with fsync, then record and commit its SHA-256.
+  - **R2:** verify the hash, read the labels and score.
+
+  Rescoring the same hash-verified predictions after an R2 crash is allowed and logged. New predictions after the seal has been opened are refused, and no reopen mechanism exists.
+- **Comparator E1_CAL (D-043):** the saved E1 models with the same `calibrate_and_tune`, grids, decision function, scorer and group bootstrap, treated as one window per abstract. The ranker's sentence probabilities act as the rationale scores. VALID; see `v3/results/FINAL_JRV/E1_CAL/VALIDITY.md`.

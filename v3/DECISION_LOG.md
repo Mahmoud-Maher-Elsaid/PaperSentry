@@ -373,3 +373,53 @@ AI_GROUPING_AUTHORIZATION: scifact-grouping-d037
 - Mined negatives are unjudged weak supervision, kept separate from annotated NEI pairs. They follow the E2 exclusion rules (linked, group-linked and near-duplicate abstracts) and get label smoothing 0.1 and rationale weight 0.5. The retriever is the label-free frozen hybrid.
 - Selection, early stopping, temperature and thresholds use inner validation only. Outer folds are development evidence. The internal reserve is opened once, after a committed freeze manifest, through `seal.unseal`; no reopen mechanism exists. The PubMed sealed slice stays sealed.
 - **Status:** pre-registered; no FINAL_JRV results existed when this entry was written (E1 reference inference only).
+
+### D-041 · 2026-12-19 · FINAL_JRV window-level supervision (before any FINAL_JRV outer-fold or reserve result)
+
+- Keep consecutive whole-sentence windows (no overlap; each repeats the claim and title). Window labels:
+  1. A gold window holding at least one gold rationale sentence gets the abstract's label and rationale targets.
+  2. A gold window holding none gets NEI, with label smoothing 0.1 and label and rationale weight 0.5. It is not judged on its own.
+  3. Every window of an annotated NEI abstract gets NEI at full weight.
+  4. Every window of a mined negative gets NEI, with smoothing 0.1 and rationale weight 0.5.
+- Negatives are sampled per abstract, and all of an abstract's windows are used. Per-job data statistics log the windows by rule, the multi-window abstracts, and zero gold rationale sentences lost.
+- Reason: Phase 1 skipped gold windows without rationale, which left their label undefined. Rule 2 gives them explicit, reduced-trust supervision.
+
+### D-042 · 2026-12-19 · One abstract-level decision function
+
+- `final_jrv.decide.aggregate_abstract` is the only producer of abstract-level decisions. It is used in early stopping, calibration, threshold search, CV, the reserve, the notebook and Streamlit.
+- A window passes only if its argmax is not NEI, max(P_sup, P_con) ≥ τ_label, and some sentence has P_rat ≥ τ_rat. The abstract takes the label of the passing window with the highest directional probability; disagreements are counted as `window_label_conflicts`.
+- If no window passes, the abstract is NEI. Rationales come only from passing windows that carry the abstract's label: the top 3 by probability, returned in document order.
+- Confidence is the winning probability, or 1 − max directional probability for NEI.
+- Temperature is fitted by NLL on inner-validation window labels (D-041, without smoothing). ECE and Brier are reported at abstract level from the aggregated confidence, before and after temperature scaling.
+- Reason: Phase 1 picked the window by P(SUP)+P(CON) before the decision rule, so a window that predicted NEI could still decide the abstract.
+
+### D-043 · 2026-12-19 · E1_CAL baseline validated (gate bar)
+
+- E1_CAL (the saved E1 models with FINAL_JRV's calibration and grid, tuned per fold on inner validation only) was recomputed under D-041 and D-042 into `v3/runs/FINAL_JRV/E1_CAL/`. The Phase 1 `E1_ref` folder is kept; original E1 artifacts are untouched.
+- Evidence is in `v3/results/FINAL_JRV/E1_CAL/VALIDITY.md`: the code-path trace, a poisoned-outer-label test, per-fold tuning, fairness, partition identity, and results.
+- Verdict VALID. Mean outer F1: E1 0.2329, E1_CAL 0.4307.
+- The temperature hit its bound of 20 on all folds, so τ_label is inactive for E1; the gain comes from k and the ranker gate. This is disclosed.
+- The G2 bar remains E1_CAL on the folds FINAL_JRV completes, exactly as fixed in D-039.
+
+### D-044 · 2026-12-19 · Crash-safe reserve evaluation (single-process path)
+
+- `seal.unseal` cannot give reserve claim text without the labelled rows, so R1 and R2 run in one process:
+  - **R1:** verify the committed manifest and all hashes, including the retriever signature; unseal once; keep only `{id, claim}`; predict through `aggregate_abstract`; write `predictions.jsonl` with fsync; record and commit its SHA-256.
+  - **R2:** verify the hash, read the labels, and score.
+- After an R2 crash, rescoring the same hash-verified file is allowed and logged.
+- New predictions after the seal has been opened are refused; an R1 crash after unsealing needs a human `CONFIRMATORY_REPEAT` decision under the existing seal policy.
+- No force or reopen path exists. The tests use a synthetic reserve only.
+
+### D-045 · 2026-12-19 · Speed and memory settings (no tuning runs)
+
+- Tokenized text is cached under `.cache/e4_tokens`, keyed by the tokenizer vocab, max_len and input config. Evaluation uses inference mode with batch 64, and `num_workers` stays 0.
+- The validate stage's 20-step probe at 16 × 512 peaked at 4.4 GiB, below 6.5 GiB, so training uses micro-batch 16 × 1, the same effective batch of 16.
+- Throughput was re-measured on real fold-1 training data with windows (`smoke.json`): 79.6 ex/s, 4.64 GiB peak.
+- The planner drops work in this order when time runs short: C0, then extra seeds (none planned), then Plan A (falling back to Plan B), then the remaining CV folds (reported as partial).
+
+### D-046 · 2026-12-19 · Deliverables
+
+- The submitted notebook is the executed one, with outputs. Before commit it is scanned for reserve claim IDs and text, absolute user paths and credentials.
+- The official allenai scorer is used only if it is present under `third_party/scifact_eval/` (non-blocking).
+- README, PDF, notebook and Streamlit numbers come from `summary.json`; the verify stage checks this.
+- Gates G1/G2 and the tiers from D-039 are unchanged. Config sha256 after these entries: a729d9a10f718aa7…

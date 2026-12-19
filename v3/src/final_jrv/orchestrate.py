@@ -5,17 +5,19 @@ Gate and fallback logic is fixed in configs/final_jrv.yaml and here, before any 
 
 import argparse
 import json
+import os
 import platform
 import shutil
 import statistics
 import sys
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 
 import numpy as np
 
 from final_jrv import budget
-from final_jrv.config import RESULTS, ROOT, RUNS, V3, load, read_json, scibert_path, sha256_file, write_json
+from final_jrv.config import MINI, RESULTS, ROOT, RUNS, V3, load, read_json, scibert_path, sha256_file, write_json
 
 SEED_DEFAULT = None
 RUN_LOG = RESULTS / "RUN_LOG.md"
@@ -41,7 +43,15 @@ def device():
 def fold(f: int):
     from papersentry_v3.data import fold_data
 
-    return fold_data(f, load()["protocol"])
+    fd = fold_data(f, load()["protocol"])
+    if MINI:
+        fd.fit, fd.inner, fd.held = fd.fit[:24], fd.inner[:10], fd.held[:12]
+    return fd
+
+
+def mini_reserve_rows() -> list[dict]:
+    """Synthetic reserve for the miniature dry run: development claims (never the sealed reserve)."""
+    return fold(0).held[:8]
 
 
 def documents():
@@ -119,6 +129,8 @@ def stage_validate() -> dict:
         problems.append("less than 10 GiB free disk")
     out["budget"] = {"elapsed_min": budget.elapsed_minutes(), "remaining_min": budget.remaining_minutes()}
     out["protocol"] = cfg["protocol"]
+    if torch.cuda.is_available() and not problems:
+        out["batch"] = batch_probe()
     out["problems"] = problems
     write_json(RESULTS / "validate.json", out)
     for p in problems:
@@ -126,6 +138,52 @@ def stage_validate() -> dict:
     if problems:
         sys.exit(2)
     log("validate passed")
+    return out
+
+
+def batch_probe() -> dict:
+    """D-045: micro-batch 16 x 1 if 20 optimiser steps at the longest bucket (512 tokens, 16 sentences) peak below
+    6.5 GiB; otherwise 8 x 2. Same effective batch either way. Decided once and logged."""
+    import torch
+
+    from final_jrv.data import Encoded
+    from final_jrv.losses import joint_loss
+    from final_jrv.model import JointVerifier, collate
+
+    path = RUNS / "batch.json"
+    if path.exists():
+        return read_json(path)
+    dev = torch.device("cuda")
+    model = JointVerifier(scibert_path(), 0.1).to(dev)
+    opt = torch.optim.AdamW(model.parameters(), lr=1e-6)
+    seps = list(range(31, 512, 32))
+    e = Encoded([101] + [1000] * 510 + [102], [0] * 512, seps, len(seps), len(seps))
+    items = [(e, 1, [0.0] * len(seps), 0.0, 1.0, 1.0, 1)] * 16
+    torch.cuda.empty_cache()
+    torch.cuda.reset_peak_memory_stats()
+    ok = True
+    try:
+        for _ in range(20):
+            batch = collate(items, 0, dev)
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=torch.cuda.is_bf16_supported()):
+                ll, rl = model(batch["input_ids"], batch["attention_mask"], batch["token_type_ids"], batch["sep_index"],
+                               batch["sep_mask"])
+            loss, *_ = joint_loss(ll, rl, batch, torch.ones(3, device=dev), 2.0, 5.0)
+            loss.backward()
+            opt.step()
+            opt.zero_grad(set_to_none=True)
+        peak = torch.cuda.max_memory_allocated() / 2 ** 30
+    except torch.cuda.OutOfMemoryError:
+        ok, peak = False, None
+    del model, opt
+    torch.cuda.empty_cache()
+    use16 = ok and peak is not None and peak < 6.5
+    out = {"probe_peak_gib_micro16_len512": peak, "micro_batch": 16 if use16 else 8, "accumulate": 1 if use16 else 2,
+           "rule": "16x1 if 20-step peak at 16x512 < 6.5 GiB else 8x2"}
+    write_json(path, out)
+    write_json(RESULTS / "batch.json", out)
+    log(f"batch probe: peak {peak if peak is None else round(peak, 2)} GiB at 16x512 -> micro-batch "
+        f"{out['micro_batch']} x {out['accumulate']}")
     return out
 
 
@@ -214,29 +272,33 @@ def outer_eval(ctx, model_dir, has_rat, rows, dev) -> tuple[dict, dict, dict]:
     _save_scores(model_dir / "outer_scores.json", scores)
     calib = read_json(model_dir / "calib.json")
     metrics, per_claim, predicted = full_metrics(rows, ctx.pools, scores, calib)
-    write_predictions(model_dir / "predictions_outer.jsonl", predicted, scores, calib)
+    write_predictions(model_dir / "predictions_outer.jsonl", predicted, metrics["decision_confidence"])
     del model
     return metrics, per_claim, scores
 
 
-def write_predictions(path, predicted, scores, calib) -> None:
-    from final_jrv.decide import softmax_t
-
+def write_predictions(path, predicted, confidence: dict) -> None:
+    """Outer-fold abstract decisions (from aggregate_abstract) with their aggregated confidence."""
     with path.open("w", encoding="utf-8") as handle:
         for c, docs in predicted.items():
             for d, p in docs.items():
-                probs = softmax_t(scores[(c, d)][0], calib["temperature"])
                 handle.write(json.dumps({"claim_id": c, "doc_id": d, "label": p["label"], "sentences": p["sentences"],
-                                         "probs_nei_sup_con": [round(float(x), 6) for x in probs]}) + "\n")
+                                         "confidence": confidence[f"{c}|{d}"]}) + "\n")
 
 
 def e1_unit(ctx, f: int, seed: int, fd, dev) -> dict:
-    """E1 frozen and E1+Tier-2 on this fold (inner-tuned), cached in runs/FINAL_JRV/E1_ref."""
-    from final_jrv.baseline_e1 import as_joint_scores, check_reproduction, e1_frozen_predictions, e1_scores
+    """E1 frozen and E1+Tier-2 on this fold (inner-tuned), cached in runs/FINAL_JRV/E1_CAL."""
+    from final_jrv.baseline_e1 import (
+        as_joint_scores,
+        check_reproduction,
+        e1_calibration,
+        e1_frozen_predictions,
+        e1_scores,
+        save_e1_scores,
+    )
     from final_jrv.evaluate import full_metrics, per_claim_counts, score
-    from final_jrv.train import calibrate_and_tune
 
-    folder = unit_dir("E1_ref", f, seed)
+    folder = unit_dir("E1_CAL", f, seed)
     done = folder / "summary.json"
     if done.exists():
         return read_json(done)
@@ -244,8 +306,10 @@ def e1_unit(ctx, f: int, seed: int, fd, dev) -> dict:
     depth = max(load()["retrieval"]["k_grid"])
     inner = e1_scores(f, seed, fd.inner, ctx.pools, ctx.documents, dev, depth)
     held = e1_scores(f, seed, fd.held, ctx.pools, ctx.documents, dev, depth)
+    save_e1_scores(folder / "inner_scores.json", inner)
+    save_e1_scores(folder / "held_scores.json", held)
     repro = check_reproduction(f, seed, fd.held, ctx.pools, held)
-    calib = calibrate_and_tune(fd.inner, ctx.pools, as_joint_scores(inner), True)
+    calib = e1_calibration(fd.inner, ctx.pools, inner)
     write_json(folder / "calib.json", calib)
     frozen_inner = score(fd.inner, e1_frozen_predictions(fd.inner, ctx.pools, inner))["abstract_label_only"]
     frozen_pred = e1_frozen_predictions(fd.held, ctx.pools, held)
@@ -277,11 +341,11 @@ def stage_smoke() -> dict:
     cfg = load()
     seed = cfg["seed"]
     ctx = context()
-    fd = fold(0)
+    fd = fold(1)                       # D-045: re-measured on real fold-1 data (windows included)
     dev = device()
     folder = RUNS / "smoke" / f"run-{int(time.time())}"
-    fit = fd.fit[:40]
-    inner = fd.inner[:20]
+    fit = fd.fit[:150]
+    inner = fd.inner[:30]
     t0 = time.time()
     rep = run_job(ctx, "smoke", cfg["candidates"]["C1"], seed, folder, fit, inner, dev, fixed_epochs=1)
     hist = rep["history"][0]
@@ -332,6 +396,8 @@ def stage_screen() -> dict:
     else:
         selected = next(iter(results))
     g1 = bool(selected) and results[selected]["inner_f1"] > e1["e1_tier2_inner_f1"]
+    if MINI and os.environ.get("FINAL_JRV_MINI_TIER1") and selected:
+        g1 = True   # miniature dry run only: force the Tier-1 path so it is exercised end to end
     out = {"candidates": results, "selected": selected, "e1_tier2_inner_f1": e1["e1_tier2_inner_f1"],
            "e1_frozen_inner_f1": e1["e1_frozen_inner_f1"], "G1_pass": g1, "fold": 0, "seed": seed,
            "rule": "selected tuned inner F1 > E1 tuned (Tier-2) inner F1 on fold 0; C1 vs C2 tie (<0.005) -> C1"}
@@ -375,6 +441,9 @@ def stage_cv() -> dict:
             write_json(folder / "metrics_inner.json", read_json(folder / "calib.json") | {"grid": None})
         units[f] = read_json(folder / "metrics_outer.json") | {"report": read_json(folder / "report.json")}
         log(f"cv: {selected} fold {f} outer F1 {units[f]['abstract_label_only']['f1']:.4f}")
+    from final_jrv.e1cal import write_validity
+
+    write_validity(log)
     done = sorted(units)
     out = {"selected": selected, "seed": seed, "folds_completed": done, "e1_reproduction_exact":
            {f: e1_units[f]["reproduction"]["exact"] for f in e1_units}}
@@ -415,6 +484,8 @@ def stage_cv() -> dict:
                  "e1_tier2": float(np.mean([e1_units[f]["e1_tier2_outer"]["abstract_label_only"]["f1"] for f in done]))}
         g2 = (means["jrv"] > means["e1_frozen"] and means["jrv"] > means["e1_tier2"]
               and comp["delta_vs_e1_tier2"]["ci95"][0] > 0)
+        if MINI and os.environ.get("FINAL_JRV_MINI_TIER1"):
+            g2 = True   # miniature dry run only
         out |= {"completed_fold_comparison": comp, "mean_outer_f1": means, "G2_pass": g2,
                 "G2_partial": len(done) < 5}
         log(f"G2 {'PASS' if g2 else 'FAIL'}{' (PARTIAL CV)' if len(done) < 5 else ''}: mean outer F1 JRV "
@@ -455,7 +526,17 @@ def stage_freeze() -> dict:
 def stage_evaluate() -> dict:
     from final_jrv import reserve_eval
 
-    return reserve_eval.run(log)
+    if not MINI:
+        return reserve_eval.run(log)
+    marker = RESULTS / "mini_seal_access.json"
+    rows = mini_reserve_rows()
+
+    def claims():
+        write_json(marker, {"accesses": ["mini"]})
+        return [{"id": r["id"], "claim": r["claim"]} for r in rows]
+
+    return reserve_eval.run(log, claims_fn=claims, gold_fn=lambda: rows, commit_fn=lambda path: None,
+                            opened_fn=marker.exists, verify_fn=lambda: reserve_eval.verify_manifest_mini())
 
 
 def stage_collect() -> dict:
@@ -467,15 +548,65 @@ def stage_collect() -> dict:
 def stage_notebook() -> dict:
     import subprocess
 
-    nb = ROOT / "notebooks" / "PaperSentry_Final.ipynb"
-    subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / "build_notebook.py")], check=True, cwd=ROOT)
+    nb = notebook_path()
+    env = artifact_env()
+    subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / "build_notebook.py")], check=True, cwd=ROOT, env=env)
     subprocess.run([sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
-                    "--ExecutePreprocessor.timeout=1800", str(nb)], check=True, cwd=ROOT / "notebooks")
+                    "--ExecutePreprocessor.timeout=1800", str(nb)], check=True, cwd=nb.parent, env=env)
     out = check_notebook(nb)
-    log(f"notebook: executed; errors {out['errors']}, figures {out['images']}")
-    if out["errors"]:
+    log(f"notebook: executed; errors {out['errors']}, figures {out['images']}, scan problems {out['scan_problems']}")
+    if out["errors"] or out["scan_problems"]:
         sys.exit(4)
     return out
+
+
+def notebook_path():
+    return (Path(MINI) / "PaperSentry_Final.ipynb") if MINI else ROOT / "notebooks" / "PaperSentry_Final.ipynb"
+
+
+def report_path():
+    return (Path(MINI) / "PaperSentry_Final_Report.pdf") if MINI else ROOT / "PaperSentry_Final_Report.pdf"
+
+
+def artifact_env() -> dict:
+    import os
+
+    return dict(os.environ, FINAL_JRV_RESULTS=str(RESULTS), FINAL_JRV_RUNS=str(RUNS),
+                FINAL_JRV_NOTEBOOK=str(notebook_path()), FINAL_JRV_REPORT=str(report_path()))
+
+
+def scan_notebook(nb) -> list:
+    """Fail on any reserve claim ID or text, absolute user path or credential in the executed outputs."""
+    import re
+
+    from papersentry_v3.access import RESERVE
+    from papersentry_v3.seal import sealed_ids
+
+    text = "\n".join(json.dumps(o) for c in json.loads(nb.read_text(encoding="utf-8"))["cells"]
+                      if c["cell_type"] == "code" for o in c.get("outputs", []))
+    problems = []
+    reserve = sealed_ids(RESERVE)
+    for rid in reserve:
+        if re.search(rf"claim[_ ]id\\?\"?\s*[:=]\s*{rid}(?![0-9])", text, flags=re.IGNORECASE):
+            problems.append(f"reserve claim id {rid}")
+    if reserve:
+        # reserve claim texts are compared without exposing them: hashes of 60-character prefixes
+        import hashlib
+
+        from final_jrv.config import ROOT as _root
+
+        prefixes = set()
+        for path in ("data/processed/standard/scifact_train.jsonl", "data/processed/standard/scifact_validation.jsonl"):
+            for line in (_root / path).read_text(encoding="utf-8").splitlines():
+                row = json.loads(line)
+                if row["id"] in reserve:
+                    prefixes.add(row["claim"][:60])
+        problems += ["reserve claim text " + hashlib.sha256(p.encode()).hexdigest()[:8] for p in prefixes if p in text]
+    for pattern in (r"[A-Za-z]:\\\\Users\\\\", r"/Users/", r"/home/", r"ghp_[A-Za-z0-9]{20}", r"hf_[A-Za-z0-9]{20}",
+                    r"sk-[A-Za-z0-9]{20}", r"[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|yahoo)\.com"):
+        if re.search(pattern, text):
+            problems.append(f"pattern {pattern}")
+    return problems
 
 
 def check_notebook(nb) -> dict:
@@ -483,7 +614,8 @@ def check_notebook(nb) -> dict:
     errors = sum(o.get("output_type") == "error" for c in cells if c["cell_type"] == "code" for o in c.get("outputs", []))
     images = sum("image/png" in o.get("data", {}) for c in cells if c["cell_type"] == "code" for o in c.get("outputs", []))
     unexecuted = sum(c["cell_type"] == "code" and c.get("execution_count") is None for c in cells)
-    out = {"errors": errors, "images": images, "unexecuted_code_cells": unexecuted, "cells": len(cells)}
+    out = {"errors": errors, "images": images, "unexecuted_code_cells": unexecuted, "cells": len(cells),
+           "scan_problems": scan_notebook(nb)}
     write_json(RESULTS / "notebook_check.json", out)
     return out
 
@@ -491,13 +623,14 @@ def check_notebook(nb) -> dict:
 def stage_report() -> dict:
     import subprocess
 
-    subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / "build_report.py")], check=True, cwd=ROOT)
-    pages = ROOT / ".tmp" / "report_pages"
+    subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / "build_report.py")], check=True, cwd=ROOT,
+                   env=artifact_env())
+    pages = (Path(MINI) if MINI else ROOT / ".tmp") / "report_pages"
     shutil.rmtree(pages, ignore_errors=True)
     pages.mkdir(parents=True)
     tool = shutil.which("pdftoppm")
     if tool:
-        subprocess.run([tool, "-r", "60", "-png", str(ROOT / "PaperSentry_Final_Report.pdf"), str(pages / "page")],
+        subprocess.run([tool, "-r", "60", "-png", str(report_path()), str(pages / "page")],
                        check=True)
     n = len(list(pages.glob("*.png")))
     log(f"report: PaperSentry_Final_Report.pdf built; {n} page images in .tmp/report_pages for visual review")
@@ -508,30 +641,82 @@ def stage_verify() -> dict:
     import subprocess
 
     out = {}
-    test = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "tests/final_jrv",
-                           f"--basetemp={ROOT / '.tmp' / 'pytest' / 'final_jrv'}"], cwd=V3, capture_output=True, text=True)
-    out["pytest_tail"] = test.stdout.strip().splitlines()[-1:] if test.stdout else []
-    out["pytest_ok"] = test.returncode == 0
-    marker = V3 / "protocol" / "access" / "scifact-internal-reserve.json"
+    if MINI:
+        out["pytest_ok"], out["pytest_tail"] = True, ["skipped in the miniature dry run (it is itself a test)"]
+    else:
+        test = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "tests/final_jrv", "-m", "not dryrun",
+                               f"--basetemp={ROOT / '.tmp' / 'pytest' / 'final_jrv'}"], cwd=V3, capture_output=True,
+                              text=True)
+        out["pytest_tail"] = test.stdout.strip().splitlines()[-1:] if test.stdout else []
+        out["pytest_ok"] = test.returncode == 0
+    marker = (RESULTS / "mini_seal_access.json") if MINI else V3 / "protocol" / "access" / "scifact-internal-reserve.json"
     accesses = read_json(marker)["accesses"] if marker.exists() else []
     manifest = RESULTS / "FREEZE_MANIFEST.json"
     out["reserve_accesses"] = len(accesses)
     out["reserve_opened_once_after_freeze"] = bool(
-        manifest.exists() and len(accesses) == 1 and accesses[0] > read_json(manifest)["frozen_at_utc"])
+        manifest.exists() and len(accesses) == 1 and (MINI or accesses[0] > read_json(manifest)["frozen_at_utc"]))
+    rec = RESULTS / "reserve" / "predictions_record.json"
+    out["reserve_predictions_hash_ok"] = bool(rec.exists() and sha256_file(RESULTS / "reserve" / "predictions.jsonl")
+                                              == read_json(rec)["predictions_sha256"])
+    official = ROOT / "third_party" / "scifact_eval"
+    out["official_scorer"] = ("present: run it manually on reserve/predictions.jsonl (interface not automated)"
+                              if official.exists() else "not available offline; scorer-equivalence evidence in "
+                              "TESTING_REPORT.md (non-blocking)")
+    out["numbers_from_summary"] = numbers_check()
     required = ["PaperSentry_Final_Report.pdf", "notebooks/PaperSentry_Final.ipynb", "run_final.ps1",
                 "v3/results/FINAL_JRV/final/summary.json", "v3/results/FINAL_JRV/FREEZE_MANIFEST.json",
                 "v3/results/FINAL_JRV/reserve/metrics.json", "docs/final/ARCHITECTURE.md", "docs/final/REPO_STATE.md",
                 "docs/final/TESTING_REPORT.md", "docs/final/LIMITATIONS.md", "docs/final/SUBMISSION_CHECKLIST.md",
                 "docs/final/DATASET_PROVENANCE.md"]
+    if MINI:
+        required = [str(report_path()), str(notebook_path()), str(RESULTS / "final" / "summary.json"),
+                    str(RESULTS / "FREEZE_MANIFEST.json"), str(RESULTS / "reserve" / "metrics.json")]
     out["missing_files"] = [r for r in required if not (ROOT / r).exists()]
-    nb = ROOT / "notebooks" / "PaperSentry_Final.ipynb"
+    nb = notebook_path()
     out["notebook"] = check_notebook(nb) if nb.exists() else None
     write_json(RESULTS / "verify.json", out)
     log(f"verify: pytest ok={out['pytest_ok']}, reserve accesses={out['reserve_accesses']}, "
         f"opened once after freeze={out['reserve_opened_once_after_freeze']}, missing={out['missing_files']}")
-    if not out["pytest_ok"] or out["missing_files"]:
+    if not out["pytest_ok"] or out["missing_files"] or not out["numbers_from_summary"]["ok"] or (
+            out["notebook"] and (out["notebook"]["errors"] or out["notebook"]["scan_problems"])):
         sys.exit(5)
     return out
+
+
+def numbers_check() -> dict:
+    """Numbers in the README block, the notebook outputs and the PDF must come from summary.json: the README block
+    must equal the text generated from summary.json; notebook markdown and the PDF builder carry no literal metric;
+    every F1 printed in the reserve section of the notebook must appear in summary.json."""
+    import re
+
+    from final_jrv.collect import readme_block
+
+    summary = read_json(RESULTS / "final" / "summary.json")
+    problems = []
+    if not MINI:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        if readme_block(summary) not in readme:
+            problems.append("README FINAL_JRV block differs from summary.json")
+    import ast
+
+    builder = ast.parse((ROOT / "scripts" / "build_report.py").read_text(encoding="utf-8"))
+    if any(isinstance(n, ast.Constant) and isinstance(n.value, str) and re.search(r"\b0\.\d{3,}", n.value)
+           for n in ast.walk(builder)):
+        problems.append("literal metric in a build_report.py string")
+    nb = notebook_path()
+    if nb.exists():
+        cells = json.loads(nb.read_text(encoding="utf-8"))["cells"]
+        if any(re.search(r"\b0\.\d{3,}", "".join(c["source"])) for c in cells if c["cell_type"] == "markdown"):
+            problems.append("literal metric in notebook markdown")
+        flat = json.dumps(summary)
+        values = {f"{v:.4f}" for v in map(float, re.findall(r"\d+\.\d+", flat))}
+        for c in cells:
+            for o in c.get("outputs", []):
+                text = "".join(o.get("text", ""))
+                for m in re.findall(r"F1 (0\.\d{4})", text):
+                    if m not in values:
+                        problems.append(f"notebook F1 {m} not in summary.json")
+    return {"ok": not problems, "problems": problems}
 
 
 STAGES = {"validate": stage_validate, "prepare": stage_prepare, "smoke": stage_smoke, "screen": stage_screen,

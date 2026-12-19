@@ -1,6 +1,7 @@
 """Build notebooks/PaperSentry_Final.ipynb reproducibly (nbformat). Markdown carries no hard-coded metric values:
 every number in the executed notebook is printed by code from v3/results/FINAL_JRV/final/summary.json."""
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -8,7 +9,7 @@ from pathlib import Path
 import nbformat as nbf
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "notebooks" / "PaperSentry_Final.ipynb"
+OUT = Path(os.environ.get("FINAL_JRV_NOTEBOOK", ROOT / "notebooks" / "PaperSentry_Final.ipynb"))
 INLINE = ["data.py", "negatives.py", "model.py", "losses.py", "train.py", "calibrate.py", "decide.py", "evaluate.py"]
 
 cells = []
@@ -46,10 +47,16 @@ while not (ROOT / "run_final.ps1").exists():
 for rel in ("src", "v2/src", "v3/src", "v3/diagnostics"):
     sys.path.insert(0, str(ROOT / rel))
 os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", TOKENIZERS_PARALLELISM="false")
+import warnings, logging
+warnings.filterwarnings("ignore")
+logging.getLogger("transformers").setLevel(logging.ERROR)
 import numpy as np, pandas as pd, matplotlib.pyplot as plt
 from IPython.display import Image, display, Markdown
-SUMMARY = json.loads((ROOT / "v3/results/FINAL_JRV/final/summary.json").read_text(encoding="utf-8"))
-FIG = ROOT / "v3/results/FINAL_JRV/final"
+RESULTS = Path(os.environ.get("FINAL_JRV_RESULTS", ROOT / "v3/results/FINAL_JRV"))
+RUNS = Path(os.environ.get("FINAL_JRV_RUNS", ROOT / "v3/runs/FINAL_JRV"))
+NOTEBOOK = Path(os.environ.get("FINAL_JRV_NOTEBOOK", ROOT / "notebooks/PaperSentry_Final.ipynb"))
+SUMMARY = json.loads((RESULTS / "final/summary.json").read_text(encoding="utf-8"))
+FIG = RESULTS / "final"
 def show(name):
     path = FIG / name
     if path.exists():
@@ -94,7 +101,7 @@ print(labels.to_string())
 md("## 4. Loading and validation\nFold files are checked against the grouping digest, and the reserve is verified to be "
    "sealed and unopened before training (`run_final.ps1 -Stage validate`).")
 code("""
-validate = json.loads((ROOT / "v3/results/FINAL_JRV/validate.json").read_text())
+validate = json.loads((RESULTS / "validate.json").read_text())
 print({k: validate[k] for k in ("gpu", "torch", "folds_verified", "reserve_sealed", "reserve_ids")})
 print("core gates:", all(validate["core_gates"].values()))
 """)
@@ -165,7 +172,7 @@ code("""
 import inspect
 for cell_name in %r:
     rel = f"v3/src/final_jrv/{cell_name}"
-    body = [c for c in json.loads((ROOT / "notebooks/PaperSentry_Final.ipynb").read_text(encoding="utf-8"))["cells"]
+    body = [c for c in json.loads(NOTEBOOK.read_text(encoding="utf-8"))["cells"]
             if c["cell_type"] == "code" and "".join(c["source"]).startswith("# INLINED SOURCE: " + rel)]
     inline = "".join(body[0]["source"]).split("\\n", 1)[1]
     assert hashlib.sha256(inline.encode()).hexdigest() == hashlib.sha256((ROOT / rel).read_text(encoding="utf-8").encode()).hexdigest(), rel
@@ -213,7 +220,7 @@ if RUN_TRAINING:
     from final_jrv import orchestrate
     from final_jrv.train import run_job
     ctx, fd = orchestrate.context(), orchestrate.fold(0)
-    rep = run_job(ctx, "notebook", cfg["candidates"]["C1"], cfg["seed"], ROOT / "v3/runs/FINAL_JRV/notebook_run",
+    rep = run_job(ctx, "notebook", cfg["candidates"]["C1"], cfg["seed"], RUNS / "notebook_run",
                   fd.fit, fd.inner, orchestrate.device(), fixed_epochs=2)
     print(pd.DataFrame(rep["history"])[["epoch", "train_loss", "f1", "val_nll", "nei_detection"]])
 else:
@@ -295,7 +302,7 @@ if sel:
     from papersentry_v3.data import fold_data
     for k in SUMMARY["jrv_units"]:
         rows = {r["id"]: r for r in fold_data(int(k), "A").held}
-        path = ROOT / f"v3/runs/FINAL_JRV/{sel}/fold-{k}/seed-{SUMMARY['seed']}/predictions_outer.jsonl"
+        path = RUNS / f"{sel}/fold-{k}/seed-{SUMMARY['seed']}/predictions_outer.jsonl"
         for line in path.read_text(encoding="utf-8").splitlines():
             p = json.loads(line); r = rows[p["claim_id"]]
             gold = {int(d): rs[0]["label"] for d, rs in r["evidence"].items()}
@@ -303,7 +310,7 @@ if sel:
             if p["label"] != "NEI" and p["doc_id"] not in gold: kind = "false positive on non-evidence"
             elif gold.get(p["doc_id"]) == "CONTRADICT" and p["label"] != "CONTRADICT": kind = "CONTRADICT missed"
             if kind: errors.append((kind, r["claim"], corpus[p["doc_id"]]["title"], p["label"], gold.get(p["doc_id"], "NEI"),
-                                    max(p["probs_nei_sup_con"])))
+                                    p["confidence"]))
     for kind in ("false positive on non-evidence", "CONTRADICT missed"):
         sub = [e for e in errors if e[0] == kind][:3]
         print(f"\\n== {kind}: {sum(e[0] == kind for e in errors)} cases; examples:")
@@ -314,7 +321,7 @@ md("## 26. Explainability\nIntegrated Gradients (adaptive Gauss–Legendre quadr
    "checks, reused from V2) on the label logit, plus the rationale head's sentence probabilities, for a development "
    "claim. Attributions are shown only if the quadrature converged.")
 code("""
-manifest_path = ROOT / "v3/results/FINAL_JRV/FREEZE_MANIFEST.json"
+manifest_path = RESULTS / "FREEZE_MANIFEST.json"
 if manifest_path.exists() and json.loads(manifest_path.read_text())["choice"]["tier"] == 1:
     import runpy
     runpy.run_path(str(ROOT / "v3/final_jrv_run.py"), run_name="not_main")
@@ -383,4 +390,4 @@ nb["cells"] = cells
 nb["metadata"] = {"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"}}
 OUT.parent.mkdir(parents=True, exist_ok=True)
 nbf.write(nb, OUT)
-print(f"wrote {OUT.relative_to(ROOT)} with {len(cells)} cells", file=sys.stderr)
+print(f"wrote {OUT.name} with {len(cells)} cells", file=sys.stderr)

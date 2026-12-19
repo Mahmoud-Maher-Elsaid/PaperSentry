@@ -47,7 +47,29 @@ def e1_frozen_predictions(rows, pools, scores, k: int = 3) -> dict:
 
 
 def as_joint_scores(scores: dict) -> dict:
-    return {k: (v[0], v[1]) for k, v in scores.items()}
+    """E1 as one window per abstract: verifier logits (input = E1's own ranker rationale) and the ranker's sentence
+    probabilities as the rationale scores that the tau_rat gate reads (D-043)."""
+    return {k: [(0, v[0], v[1])] for k, v in scores.items()}
+
+
+def save_e1_scores(path, scores: dict) -> None:
+    from final_jrv.config import write_json
+
+    write_json(path, [[c, d, [float(x) for x in v[0]], [float(x) for x in v[1]], list(v[2])]
+                      for (c, d), v in scores.items()])
+
+
+def load_e1_scores(path) -> dict:
+    from final_jrv.config import read_json
+
+    return {(c, d): (np.array(z), np.array(r), ch) for c, d, z, r, ch in read_json(path)}
+
+
+def e1_calibration(inner_rows: list[dict], pools: dict, inner_scores: dict) -> dict:
+    """E1 + Tier-2 tuning: exactly FINAL_JRV's calibrate_and_tune on the fold's inner-validation predictions only."""
+    from final_jrv.train import calibrate_and_tune
+
+    return calibrate_and_tune(inner_rows, pools, as_joint_scores(inner_scores), True)
 
 
 def stored_hybrid_counts(fold: int, seed: int) -> dict:

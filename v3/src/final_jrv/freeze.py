@@ -13,7 +13,7 @@ import subprocess
 from datetime import UTC, datetime
 
 from final_jrv import budget
-from final_jrv.config import CONFIG_FILE, RESULTS, ROOT, RUNS, V3, load, read_json, sha256_file, write_json
+from final_jrv.config import CONFIG_FILE, MINI, RESULTS, ROOT, RUNS, V3, load, read_json, sha256_file, write_json
 
 MANIFEST = RESULTS / "FREEZE_MANIFEST.json"
 RESERVE_NAME = "scifact-internal-reserve"
@@ -31,6 +31,10 @@ def source_hashes() -> dict:
     return {p.relative_to(ROOT).as_posix(): sha256_file(p) for p in SOURCE_FILES}
 
 
+def _rel_any(p):
+    return p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT) else str(p)
+
+
 def _rel(p):
     return p.relative_to(ROOT).as_posix()
 
@@ -45,7 +49,7 @@ def choose(log) -> dict:
         best_epochs = [u["best_epoch"] for u in units.values()]
         fixed = int(round(statistics.median(best_epochs)))
         prep = read_json(RUNS / "prepare.json")
-        smoke = read_json(RESULTS / "smoke.json")
+        smoke = read_json(RESULTS / "smoke.json") if (RESULTS / "smoke.json").exists() else {"samples_per_s": 25.0}
         pairs = int(1.45 * max(u["data_stats"]["pairs_per_epoch"] for u in units.values()))
         proj = fixed * pairs / smoke["samples_per_s"] / 60 + 5
         plan_a = budget.can_afford(proj) and budget.remaining_minutes() - cfg["budget"]["reserve_minutes"] >= max(
@@ -57,7 +61,7 @@ def choose(log) -> dict:
                     "max_len": prep["max_len"]}
         best = max(units, key=lambda f: (units[f]["calib"]["inner_f1"], -f))
         return {"tier": 1, "plan": "B", "candidate": sel, "fold": best, "max_len": prep["max_len"]}
-    e1 = {f: read_json(RUNS / "E1_ref" / f"fold-{f}" / f"seed-{seed}" / "summary.json") for f in range(5)}
+    e1 = {f: read_json(RUNS / "E1_CAL" / f"fold-{f}" / f"seed-{seed}" / "summary.json") for f in range(5)}
     if cv["tier3_rule_tier2_beats_e1"]:
         best = max(e1, key=lambda f: (e1[f]["e1_tier2_inner_f1"], -f))
         log(f"freeze: Tier 2 (E1 + calibrated abstention), E1 fold-{best} unit (highest tuned inner F1)")
@@ -79,7 +83,7 @@ def plan_a(choice: dict, log) -> dict:
     cand = cfg["candidates"][choice["candidate"]]
     ctx = orchestrate.context()
     folder = RUNS / "FINAL_A"
-    rows = training_pool()
+    rows = training_pool()[:60] if MINI else training_pool()
     rep = run_job(ctx, "FINAL_A", cand, seed, folder, rows, None, orchestrate.device(),
                   fixed_epochs=choice["fixed_epochs"])
     if rep.get("incomplete") or rep["status"].startswith("stopped"):
@@ -123,7 +127,7 @@ def freeze(log) -> dict:
     if choice["tier"] in (2, 3):
         e1 = V3 / "runs" / "E1" / f"fold-{choice['fold']}" / f"seed-{seed}"
         files = {"verifier": e1 / "verifier" / "best_weights.pt", "ranker": e1 / "ranker" / "best_weights.pt",
-                 "calib": RUNS / "E1_ref" / f"fold-{choice['fold']}" / f"seed-{seed}" / "calib.json"}
+                 "calib": RUNS / "E1_CAL" / f"fold-{choice['fold']}" / f"seed-{seed}" / "calib.json"}
     calib = read_json(files["calib"])
     if choice["tier"] == 3:
         decision = {"temperature": 1.0, "k": 3, "rule": "E1 frozen: argmax verifier, ranker top-3 >= 0.5 else top-1"}
@@ -133,7 +137,7 @@ def freeze(log) -> dict:
     e1_ref_fold = choice.get("fold", 0)   # Plan A has no single fold: the fold-0 E1 unit is the declared reference
     manifest = {"experiment": "FINAL_JRV", "frozen_at_utc": datetime.now(UTC).isoformat(), "seed": seed,
                 "choice": choice, "decision": decision,
-                "files": {k: {"path": _rel(v), "sha256": sha256_file(v)} for k, v in files.items()},
+                "files": {k: {"path": _rel_any(v), "sha256": sha256_file(v)} for k, v in files.items()},
                 "config": {"path": _rel(CONFIG_FILE), "sha256": sha256_file(CONFIG_FILE)},
                 "retrieval": {"index_signature": index_signature(), "pool_depth": cfg["retrieval"]["pool_depth"],
                               "method": "frozen hybrid BM25 + MiniLM (off-the-shelf) reciprocal rank fusion"},
@@ -151,8 +155,12 @@ def freeze(log) -> dict:
              "- Authorised by the project lead's FINAL_JRV instruction (2026-12-19): evaluate the frozen system once on "
              "the internal reserve. No repeat is authorised; the PubMed sealed slice stays sealed.\n\n"
              f"CONFIRMATORY_UNSEAL: {RESERVE_NAME}\n")
-    with (V3 / "DECISION_LOG.md").open("a", encoding="utf-8") as handle:
+    log_file = RESULTS / "DECISION_LOG_MINI.md" if MINI else V3 / "DECISION_LOG.md"
+    with log_file.open("a", encoding="utf-8") as handle:
         handle.write(entry)
+    if MINI:
+        log("freeze: miniature dry run: no git commit, no real decision-log entry")
+        return manifest
     try:
         git("add", _rel(MANIFEST), "v3/DECISION_LOG.md")
         git("commit", "-m", "chore(v3): freeze FINAL_JRV system before the single reserve evaluation\n\n"

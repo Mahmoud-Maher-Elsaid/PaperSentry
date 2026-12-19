@@ -1,0 +1,6 @@
+{
+  "accumulate": 1,
+  "micro_batch": 16,
+  "probe_peak_gib_micro16_len512": 4.399531364440918,
+  "rule": "16x1 if 20-step peak at 16x512 < 6.5 GiB else 8x2"
+}

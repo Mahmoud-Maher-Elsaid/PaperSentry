@@ -10,8 +10,13 @@ import yaml
 V3 = Path(__file__).resolve().parents[2]
 ROOT = V3.parent
 CONFIG_FILE = V3 / "configs" / "final_jrv.yaml"
-RUNS = V3 / "runs" / "FINAL_JRV"          # git-ignored: weights, logs, per-pair predictions
-RESULTS = V3 / "results" / "FINAL_JRV"    # small JSON/CSV aggregates (no claim text, no weights)
+import os  # noqa: E402
+
+# Miniature dry-run mode (tests only): every output goes under FINAL_JRV_MINI, data are subsampled, the reserve is a
+# synthetic fixture, and nothing is committed or written to the real decision log.
+MINI = os.environ.get("FINAL_JRV_MINI")
+RUNS = Path(MINI) / "runs" if MINI else V3 / "runs" / "FINAL_JRV"          # git-ignored: weights, predictions
+RESULTS = Path(MINI) / "results" if MINI else V3 / "results" / "FINAL_JRV"  # small aggregates (no weights)
 DOCS = ROOT / "docs" / "final"
 STOP_FILE = RUNS / "STOP"
 STATUS_FILE = RUNS / "status.txt"
@@ -20,7 +25,14 @@ SCIBERT_KEY = "scientific"
 
 @lru_cache(maxsize=1)
 def load() -> dict:
-    return yaml.safe_load(CONFIG_FILE.read_text(encoding="utf-8"))
+    cfg = yaml.safe_load(CONFIG_FILE.read_text(encoding="utf-8"))
+    if MINI:
+        cfg["train"]["max_epochs"] = 1
+        cfg["bootstrap"]["resamples"] = 50
+        cfg["calibration"]["tau_label"] = [0.34, 0.6]
+        cfg["calibration"]["tau_rat"] = [0.3, 0.5]
+        cfg["budget"]["reserve_minutes"] = 0
+    return cfg
 
 
 def digest(value) -> str:

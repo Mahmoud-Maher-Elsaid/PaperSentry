@@ -7,7 +7,7 @@ the saved E1 verifier + ranker with the frozen decision settings.
 import numpy as np
 
 from final_jrv.config import RESULTS, ROOT, load, read_json, sha256_file
-from final_jrv.decide import decide, softmax_t
+from final_jrv.decide import aggregate_abstract, softmax_t
 
 
 class Pipeline:
@@ -54,34 +54,36 @@ class Pipeline:
         out = []
         for rank, hit in enumerate(hits):
             d = self.documents[hit.doc_id]
-            probs, rat, windows = self._score(claim, hit.doc_id)
+            windows, chosen_e1 = self._windows(claim, hit.doc_id)
             temperature = self.decision.get("temperature", 1.0)
-            p = softmax_t(probs, temperature)
-            if self.tier == 3:
-                label = ["NEI", "SUPPORT", "CONTRADICT"][int(np.argmax(probs))]
-                sentences = rat["chosen"] if label != "NEI" else []
-                rat = rat["probs"]
+            if self.tier == 3:   # E1 as frozen: argmax verifier, E1 ranker rationale
+                z = windows[0][1]
+                label = ["NEI", "SUPPORT", "CONTRADICT"][int(np.argmax(z))]
+                dec = aggregate_abstract(windows, 1.0, 0.0, None)
+                sentences, confidence = (chosen_e1 if label != "NEI" else []), float(softmax_t(z).max())
+                sentence_probs = [float(x) for x in windows[0][2]]
             else:
-                tau_rat = self.decision["tau_rat"]
-                label, sentences = decide(p, rat, self.decision["tau_label"], tau_rat)
+                dec = aggregate_abstract(windows, temperature, self.decision["tau_label"], self.decision["tau_rat"])
+                label, sentences, confidence, sentence_probs = (dec.label, dec.sentences, dec.confidence,
+                                                                dec.sentence_probs)
+            best = max(windows, key=lambda w: (float(max(softmax_t(w[1], temperature)[1:])), -w[0]))
             out.append({"rank": rank + 1, "doc_id": hit.doc_id, "title": d["title"], "abstract": d["abstract"],
-                        "label": label, "probabilities": {n: float(v) for n, v in zip(("NEI", "SUPPORT", "CONTRADICT"), p,
-                                                                                     strict=True)},
-                        "confidence": float(p.max()), "rationale": sentences,
-                        "sentence_probabilities": None if rat is None else [float(x) for x in rat],
-                        "retrieval_score": float(getattr(hit, "score", 0.0)), "windows": windows})
+                        "label": label, "confidence": float(confidence), "rationale": sentences,
+                        "probabilities": dict(zip(("NEI", "SUPPORT", "CONTRADICT"),
+                                                  map(float, softmax_t(best[1], temperature)), strict=True)),
+                        "sentence_probabilities": sentence_probs, "window_label_conflict": dec.conflict,
+                        "windows": len(windows), "retrieval_score": float(getattr(hit, "score", 0.0))})
         return out
 
-    def _score(self, claim: str, doc: int):
+    def _windows(self, claim: str, doc: int):
+        """Window outputs (offset, logits, rationale probs) exactly as in evaluation."""
         d = self.documents[doc]
         if self.tier == 1:
             from final_jrv.train import infer
 
-            windows = self.encoder.windows(claim, d["title"], d["abstract"])
-            scores = infer(self.model, {(0, doc): windows}, [(0, doc)], self.device, self.tokenizer.pad_token_id,
-                           self.device.type == "cuda")
-            logits, rat = scores[(0, doc)]
-            return logits, rat, windows
+            encoded = self.encoder.windows(claim, d["title"], d["abstract"])
+            return infer(self.model, {(0, doc): encoded}, [(0, doc)], self.device, self.tokenizer.pad_token_id,
+                         self.device.type == "cuda")[(0, doc)], None
         from papersentry_v2.inputs import evidence_span
         from papersentry_v3 import evaluate as v3_evaluate
 
@@ -90,22 +92,17 @@ class Pipeline:
         probs = self.ranker.probabilities([Example(claim, 0, "0", pair=s) for s in d["abstract"]])[:, 1]
         chosen = v3_evaluate._rationale(probs, 3, 0.5)
         logits = self.verifier.logits([Example(claim, 0, "0", pair=evidence_span(d, chosen))])[0]
-        if self.tier == 3:
-            return logits, {"probs": probs, "chosen": chosen}, None
-        return logits, probs, None
+        return [(0, np.asarray(logits, dtype=np.float64), np.asarray(probs, dtype=np.float64))], chosen
 
     def explain(self, claim: str, doc: int, target: str) -> dict | None:
+        """IG on the window that decided the abstract (highest directional probability)."""
         if self.tier != 1 or target == "NEI":
             return None
         from final_jrv.explain import explain
 
         d = self.documents[doc]
-        windows = self.encoder.windows(claim, d["title"], d["abstract"])
-        scores = [softmax_t(self._window_logits(w))[1:].sum() for w in windows]
-        return explain(self.model, self.tokenizer, windows[int(np.argmax(scores))], target, self.device)
-
-    def _window_logits(self, window):
-        from final_jrv.train import infer
-
-        return infer(self.model, {(0, 0): [window]}, [(0, 0)], self.device, self.tokenizer.pad_token_id,
-                     self.device.type == "cuda")[(0, 0)][0]
+        encoded = self.encoder.windows(claim, d["title"], d["abstract"])
+        windows, _ = self._windows(claim, doc)
+        t = self.decision.get("temperature", 1.0)
+        best = max(range(len(windows)), key=lambda i: (float(max(softmax_t(windows[i][1], t)[1:])), -i))
+        return explain(self.model, self.tokenizer, encoded[best], target, self.device)

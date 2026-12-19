@@ -1,0 +1,174 @@
+{
+  "bootstrap": {
+    "delta": {
+      "ci95": [
+        0.15752242298965005,
+        0.2374505065048351
+      ],
+      "claims": 658,
+      "groups": 416,
+      "paired": true,
+      "point": 0.19860961481156442,
+      "resamples": 2000,
+      "unit": "protocol_A_group"
+    },
+    "e1_cal": {
+      "ci95": [
+        0.38179738713963135,
+        0.4782636353578936
+      ],
+      "claims": 658,
+      "groups": 416,
+      "paired": false,
+      "point": 0.43165467625899273,
+      "resamples": 2000,
+      "unit": "protocol_A_group"
+    },
+    "e1_frozen": {
+      "ci95": [
+        0.20817821835375025,
+        0.2575970634043331
+      ],
+      "claims": 658,
+      "groups": 416,
+      "paired": false,
+      "point": 0.23304506144742831,
+      "resamples": 2000,
+      "unit": "protocol_A_group"
+    }
+  },
+  "checks": [
+    {
+      "calib": {
+        "k": 1,
+        "tau_label": 0.34,
+        "tau_rat": 0.7,
+        "temperature": 20.0
+      },
+      "e1_used_this_fit_inner_partition": true,
+      "fold": 0,
+      "inner_disjoint_from_fit": true,
+      "inner_disjoint_from_outer": true,
+      "reproduction_exact": true
+    },
+    {
+      "calib": {
+        "k": 1,
+        "tau_label": 0.34,
+        "tau_rat": 0.6,
+        "temperature": 20.0
+      },
+      "e1_used_this_fit_inner_partition": true,
+      "fold": 1,
+      "inner_disjoint_from_fit": true,
+      "inner_disjoint_from_outer": true,
+      "reproduction_exact": true
+    },
+    {
+      "calib": {
+        "k": 1,
+        "tau_label": 0.34,
+        "tau_rat": 0.6,
+        "temperature": 20.0
+      },
+      "e1_used_this_fit_inner_partition": true,
+      "fold": 2,
+      "inner_disjoint_from_fit": true,
+      "inner_disjoint_from_outer": true,
+      "reproduction_exact": true
+    },
+    {
+      "calib": {
+        "k": 2,
+        "tau_label": 0.34,
+        "tau_rat": 0.7,
+        "temperature": 20.0
+      },
+      "e1_used_this_fit_inner_partition": true,
+      "fold": 3,
+      "inner_disjoint_from_fit": true,
+      "inner_disjoint_from_outer": true,
+      "reproduction_exact": true
+    },
+    {
+      "calib": {
+        "k": 1,
+        "tau_label": 0.34,
+        "tau_rat": 0.7,
+        "temperature": 20.0
+      },
+      "e1_used_this_fit_inner_partition": true,
+      "fold": 4,
+      "inner_disjoint_from_fit": true,
+      "inner_disjoint_from_outer": true,
+      "reproduction_exact": true
+    }
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "mean_e1_cal_f1": 0.4306788965515288,
+  "mean_e1_f1": 0.23294059177098675,
+  "per_fold": [
+    {
+      "calib": {
+        "k": 1,
+        "tau_label": 0.34,
+        "tau_rat": 0.7,
+        "temperature": 20.0
+      },
+      "e1_cal_f1": 0.5116279069767442,
+      "e1_f1": 0.26373626373626374,
+      "fold": 0
+    },
+    {
+      "calib": {
+        "k": 1,
+        "tau_label": 0.34,
+        "tau_rat": 0.6,
+        "temperature": 20.0
+      },
+      "e1_cal_f1": 0.38323353293413176,
+      "e1_f1": 0.20179372197309414,
+      "fold": 1
+    },
+    {
+      "calib": {
+        "k": 1,
+        "tau_label": 0.34,
+        "tau_rat": 0.6,
+        "temperature": 20.0
+      },
+      "e1_cal_f1": 0.3827160493827161,
+      "e1_f1": 0.22831050228310504,
+      "fold": 2
+    },
+    {
+      "calib": {
+        "k": 2,
+        "tau_label": 0.34,
+        "tau_rat": 0.7,
+        "temperature": 20.0
+      },
+      "e1_cal_f1": 0.4444444444444445,
+      "e1_f1": 0.2237762237762238,
+      "fold": 3
+    },
+    {
+      "calib": {
+        "k": 1,
+        "tau_label": 0.34,
+        "tau_rat": 0.7,
+        "temperature": 20.0
+      },
+      "e1_cal_f1": 0.43137254901960786,
+      "e1_f1": 0.24708624708624707,
+      "fold": 4
+    }
+  ],
+  "verdict": "VALID"
+}

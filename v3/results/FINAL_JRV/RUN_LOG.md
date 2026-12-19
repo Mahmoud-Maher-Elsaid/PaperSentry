@@ -27,3 +27,23 @@ Every run, skip, failure and gate decision is appended here.
 - 2026-12-19 13:18:00Z (elapsed 24.5 min): stage report: start
 - 2026-12-19 13:18:04Z (elapsed 24.6 min): report: PaperSentry_Final_Report.pdf built; 7 page images in .tmp/report_pages for visual review
 - 2026-12-19 13:18:04Z (elapsed 24.6 min): stage report: done
+- 2026-12-19 13:26:03Z (elapsed 32.6 min): stage validate: start
+- 2026-12-19 13:26:06Z (elapsed 32.6 min): validate passed
+- 2026-12-19 13:26:06Z (elapsed 32.6 min): stage validate: done
+- 2026-12-19 13:46:51Z (elapsed 53.4 min): E1 reference fold 0: reproduction exact=True; frozen inner F1 0.2510, tier-2 inner F1 0.4800; outer frozen 0.2637, tier-2 0.5116
+- 2026-12-19 13:47:28Z (elapsed 54.0 min): E1 reference fold 1: reproduction exact=True; frozen inner F1 0.2473, tier-2 inner F1 0.5049; outer frozen 0.2018, tier-2 0.3832
+- 2026-12-19 13:48:02Z (elapsed 54.6 min): E1 reference fold 2: reproduction exact=True; frozen inner F1 0.2960, tier-2 inner F1 0.6957; outer frozen 0.2283, tier-2 0.3827
+- 2026-12-19 13:48:38Z (elapsed 55.2 min): E1 reference fold 3: reproduction exact=True; frozen inner F1 0.2429, tier-2 inner F1 0.4655; outer frozen 0.2238, tier-2 0.4444
+- 2026-12-19 13:49:12Z (elapsed 55.7 min): E1 reference fold 4: reproduction exact=True; frozen inner F1 0.2703, tier-2 inner F1 0.5926; outer frozen 0.2471, tier-2 0.4314
+- 2026-12-19 13:49:13Z (elapsed 55.7 min): E1_CAL validity: VALID; mean E1 0.23294059177098675, E1_CAL 0.4306788965515288
+- 2026-12-19 13:50:19Z (elapsed 56.8 min): E1_CAL validity: VALID; mean E1 0.23294059177098675, E1_CAL 0.4306788965515288
+- 2026-12-19 13:50:19Z (elapsed 56.8 min): stage validate: start
+- 2026-12-19 13:50:33Z (elapsed 57.1 min): batch probe: peak 4.4 GiB at 16x512 -> micro-batch 16 x 1
+- 2026-12-19 13:50:33Z (elapsed 57.1 min): validate passed
+- 2026-12-19 13:50:33Z (elapsed 57.1 min): stage validate: done
+- 2026-12-19 13:50:40Z (elapsed 57.2 min): stage smoke: start
+- 2026-12-19 13:51:07Z (elapsed 57.6 min): smoke: 79.6 ex/s, peak 4.64 GiB, wall 20s
+- 2026-12-19 13:51:07Z (elapsed 57.6 min): stage smoke: done
+- 2026-12-19 14:07:20Z (elapsed 73.9 min): stage validate: start
+- 2026-12-19 14:07:24Z (elapsed 73.9 min): validate passed
+- 2026-12-19 14:07:24Z (elapsed 73.9 min): stage validate: done

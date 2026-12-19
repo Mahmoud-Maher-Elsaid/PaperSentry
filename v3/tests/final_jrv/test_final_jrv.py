@@ -67,8 +67,10 @@ def test_rationale_targets_align_with_windows(tok):
     windows = enc.windows("claim", "title", sentences)
     assert len(windows) > 1
     items = make_items([Pair(1, 7, 1, "gold", [10])], {(1, 7): windows}, config.load())
-    assert len(items) == 1                                   # only the window holding sentence 10
-    e, _, targets, *_ = items[0]
+    assert len(items) == len(windows)                        # every window is used (D-041)
+    holding = [it for it in items if it[6] == 1]
+    assert len(holding) == 1
+    e, _, targets, *_ = holding[0]
     assert targets[10 - e.offset] == 1.0 and sum(targets) == 1.0
 
 
@@ -339,3 +341,218 @@ def test_notebook_inlined_sources_match_package():
                 path.read_text(encoding="utf-8").encode()).hexdigest(), path
             found += 1
     assert found >= 6
+
+
+# D-041 ---------------------------------------------------------------------------------------- window rules 1-4
+def test_window_labelling_rules(tok):
+    from final_jrv.data import Pair
+    from final_jrv.train import window_items
+
+    cfg = config.load()
+    enc = Encoder(tok, 64)
+    sentences = [f"sentence number {i} has several extra words in it to fill space" for i in range(12)]
+    windows = enc.windows("claim", "title", sentences)
+    assert len(windows) >= 2
+    second = windows[1]
+    gold = Pair(1, 7, 2, "gold", [second.offset])            # rationale only in the SECOND window
+    items = window_items(gold, windows, cfg)
+    first, other = items[0], items[1]
+    assert first[1] == 0 and first[3] == 0.1 and first[4] == 0.5 and first[5] == 0.5 and first[6] == 2   # rule 2
+    assert other[1] == 2 and other[3] == 0.0 and other[5] == 1.0 and other[6] == 1 and other[2][0] == 1.0  # rule 1
+    judged = window_items(Pair(1, 8, 0, "judged_nei", []), windows, cfg)
+    assert all(it[1] == 0 and it[3] == 0.0 and it[4] == 1.0 and it[5] == 1.0 and it[6] == 3 for it in judged)
+    mined = window_items(Pair(1, 9, 0, "mined_nei", []), windows, cfg)
+    assert all(it[1] == 0 and it[3] == 0.1 and it[4] == 0.5 and it[5] == 1.0 and it[6] == 4 for it in mined)
+    assert len(judged) == len(mined) == len(windows)         # sampling per abstract, all windows included
+
+
+# D-042 ---------------------------------------------------------------------------------------- aggregate_abstract
+def test_aggregate_abstract_rules():
+    from final_jrv.decide import aggregate_abstract
+
+    lg = lambda p: np.log(np.array(p))  # noqa: E731
+    # NEI argmax never overridden, even if directional exceeds tau_label
+    d = aggregate_abstract([(0, lg([0.5, 0.45, 0.05]), np.array([0.9]))], 1.0, 0.34, 0.5)
+    assert d.label == "NEI" and abs(d.confidence - 0.55) < 1e-9
+    # disagreement: higher directional probability wins and is counted
+    w = [(0, lg([0.2, 0.7, 0.1]), np.array([0.9, 0.1])), (2, lg([0.1, 0.1, 0.8]), np.array([0.6, 0.7]))]
+    d = aggregate_abstract(w, 1.0, 0.5, 0.5)
+    assert d.label == "CONTRADICT" and d.conflict and abs(d.confidence - 0.8) < 1e-9
+    assert d.sentences == [2, 3]                            # rationale only from windows with the abstract label
+    # rationale cap 3, chosen by probability, returned in document order
+    w = [(0, lg([0.1, 0.8, 0.1]), np.array([0.6, 0.9, 0.55, 0.95, 0.7]))]
+    assert aggregate_abstract(w, 1.0, 0.5, 0.5).sentences == [1, 3, 4]
+    # no rationale above tau_rat -> NEI; NEI confidence = 1 - max directional over all windows
+    d = aggregate_abstract([(0, lg([0.1, 0.8, 0.1]), np.array([0.2]))], 1.0, 0.5, 0.5)
+    assert d.label == "NEI" and abs(d.confidence - 0.2) < 1e-9
+    # temperature is applied before the tests
+    assert aggregate_abstract([(0, lg([0.3, 0.6, 0.1]), np.array([0.9]))], 5.0, 0.5, 0.5).label == "NEI"
+
+
+def test_no_gold_rationale_lost_on_development_data(tok, corpus):
+    from papersentry_v3.access import training_pool
+
+    enc = Encoder(tok, 512)
+    lost = total = multi = 0
+    for row in training_pool():
+        for doc, rationales in row["evidence"].items():
+            d = corpus[int(doc)]
+            windows = enc.windows(row["claim"], d["title"], d["abstract"])
+            multi += len(windows) > 1
+            covered = {i for e in windows for i in range(e.offset, e.offset + e.kept)}
+            for r in rationales:
+                for i in r["sentences"]:
+                    total += 1
+                    lost += i not in covered
+    assert total > 500 and lost == 0 and multi > 0
+
+
+# D-043 ---------------------------------------------------------------------------------------- E1_CAL poisoned labels
+def test_e1_cal_poisoned_outer_labels(fold0):
+    import copy
+
+    from final_jrv.baseline_e1 import as_joint_scores, e1_calibration, load_e1_scores
+    from final_jrv.evaluate import full_metrics
+
+    folder = config.RUNS / "E1_CAL" / "fold-0" / "seed-231000814"
+    if not (folder / "held_scores.json").exists():
+        pytest.skip("E1_CAL not computed yet")
+    pools = _pools()
+    inner, held = load_e1_scores(folder / "inner_scores.json"), load_e1_scores(folder / "held_scores.json")
+    clean = e1_calibration(fold0.inner, pools, inner)
+    poisoned_held = copy.deepcopy(fold0.held)
+    rng = random.Random(7)
+    for r in poisoned_held:                                  # random labels on every outer-fold abstract
+        for doc in list(r["evidence"]):
+            label = rng.choice(["SUPPORT", "CONTRADICT"])
+            r["evidence"][doc] = [dict(x, label=label) for x in r["evidence"][doc]]
+        extra = rng.choice(pools[r["id"]][:3])
+        r["evidence"].setdefault(str(extra), [{"label": rng.choice(["SUPPORT", "CONTRADICT"]), "sentences": [0]}])
+    poisoned_fd = copy.copy(fold0)
+    poisoned_fd.held = poisoned_held
+    again = e1_calibration(poisoned_fd.inner, pools, inner)
+    keys = ("temperature", "k", "tau_label", "tau_rat")
+    assert json.dumps({k: clean[k] for k in keys}) == json.dumps({k: again[k] for k in keys})
+    saved = config.read_json(folder / "calib.json")
+    assert json.dumps({k: saved[k] for k in keys}) == json.dumps({k: clean[k] for k in keys})
+    f_clean = full_metrics(fold0.held, pools, as_joint_scores(held), clean)[0]["abstract_label_only"]["f1"]
+    f_poison = full_metrics(poisoned_held, pools, as_joint_scores(held), again)[0]["abstract_label_only"]["f1"]
+    assert f_clean != f_poison                               # outer labels only score
+
+
+# D-044 ---------------------------------------------------------------------------------------- reserve R1/R2
+def _synthetic(tmp_path, monkeypatch):
+    out, manifest = tmp_path / "reserve", tmp_path / "FREEZE_MANIFEST.json"
+    manifest.write_text(json.dumps({"choice": {"tier": 1, "plan": "B"}}))
+    monkeypatch.setattr(reserve_eval, "OUT", out)
+    monkeypatch.setattr(reserve_eval, "MANIFEST", manifest)
+    gold = [{"id": 900001 + i, "claim": f"synthetic claim {i}", "cited_doc_ids": [10 + i],
+             "evidence": {str(10 + i): [{"label": "SUPPORT", "sentences": [0]}]} if i % 2 == 0 else {}}
+            for i in range(6)]
+    state = {"opened": False, "gold_calls": 0, "predict_saw_gold": None}
+
+    def claims():
+        state["opened"] = True
+        return [{"id": r["id"], "claim": r["claim"]} for r in gold]
+
+    def gold_fn():
+        state["gold_calls"] += 1
+        return gold
+
+    def predict(m, rows):
+        state["predict_saw_gold"] = state["gold_calls"]
+        recs = []
+        for r in rows:
+            for rank, d in enumerate([10 + r["id"] - 900001, 99]):
+                p = {"label": "SUPPORT" if rank == 0 else "NEI", "sentences": [0] if rank == 0 else [],
+                     "confidence": 0.8}
+                recs.append({"claim_id": r["id"], "doc_id": d, "rank": rank + 1, "final": p, "e1_frozen": p,
+                             "e1_tier2": p})
+        return recs
+
+    kw = {"claims_fn": claims, "gold_fn": gold_fn, "predict_fn": predict, "commit_fn": lambda p: None,
+          "opened_fn": lambda: state["opened"], "verify_fn": lambda: {"choice": {"tier": 1, "plan": "B"}}}
+    return state, kw, out
+
+
+def test_reserve_r1_reads_no_labels_and_r2_scores(tmp_path, monkeypatch):
+    state, kw, out = _synthetic(tmp_path, monkeypatch)
+    res = reserve_eval.run(print, **kw)
+    assert state["predict_saw_gold"] == 0                    # no label accessor during R1
+    assert state["gold_calls"] == 1
+    record = config.read_json(out / "predictions_record.json")
+    assert record["predictions_sha256"] == config.sha256_file(out / "predictions.jsonl")
+    assert res["claims"] == 6 and res["final"]["abstract_label_only"]["recall"] == 1.0
+    with pytest.raises(reserve_eval.ReserveGuardError):     # never reopened
+        reserve_eval.run(print, **kw)
+
+
+def test_reserve_r2_crash_then_rescore_and_no_repredict(tmp_path, monkeypatch):
+    state, kw, out = _synthetic(tmp_path, monkeypatch)
+    calls = {"n": 0}
+    real_gold = kw["gold_fn"]
+
+    def crashing_gold():
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("simulated crash after opening")
+        return real_gold()
+
+    with pytest.raises(RuntimeError):
+        reserve_eval.run(print, **(kw | {"gold_fn": crashing_gold}))
+    digest = config.read_json(out / "predictions_record.json")["predictions_sha256"]
+
+    def no_predict(m, rows):
+        raise AssertionError("re-prediction after opening must never happen")
+
+    res = reserve_eval.run(print, **(kw | {"gold_fn": crashing_gold, "predict_fn": no_predict}))
+    assert res["predictions_sha256"] == digest
+    events = [e["event"] for e in config.read_json(out / "scoring_record.json")]
+    assert "rescore" in events and events[-1] == "scored"
+    # tampering with the saved predictions blocks rescoring
+    (out / "metrics.json").unlink()
+    (out / "predictions.jsonl").write_text("{}\n")
+    with pytest.raises(reserve_eval.ReserveGuardError):
+        reserve_eval.run(print, **(kw | {"predict_fn": no_predict}))
+
+
+def test_reserve_refuses_new_predictions_after_opening(tmp_path, monkeypatch):
+    state, kw, out = _synthetic(tmp_path, monkeypatch)
+    with pytest.raises(reserve_eval.ReserveGuardError, match="refused"):
+        reserve_eval.run(print, **(kw | {"opened_fn": lambda: True}))
+    assert not (out / "predictions.jsonl").exists()
+
+
+def test_reserve_r1_refuses_without_manifest(tmp_path, monkeypatch):
+    monkeypatch.setattr(reserve_eval, "MANIFEST", tmp_path / "missing.json")
+    monkeypatch.setattr(reserve_eval, "OUT", tmp_path / "reserve")
+    with pytest.raises(reserve_eval.ReserveGuardError, match="No freeze manifest"):
+        reserve_eval.run(print, claims_fn=lambda: pytest.fail("unsealed without a manifest"))
+
+
+# 6 -------------------------------------------------------------------------------------------- miniature dry run
+@pytest.mark.dryrun
+@pytest.mark.skipif(not CUDA, reason="needs CUDA")
+def test_miniature_dry_run_all_stages(tmp_path):
+    import os
+    import subprocess
+    import time
+    from datetime import UTC, datetime
+
+    mini = tmp_path / "mini"
+    (mini / "results").mkdir(parents=True)
+    (mini / "results" / "BUDGET.json").write_text(json.dumps(
+        {"session_start_utc": datetime.now(UTC).isoformat().replace("+00:00", "Z")}))
+    env = dict(os.environ, FINAL_JRV_MINI=str(mini), FINAL_JRV_IG_MAX="16", FINAL_JRV_MINI_TIER1="1")
+    t0 = time.time()
+    for stage in ("validate", "prepare", "screen", "cv", "freeze", "evaluate", "collect", "notebook", "report",
+                  "verify"):
+        done = subprocess.run([sys.executable, "-B", str(V3 / "final_jrv_run.py"), stage], env=env, cwd=ROOT,
+                              capture_output=True, text=True)
+        assert done.returncode == 0, (stage, done.stdout[-2000:], done.stderr[-3000:])
+    assert time.time() - t0 < 300
+    for rel in ("results/FREEZE_MANIFEST.json", "results/reserve/metrics.json", "results/reserve/predictions.jsonl",
+                "results/final/summary.json", "PaperSentry_Final.ipynb", "PaperSentry_Final_Report.pdf"):
+        assert (mini / rel).exists(), rel
+    assert json.loads((mini / "results" / "FREEZE_MANIFEST.json").read_text())["choice"]["tier"] == 1
+    assert not (V3 / "protocol" / "access" / "scifact-internal-reserve.json").exists()   # real seal untouched

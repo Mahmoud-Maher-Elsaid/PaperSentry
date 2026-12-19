@@ -6,9 +6,8 @@ Evaluation inputs are only the retriever's top-k abstracts; gold abstracts are n
 import numpy as np
 from papersentry_v3 import scifact_metrics
 
-from final_jrv.calibrate import brier, ece, reliability
 from final_jrv.data import eval_label, gold_index
-from final_jrv.decide import decide, softmax_t
+from final_jrv.decide import aggregate_abstract
 from papersentry.data.schema import LABELS
 
 METRICS = ("abstract_label_only", "abstract_label_rationale", "sentence_selection", "sentence_selection_label")
@@ -18,16 +17,16 @@ def gold_for(rows: list[dict]) -> dict:
     return {r["id"]: {int(d): rs for d, rs in r["evidence"].items()} for r in rows}
 
 
-def predict(rows, pools, scores, temperature, k, tau_label, tau_rat) -> dict:
-    """scores[(claim, doc)] = (label_logits[3], rationale_probs[n_sentences] or None)."""
-    out = {}
-    for r in rows:
-        out[r["id"]] = {}
-        for d in pools[r["id"]][:k]:
-            logits, rat = scores[(r["id"], d)]
-            label, sentences = decide(softmax_t(logits, temperature), rat, tau_label, tau_rat)
-            out[r["id"]][d] = {"label": label, "sentences": sentences}
-    return out
+def decisions(rows, pools, scores, temperature, k, tau_label, tau_rat) -> dict:
+    """scores[(claim, doc)] = list of windows (offset, label_logits[3], rationale_probs or None)."""
+    return {(r["id"], d): aggregate_abstract(scores[(r["id"], d)], temperature, tau_label, tau_rat)
+            for r in rows for d in pools[r["id"]][:k]}
+
+
+def predict(rows, pools, scores, temperature, k, tau_label, tau_rat, made: dict | None = None) -> dict:
+    made = made if made is not None else decisions(rows, pools, scores, temperature, k, tau_label, tau_rat)
+    return {r["id"]: {d: {"label": made[(r["id"], d)].label, "sentences": made[(r["id"], d)].sentences}
+                      for d in pools[r["id"]][:k]} for r in rows}
 
 
 def score(rows, predicted) -> dict:
@@ -50,8 +49,23 @@ def retrieval_recall(rows, pools, ks=(1, 3, 5, 10, 20)) -> dict:
             for k in ks}
 
 
-def pair_diagnostics(rows, pools, scores, predicted, temperature, k, bins=15) -> dict:
-    labels, probs, preds = [], [], []
+def abstract_calibration(conf: np.ndarray, correct: np.ndarray, bins: int = 15) -> dict:
+    """Abstract-level ECE/Brier from the aggregated decision confidence and decision correctness."""
+    edges = np.linspace(0, 1, bins + 1)
+    ece, rel = 0.0, []
+    for lo, hi in zip(edges[:-1], edges[1:], strict=True):
+        m = (conf > lo) & (conf <= hi) if lo > 0 else (conf >= lo) & (conf <= hi)
+        if m.any():
+            ece += m.mean() * abs(correct[m].mean() - conf[m].mean())
+        rel.append([float(lo), float(hi), int(m.sum()), float(conf[m].mean()) if m.any() else None,
+                    float(correct[m].mean()) if m.any() else None])
+    return {"ece": float(ece), "brier": float(np.mean((conf - correct) ** 2)) if len(conf) else 0.0, "reliability": rel}
+
+
+def pair_diagnostics(rows, pools, scores, predicted, temperature, k, bins=15, made: dict | None = None,
+                     tau_label: float = 0.34, tau_rat: float | None = 0.5) -> dict:
+    made = made if made is not None else decisions(rows, pools, scores, temperature, k, tau_label, tau_rat)
+    labels, preds, confs = [], [], []
     nonev_total = nonev_nei = fp_total = fp_nonev = 0
     for r in rows:
         gold = gold_index(r)
@@ -59,7 +73,7 @@ def pair_diagnostics(rows, pools, scores, predicted, temperature, k, bins=15) ->
             y = eval_label(r, d)
             p = predicted[r["id"]][d]["label"]
             labels.append(y)
-            probs.append(softmax_t(scores[(r["id"], d)][0], temperature))
+            confs.append(made[(r["id"], d)].confidence)
             preds.append(LABELS.index(p))
             if d not in gold:
                 nonev_total += 1
@@ -67,7 +81,7 @@ def pair_diagnostics(rows, pools, scores, predicted, temperature, k, bins=15) ->
             if p != "NEI" and (d not in gold or gold[d]["label"] != LABELS.index(p)):
                 fp_total += 1
                 fp_nonev += d not in gold
-    y, pr, P = np.array(labels), np.array(preds), np.array(probs)
+    y, pr = np.array(labels), np.array(preds)
     confusion = [[int(((y == a) & (pr == b)).sum()) for b in range(3)] for a in range(3)]
     per_class = {}
     for c, name in enumerate(LABELS):
@@ -80,15 +94,18 @@ def pair_diagnostics(rows, pools, scores, predicted, temperature, k, bins=15) ->
             "per_class": per_class, "nei_detection_on_non_evidence": nonev_nei / max(1, nonev_total),
             "non_evidence_pairs": nonev_total, "false_positives": fp_total,
             "false_positive_share_from_non_evidence": fp_nonev / max(1, fp_total),
-            "ece": ece(P, y, bins), "brier": brier(P, y), "reliability": reliability(P, y, bins)}
+            "window_label_conflicts": int(sum(x.conflict for x in made.values())),
+            **abstract_calibration(np.array(confs), (y == pr).astype(float), bins)}
 
 
 def full_metrics(rows, pools, scores, calib: dict) -> tuple[dict, dict, dict]:
-    predicted = predict(rows, pools, scores, calib["temperature"], calib["k"], calib["tau_label"], calib["tau_rat"])
+    made = decisions(rows, pools, scores, calib["temperature"], calib["k"], calib["tau_label"], calib["tau_rat"])
+    predicted = predict(rows, pools, scores, 0, calib["k"], 0, 0, made=made)
     result = score(rows, predicted)
     out = {m: result[m] for m in METRICS}
     out["retrieval"] = retrieval_recall(rows, pools)
-    out["pairs"] = pair_diagnostics(rows, pools, scores, predicted, calib["temperature"], calib["k"])
+    out["pairs"] = pair_diagnostics(rows, pools, scores, predicted, calib["temperature"], calib["k"], made=made)
+    out["decision_confidence"] = {f"{c}|{d}": round(x.confidence, 6) for (c, d), x in made.items()}
     out["claims"] = len(rows)
     return out, per_claim_counts(rows, predicted), predicted
 

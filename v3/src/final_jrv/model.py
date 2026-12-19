@@ -31,7 +31,7 @@ class JointVerifier(nn.Module):
 
 
 def collate(batch: list, pad_id: int, device=None) -> dict:
-    """batch: list of (Encoded, label, rationale_targets(list[float]), label_smoothing, rationale_weight)."""
+    """batch: list of (Encoded, label, rationale targets, label smoothing, rationale weight, label weight, rule)."""
     width = max(len(e.input_ids) for e, *_ in batch)
     sents = max(1, max(len(e.sep_index) for e, *_ in batch))
     n = len(batch)
@@ -51,7 +51,8 @@ def collate(batch: list, pad_id: int, device=None) -> dict:
     out = {"input_ids": ids, "attention_mask": mask, "token_type_ids": types, "sep_index": sep_index,
            "sep_mask": sep_mask, "labels": torch.tensor([b[1] for b in batch], dtype=torch.long),
            "rationale": rat, "smoothing": torch.tensor([b[3] for b in batch], dtype=torch.float),
-           "rationale_weight": torch.tensor([b[4] for b in batch], dtype=torch.float)}
+           "rationale_weight": torch.tensor([b[4] for b in batch], dtype=torch.float),
+           "label_weight": torch.tensor([b[5] for b in batch], dtype=torch.float)}
     if device is not None:
         out = {k: v.to(device, non_blocking=True) for k, v in out.items()}
     return out

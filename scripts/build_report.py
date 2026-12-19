@@ -5,14 +5,15 @@ No claim or abstract text is included (dataset text is not redistributed).
 """
 
 import json
+import os
 import shutil
 import sys
 from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FINAL = ROOT / "v3" / "results" / "FINAL_JRV" / "final"
-OUT = ROOT / "PaperSentry_Final_Report.pdf"
+FINAL = Path(os.environ.get("FINAL_JRV_RESULTS", ROOT / "v3" / "results" / "FINAL_JRV")) / "final"
+OUT = Path(os.environ.get("FINAL_JRV_REPORT", ROOT / "PaperSentry_Final_Report.pdf"))
 
 
 def f(x, d=3):
@@ -343,8 +344,9 @@ def build() -> Path:
     doc = Doc(str(OUT), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=16 * mm,
               title="PaperSentry FINAL_JRV report", author="Mahmoud Maher")
     doc.multiBuild(story, onLaterPages=footer, onFirstPage=footer)
-    (ROOT / "docs" / "final").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(OUT, ROOT / "docs" / "final" / OUT.name)
+    if OUT.parent == ROOT:
+        (ROOT / "docs" / "final").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(OUT, ROOT / "docs" / "final" / OUT.name)
     return OUT
 
 

@@ -24,7 +24,10 @@ def explain(model, tokenizer, encoded, target: str, device) -> dict:
         states = model.encoder(inputs_embeds=x.unsqueeze(0), attention_mask=mask, token_type_ids=types).last_hidden_state
         return model.label_head(states[:, 0])[0, cls]
 
-    result = integrate(score, baseline, actual, start=16, maximum=128)
+    import os
+
+    maximum = int(os.environ.get("FINAL_JRV_IG_MAX", "128"))
+    result = integrate(score, baseline, actual, start=min(16, maximum), maximum=maximum)
     tokens = tokenizer.convert_ids_to_tokens(encoded.input_ids)
     attribution = None if result["attribution"] is None else result["attribution"].sum(-1).cpu().tolist()
     return {"target": target, "tokens": tokens, "attribution": attribution, "status": result["status"],
