@@ -423,3 +423,10 @@ AI_GROUPING_AUTHORIZATION: scifact-grouping-d037
 - The official allenai scorer is used only if it is present under `third_party/scifact_eval/` (non-blocking).
 - README, PDF, notebook and Streamlit numbers come from `summary.json`; the verify stage checks this.
 - Gates G1/G2 and the tiers from D-039 are unchanged. Config sha256 after these entries: a729d9a10f718aa7…
+
+### D-040 · 2026-12-19 · FINAL_JRV freeze and single confirmatory access
+
+- Frozen system: Tier 1 (A); manifest `results/FINAL_JRV/FREEZE_MANIFEST.json` (sha256 8af99704d095dc2e...). Selection used inner validation and outer folds only.
+- Authorised by the project lead's FINAL_JRV instruction (2026-12-19): evaluate the frozen system once on the internal reserve. No repeat is authorised; the PubMed sealed slice stays sealed.
+
+CONFIRMATORY_UNSEAL: scifact-internal-reserve
