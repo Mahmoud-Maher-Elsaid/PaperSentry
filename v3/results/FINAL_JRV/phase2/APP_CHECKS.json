@@ -1,0 +1,34 @@
+{
+ "claims": [
+  12,
+  28,
+  32
+ ],
+ "app_entry": "demo/pages/1_FINAL_JRV.py",
+ "a_apptest": {
+  "decisions_equal_reference": true,
+  "per_claim": [
+   true,
+   true,
+   true
+  ],
+  "reference_path": "train.infer + evaluate.decisions (as reserve R1)",
+  "limitations_panel_numbers_from_summary": true,
+  "not_medical_advice_notice": true
+ },
+ "c_cpu_only": {
+  "device": "cpu",
+  "labels_and_rationales_equal_reference": true,
+  "per_claim": [
+   true,
+   true,
+   true
+  ]
+ },
+ "b_headless_http": {
+  "command": ".\\.venv\\Scripts\\python.exe -m streamlit run demo\\pages\\1_FINAL_JRV.py --server.headless true --server.port 8599",
+  "http_status_root": 200,
+  "health_endpoint": "ok",
+  "shutdown": "Stop-Process on the started PID; process gone and port 8599 no longer listening"
+ }
+}

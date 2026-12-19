@@ -1,0 +1,114 @@
+"""Frozen-artifact fingerprint ledger for Phase 2 (before / after / compare).
+
+Scope: every file under v3/runs (all experiments and checkpoints), v3/results/FINAL_JRV (except the render folder
+final/, the new phase2/ folder, the append-only RUN_LOG.md and logs/, and the placeholder notebook_check.json that
+Phase 2 moves aside), v3/protocol (seal, groups, access record), v3/audits, v3/diagnostics, v3/configs, v2, artifacts,
+data. The decision log is append-only: its BEFORE bytes must be an exact prefix of the AFTER bytes.
+
+Usage: python scripts/phase2_ledger.py before|after
+
+The first `after` run wrote FROZEN_LEDGER_AFTER.json and FROZEN_LEDGER_COMPARE.json; both are kept unchanged. Later
+`after` runs write FROZEN_LEDGER_RECHECK.json and FROZEN_LEDGER_RECHECK_COMPARE.json. A recheck is "accepted" only if
+it is identical to BEFORE, or if its only differences are the files in the operator-approved LEDGER_EXCEPTION.json
+(D-050) and each such file still has exactly the SHA-256 recorded there. Any other change, a missing or added file,
+a broken decision-log prefix, or a changed original ledger file is not accepted.
+"""
+
+import hashlib
+import json
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "v3" / "results" / "FINAL_JRV" / "phase2"
+TREES = ["v3/runs", "v3/results/FINAL_JRV", "v3/protocol", "v3/audits", "v3/diagnostics", "v3/configs", "v2",
+         "artifacts", "data"]
+EXCLUDE_PREFIX = ["v3/results/FINAL_JRV/final/", "v3/results/FINAL_JRV/phase2/", "v3/results/FINAL_JRV/logs/"]
+EXCLUDE_FILE = {"v3/results/FINAL_JRV/RUN_LOG.md", "v3/results/FINAL_JRV/notebook_check.json"}
+APPEND_ONLY = "v3/DECISION_LOG.md"
+EXCEPTION = OUT / "LEDGER_EXCEPTION.json"
+
+
+def sha(path: Path, limit: int | None = None) -> str:
+    h = hashlib.sha256()
+    left = limit
+    with path.open("rb") as f:
+        while chunk := f.read(1 << 22 if left is None else min(1 << 22, left)):
+            h.update(chunk)
+            if left is not None:
+                left -= len(chunk)
+                if left <= 0:
+                    break
+    return h.hexdigest()
+
+
+def files() -> list[str]:
+    out = []
+    for tree in TREES:
+        for p in (ROOT / tree).rglob("*"):
+            if p.is_file() and "__pycache__" not in p.parts:
+                rel = p.relative_to(ROOT).as_posix()
+                if rel in EXCLUDE_FILE or any(rel.startswith(x) for x in EXCLUDE_PREFIX):
+                    continue
+                out.append(rel)
+    return sorted(out)
+
+
+def ledger() -> dict:
+    names = files()
+    with ThreadPoolExecutor(8) as pool:
+        digests = list(pool.map(lambda r: sha(ROOT / r), names))
+    log = ROOT / APPEND_ONLY
+    return {"created_utc": datetime.now(UTC).isoformat().replace("+00:00", "Z"), "trees": TREES,
+            "excluded_prefixes": EXCLUDE_PREFIX, "excluded_files": sorted(EXCLUDE_FILE),
+            "files": dict(zip(names, digests, strict=True)), "file_count": len(names),
+            "append_only": {APPEND_ONLY: {"bytes": log.stat().st_size, "sha256": sha(log)}}}
+
+
+def compare(before: dict, after: dict) -> dict:
+    b, a = before["files"], after["files"]
+    changed = sorted(k for k in b if k in a and a[k] != b[k])
+    missing = sorted(k for k in b if k not in a)
+    added = sorted(k for k in a if k not in b)
+    log = before["append_only"][APPEND_ONLY]
+    prefix_ok = sha(ROOT / APPEND_ONLY, log["bytes"]) == log["sha256"]
+    return {"identical": not changed and not missing and not added and prefix_ok, "changed": changed,
+            "missing": missing, "added": added, "decision_log_prefix_unchanged": prefix_ok,
+            "files_compared": len(b)}
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1]
+    OUT.mkdir(parents=True, exist_ok=True)
+    if mode == "before":
+        target = OUT / "FROZEN_LEDGER_BEFORE.json"
+        if target.exists():
+            sys.exit("BEFORE ledger already exists; it is written once.")
+        led = ledger()
+        target.write_text(json.dumps(led, indent=1), encoding="utf-8")
+        print(f"BEFORE ledger: {led['file_count']} files")
+    else:
+        led = ledger()
+        before = json.loads((OUT / "FROZEN_LEDGER_BEFORE.json").read_text(encoding="utf-8"))
+        result = compare(before, led)
+        if not (OUT / "FROZEN_LEDGER_AFTER.json").exists():
+            (OUT / "FROZEN_LEDGER_AFTER.json").write_text(json.dumps(led, indent=1), encoding="utf-8")
+            (OUT / "FROZEN_LEDGER_COMPARE.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+            result["accepted"] = result["identical"]
+        else:
+            exc = json.loads(EXCEPTION.read_text(encoding="utf-8")) if EXCEPTION.exists() else {"files": {}}
+            originals_ok = all(sha(OUT / n) == h for n, h in exc.get("original_ledgers_sha256", {}).items())
+            exc_ok = (not result["missing"] and not result["added"] and result["decision_log_prefix_unchanged"]
+                      and set(result["changed"]) <= set(exc["files"])
+                      and all(led["files"].get(k) == v["after_sha256"] for k, v in exc["files"].items()
+                              if k in result["changed"]))
+            result |= {"exception_file": "LEDGER_EXCEPTION.json" if EXCEPTION.exists() else None,
+                       "changed_files_covered_by_exception": sorted(set(result["changed"]) & set(exc["files"])),
+                       "original_ledgers_unchanged": originals_ok,
+                       "accepted": originals_ok and (result["identical"] or exc_ok)}
+            (OUT / "FROZEN_LEDGER_RECHECK.json").write_text(json.dumps(led, indent=1), encoding="utf-8")
+            (OUT / "FROZEN_LEDGER_RECHECK_COMPARE.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+        print(json.dumps({k: (v if not isinstance(v, list) else v[:20]) for k, v in result.items()}, indent=1))
+        sys.exit(0 if result["accepted"] else 9)

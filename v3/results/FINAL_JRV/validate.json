@@ -7,8 +7,8 @@
   },
   "bf16": true,
   "budget": {
-    "elapsed_min": 73.91727511485418,
-    "remaining_min": 226.0827248851458
+    "elapsed_min": 83.20558878978093,
+    "remaining_min": 216.79441121021907
   },
   "core_gates": {
     "asset_scibert": true,
@@ -22,7 +22,7 @@
     "scorer_selfcheck_passed": true
   },
   "cuda": true,
-  "disk_free_gib": 479.51868438720703,
+  "disk_free_gib": 479.51819610595703,
   "folds_verified": [
     "A",
     "B"

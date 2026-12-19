@@ -1,0 +1,77 @@
+{
+ "summary_run_id": "551eab8ed5566b58",
+ "artifacts": {
+  "README.md (results block)": {
+   "path": "README.md",
+   "run_id_embedded": true,
+   "newer_than_reserve_scoring": true,
+   "metrics_checked": 33,
+   "problems": []
+  },
+  "notebook (executed outputs)": {
+   "path": "notebooks/PaperSentry_Final.ipynb",
+   "run_id_embedded": true,
+   "newer_than_reserve_scoring": true,
+   "metrics_checked": 166,
+   "problems": [],
+   "error_outputs": 0,
+   "figures": 14
+  },
+  "notebook HTML export": {
+   "path": "notebooks/PaperSentry_Final.html",
+   "run_id_embedded": true,
+   "newer_than_reserve_scoring": true,
+   "metrics_checked": 0,
+   "problems": []
+  },
+  "PDF report": {
+   "path": "PaperSentry_Final_Report.pdf",
+   "run_id_embedded": true,
+   "newer_than_reserve_scoring": true,
+   "metrics_checked": 125,
+   "problems": []
+  },
+  "docs/final/LIMITATIONS.md": {
+   "path": "docs/final/LIMITATIONS.md",
+   "run_id_embedded": true,
+   "newer_than_reserve_scoring": true,
+   "metrics_checked": 13,
+   "problems": []
+  },
+  "docs/final/REPRODUCIBILITY.md": {
+   "path": "docs/final/REPRODUCIBILITY.md",
+   "run_id_embedded": true,
+   "newer_than_reserve_scoring": true,
+   "metrics_checked": 0,
+   "problems": []
+  },
+  "docs/final/ARCHITECTURE.md": {
+   "path": "docs/final/ARCHITECTURE.md",
+   "run_id_embedded": true,
+   "newer_than_reserve_scoring": true,
+   "metrics_checked": 16,
+   "problems": []
+  },
+  "Streamlit limitations panel": {
+   "path": "demo/pages/1_FINAL_JRV.py",
+   "headline_keys": [
+    "reserve_precision",
+    "reserve_recall",
+    "reserve_f1",
+    "reserve_f1_ci_lo",
+    "reserve_f1_ci_hi",
+    "reserve_e1_cal_f1",
+    "reserve_e1_f1",
+    "reserve_delta_vs_e1_cal",
+    "reserve_delta_vs_e1_cal_ci_lo",
+    "reserve_delta_vs_e1_cal_ci_hi",
+    "cv_mean_f1_final_jrv",
+    "cv_mean_f1_e1_cal",
+    "cv_mean_f1_e1"
+   ],
+   "problems": []
+  }
+ },
+ "problems": [],
+ "ok": true
+}

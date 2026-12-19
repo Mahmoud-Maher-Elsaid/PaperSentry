@@ -47,3 +47,149 @@ Every run, skip, failure and gate decision is appended here.
 - 2026-12-19 14:07:20Z (elapsed 73.9 min): stage validate: start
 - 2026-12-19 14:07:24Z (elapsed 73.9 min): validate passed
 - 2026-12-19 14:07:24Z (elapsed 73.9 min): stage validate: done
+- 2026-12-19 14:16:37Z (elapsed 83.1 min): stage validate: start
+- 2026-12-19 14:16:41Z (elapsed 83.2 min): validate passed
+- 2026-12-19 14:16:41Z (elapsed 83.2 min): stage validate: done
+- 2026-12-19 14:16:41Z (elapsed 83.2 min): stage prepare: start
+- 2026-12-19 14:16:41Z (elapsed 83.2 min): prepare: already done (kept)
+- 2026-12-19 14:16:41Z (elapsed 83.2 min): stage prepare: done
+- 2026-12-19 14:16:42Z (elapsed 83.2 min): stage screen: start
+- 2026-12-19 14:16:48Z (elapsed 83.3 min): screen: training C1 fold 0 (projected 8 min)
+- 2026-12-19 14:22:21Z (elapsed 88.9 min): screen: C1 tuned inner F1 0.5714 (best epoch 6, early_stopping)
+- 2026-12-19 14:22:21Z (elapsed 88.9 min): screen: training C2 fold 0 (projected 13 min)
+- 2026-12-19 14:32:17Z (elapsed 98.8 min): screen: C2 tuned inner F1 0.5412 (best epoch 7, early_stopping)
+- 2026-12-19 14:32:17Z (elapsed 98.8 min): G1 PASS: selected C1 vs E1+Tier-2 inner F1 0.4800
+- 2026-12-19 14:32:17Z (elapsed 98.8 min): stage screen: done
+- 2026-12-19 14:32:18Z (elapsed 98.8 min): stage cv: start
+- 2026-12-19 14:32:28Z (elapsed 99.0 min): cv: C1 fold 0 outer F1 0.4865
+- 2026-12-19 14:32:28Z (elapsed 99.0 min): cv: training C1 fold 1 (projected 8 min)
+- 2026-12-19 14:37:25Z (elapsed 103.9 min): cv: C1 fold 1 outer F1 0.4375
+- 2026-12-19 14:37:25Z (elapsed 103.9 min): cv: training C1 fold 2 (projected 8 min)
+- 2026-12-19 14:44:45Z (elapsed 111.3 min): cv: C1 fold 2 outer F1 0.5349
+- 2026-12-19 14:44:45Z (elapsed 111.3 min): cv: training C1 fold 3 (projected 8 min)
+- 2026-12-19 14:50:49Z (elapsed 117.3 min): cv: C1 fold 3 outer F1 0.4930
+- 2026-12-19 14:50:49Z (elapsed 117.3 min): cv: training C1 fold 4 (projected 8 min)
+- 2026-12-19 14:53:56Z (elapsed 120.5 min): cv: C1 fold 4 outer F1 0.4503
+- 2026-12-19 14:53:56Z (elapsed 120.5 min): E1_CAL validity: VALID; mean E1 0.23294059177098675, E1_CAL 0.4306788965515288
+- 2026-12-19 14:53:57Z (elapsed 120.5 min): G2 PASS: mean outer F1 JRV 0.4804 vs E1 0.2329 vs E1+Tier-2 0.4307; delta vs Tier-2 CI [0.005198384047461303, 0.09251107930830503]
+- 2026-12-19 14:53:57Z (elapsed 120.5 min): ablation C0: training fold 0
+- 2026-12-19 15:01:40Z (elapsed 128.2 min): ablation C0: tuned inner F1 0.5957
+- 2026-12-19 15:01:40Z (elapsed 128.2 min): stage cv: done
+- 2026-12-19 15:01:41Z (elapsed 128.2 min): stage freeze: start
+- 2026-12-19 15:01:41Z (elapsed 128.2 min): freeze: Tier 1 (C1); Plan A (Plan A projected 9 min, remaining 172 min)
+- 2026-12-19 15:06:55Z (elapsed 133.4 min): freeze: Plan A trained 6 epochs; pooled-OOF calibration k=3 tau_label=0.34 tau_rat=0.3 T=1.116
+- 2026-12-19 15:06:55Z (elapsed 133.4 min): freeze: manifest committed (67ab1da)
+- 2026-12-19 15:06:55Z (elapsed 133.4 min): stage freeze: done
+- 2026-12-19 15:06:56Z (elapsed 133.5 min): stage evaluate: start
+- 2026-12-19 15:06:57Z (elapsed 133.5 min): evaluate: R1 predicting 117 reserve claims (labels not read)
+- 2026-12-19 15:07:28Z (elapsed 134.0 min): evaluate: R1 predictions hashed (c17c2d6fd87f9933...) and recorded before any label access
+- 2026-12-19 15:07:28Z (elapsed 134.0 min): evaluate: reserve abstract label-only F1 0.4203 (P 0.5088, R 0.3580), CI [0.3053435114503817, 0.5390187569988801]
+- 2026-12-19 15:07:28Z (elapsed 134.0 min): stage evaluate: done
+- 2026-12-19 15:07:29Z (elapsed 134.0 min): stage collect: start
+- 2026-12-19 15:07:30Z (elapsed 134.0 min): collect: summary.json with 7 figures; JRV folds [0, 1, 2, 3, 4]; E1 folds [0, 1, 2, 3, 4]
+- 2026-12-19 15:07:30Z (elapsed 134.0 min): stage collect: done
+- 2026-12-19 15:07:31Z (elapsed 134.0 min): stage notebook: start
+- 2026-12-19 15:25:12Z (elapsed 151.7 min): stage collect: start
+- 2026-12-19 15:25:14Z (elapsed 151.8 min): collect: summary.json (run_id 9ae544d99d09d2b3) with 10 figures from verified files
+- 2026-12-19 15:25:14Z (elapsed 151.8 min): stage collect: done
+- 2026-12-19 15:26:03Z (elapsed 152.6 min): stage cv: start
+- 2026-12-19 15:26:03Z (elapsed 152.6 min): stage cv: done
+- 2026-12-19 15:26:03Z (elapsed 152.6 min): stage collect: start
+- 2026-12-19 15:26:03Z (elapsed 152.6 min): stage collect: done
+- 2026-12-19 15:26:03Z (elapsed 152.6 min): stage notebook: start
+- 2026-12-19 15:26:03Z (elapsed 152.6 min): stage notebook: done
+- 2026-12-19 15:26:03Z (elapsed 152.6 min): stage report: start
+- 2026-12-19 15:26:03Z (elapsed 152.6 min): stage report: done
+- 2026-12-19 15:26:03Z (elapsed 152.6 min): stage verify: start
+- 2026-12-19 15:26:03Z (elapsed 152.6 min): stage verify: done
+- 2026-12-19 15:29:16Z (elapsed 155.8 min): stage notebook: start
+- 2026-12-19 15:29:16Z (elapsed 155.8 min): notebook: interpreter .venv\Scripts\python.exe; kernel papersentry-venv at .jupyter\data\kernels\papersentry-venv
+- 2026-12-19 15:29:21Z (elapsed 155.9 min): stage notebook: start
+- 2026-12-19 15:29:21Z (elapsed 155.9 min): notebook: interpreter .venv\Scripts\python.exe; kernel papersentry-venv at .jupyter\data\kernels\papersentry-venv
+- 2026-12-19 15:30:04Z (elapsed 156.6 min): notebook: executed; errors 0, figures 11, scan problems []
+- 2026-12-19 15:30:04Z (elapsed 156.6 min): stage notebook: done
+- 2026-12-19 15:36:03Z (elapsed 162.6 min): stage report: start
+- 2026-12-19 15:36:06Z (elapsed 162.6 min): report: PaperSentry_Final_Report.pdf built; 14 page images in .tmp/report_pages for visual review
+- 2026-12-19 15:36:06Z (elapsed 162.6 min): stage report: done
+- 2026-12-19 15:39:40Z (elapsed 166.2 min): stage collect: start
+- 2026-12-19 15:39:41Z (elapsed 166.2 min): collect: summary.json (run_id 989fa3d55f610cad) with 10 figures from verified files
+- 2026-12-19 15:39:41Z (elapsed 166.2 min): stage collect: done
+- 2026-12-19 15:39:42Z (elapsed 166.2 min): stage notebook: start
+- 2026-12-19 15:39:42Z (elapsed 166.2 min): notebook: interpreter .venv\Scripts\python.exe; kernel papersentry-venv at .jupyter\data\kernels\papersentry-venv
+- 2026-12-19 15:41:41Z (elapsed 168.2 min): notebook: executed; errors 0, figures 14, scan problems []
+- 2026-12-19 15:41:41Z (elapsed 168.2 min): stage notebook: done
+- 2026-12-19 15:41:41Z (elapsed 168.2 min): stage report: start
+- 2026-12-19 15:41:44Z (elapsed 168.3 min): report: PaperSentry_Final_Report.pdf built; 14 page images in .tmp/report_pages for visual review
+- 2026-12-19 15:41:44Z (elapsed 168.3 min): stage report: done
+- 2026-12-19 15:42:11Z (elapsed 168.7 min): stage notebook: start
+- 2026-12-19 15:42:11Z (elapsed 168.7 min): notebook: interpreter .venv\Scripts\python.exe; kernel papersentry-venv at .jupyter\data\kernels\papersentry-venv
+- 2026-12-19 15:44:10Z (elapsed 170.7 min): notebook: executed; errors 0, figures 14, scan problems []
+- 2026-12-19 15:44:10Z (elapsed 170.7 min): stage notebook: done
+- 2026-12-19 15:46:34Z (elapsed 173.1 min): stage collect: start
+- 2026-12-19 15:46:36Z (elapsed 173.1 min): collect: summary.json (run_id 551eab8ed5566b58) with 10 figures from verified files
+- 2026-12-19 15:46:36Z (elapsed 173.1 min): stage collect: done
+- 2026-12-19 15:46:47Z (elapsed 173.3 min): stage notebook: start
+- 2026-12-19 15:46:47Z (elapsed 173.3 min): notebook: interpreter .venv\Scripts\python.exe; kernel papersentry-venv at .jupyter\data\kernels\papersentry-venv
+- 2026-12-19 15:48:45Z (elapsed 175.3 min): notebook: executed; errors 0, figures 14, scan problems []
+- 2026-12-19 15:48:45Z (elapsed 175.3 min): stage notebook: done
+- 2026-12-19 15:48:46Z (elapsed 175.3 min): stage report: start
+- 2026-12-19 15:48:48Z (elapsed 175.3 min): report: PaperSentry_Final_Report.pdf built; 14 page images in .tmp/report_pages for visual review
+- 2026-12-19 15:48:48Z (elapsed 175.3 min): stage report: done
+- 2026-12-19 15:49:12Z (elapsed 175.7 min): stage collect: start
+- 2026-12-19 15:49:13Z (elapsed 175.7 min): collect: summary.json (run_id 551eab8ed5566b58) with 10 figures from verified files
+- 2026-12-19 15:49:13Z (elapsed 175.7 min): stage collect: done
+- 2026-12-19 15:51:32Z (elapsed 178.1 min): stage collect: start
+- 2026-12-19 15:51:33Z (elapsed 178.1 min): collect: summary.json (run_id 551eab8ed5566b58) with 10 figures from verified files
+- 2026-12-19 15:51:33Z (elapsed 178.1 min): stage collect: done
+- 2026-12-19 15:52:24Z (elapsed 178.9 min): stage cv: start
+- 2026-12-19 15:52:24Z (elapsed 178.9 min): stage cv: done
+- 2026-12-19 15:52:24Z (elapsed 178.9 min): stage collect: start
+- 2026-12-19 15:52:24Z (elapsed 178.9 min): stage collect: done
+- 2026-12-19 15:52:24Z (elapsed 178.9 min): stage notebook: start
+- 2026-12-19 15:52:24Z (elapsed 178.9 min): stage notebook: done
+- 2026-12-19 15:52:24Z (elapsed 178.9 min): stage report: start
+- 2026-12-19 15:52:24Z (elapsed 178.9 min): stage report: done
+- 2026-12-19 15:52:24Z (elapsed 178.9 min): stage verify: start
+- 2026-12-19 15:52:24Z (elapsed 178.9 min): stage verify: done
+- 2026-12-19 16:02:34Z (elapsed 189.1 min): stage verify: start
+- 2026-12-19 16:03:09Z (elapsed 189.7 min): stage cv: start
+- 2026-12-19 16:03:09Z (elapsed 189.7 min): stage cv: done
+- 2026-12-19 16:03:09Z (elapsed 189.7 min): stage collect: start
+- 2026-12-19 16:03:09Z (elapsed 189.7 min): stage collect: done
+- 2026-12-19 16:03:09Z (elapsed 189.7 min): stage notebook: start
+- 2026-12-19 16:03:09Z (elapsed 189.7 min): stage notebook: done
+- 2026-12-19 16:03:09Z (elapsed 189.7 min): stage report: start
+- 2026-12-19 16:03:09Z (elapsed 189.7 min): stage report: done
+- 2026-12-19 16:03:09Z (elapsed 189.7 min): stage verify: start
+- 2026-12-19 16:03:09Z (elapsed 189.7 min): stage verify: done
+- 2026-12-19 16:03:14Z (elapsed 189.8 min): verify: pytest ok=True, reserve accesses=1, opened once after freeze=True, missing=[]
+- 2026-12-19 16:03:14Z (elapsed 189.8 min): verify: independent verification True, consistency True, frozen ledger False
+- 2026-12-19 16:10Z: Phase 2 summary. Ledger BEFORE (594 files). Notebook execution fixed (venv nbconvert, project-local kernel, D-047). Independent verification 315/315 MATCH. collect/notebook/report regenerated (run_id 551eab8ed5566b58). Streamlit checks a/b/c pass. Consistency OK. Tests 26 + 1 dry run + 73 pass. Ledger AFTER differs only in v3/runs/FINAL_JRV/status.txt (heartbeat, git-ignored; D-049); commit/push held for the operator's decision.
+- 2026-12-19 16:20:01Z (elapsed 206.5 min): stage collect: start
+- 2026-12-19 16:20:02Z (elapsed 206.6 min): collect: summary.json (run_id 551eab8ed5566b58) with 10 figures from verified files
+- 2026-12-19 16:20:02Z (elapsed 206.6 min): stage collect: done
+- 2026-12-19 16:20:03Z (elapsed 206.6 min): stage notebook: start
+- 2026-12-19 16:20:03Z (elapsed 206.6 min): notebook: interpreter .venv\Scripts\python.exe; kernel papersentry-venv at .jupyter\data\kernels\papersentry-venv
+- 2026-12-19 16:21:58Z (elapsed 208.5 min): notebook: executed; errors 0, figures 14, scan problems []
+- 2026-12-19 16:21:58Z (elapsed 208.5 min): stage notebook: done
+- 2026-12-19 16:21:59Z (elapsed 208.5 min): stage report: start
+- 2026-12-19 16:22:02Z (elapsed 208.6 min): report: PaperSentry_Final_Report.pdf built; 14 page images in .tmp/report_pages for visual review
+- 2026-12-19 16:22:02Z (elapsed 208.6 min): stage report: done
+- 2026-12-19 16:22:02Z (elapsed 208.6 min): stage verify: start
+- 2026-12-19 16:22:38Z (elapsed 209.2 min): stage cv: start
+- 2026-12-19 16:22:38Z (elapsed 209.2 min): stage cv: done
+- 2026-12-19 16:22:38Z (elapsed 209.2 min): stage collect: start
+- 2026-12-19 16:22:38Z (elapsed 209.2 min): stage collect: done
+- 2026-12-19 16:22:38Z (elapsed 209.2 min): stage notebook: start
+- 2026-12-19 16:22:38Z (elapsed 209.2 min): stage notebook: done
+- 2026-12-19 16:22:38Z (elapsed 209.2 min): stage report: start
+- 2026-12-19 16:22:38Z (elapsed 209.2 min): stage report: done
+- 2026-12-19 16:22:38Z (elapsed 209.2 min): stage verify: start
+- 2026-12-19 16:22:38Z (elapsed 209.2 min): stage verify: done
+- 2026-12-19 16:23:23Z (elapsed 209.9 min): verify: pytest ok=True, reserve accesses=1, opened once after freeze=True, missing=[]
+- 2026-12-19 16:23:23Z (elapsed 209.9 min): verify: independent verification True, consistency True, frozen ledger False
+- 2026-12-19 16:26:02Z: NOTE: the 'stage cv … verify' lines at 16:03:09Z and 16:22:38Z (and similar stubbed lines from Phase 2 pytest runs) were written by the D-047 guard unit test with stubbed stages, not by real stage runs; the test is now isolated (D-050).
+- 2026-12-19 16:26:09Z (elapsed 212.7 min): stage verify: start
+- 2026-12-19 16:27:28Z (elapsed 214.0 min): verify: pytest ok=True, reserve accesses=1, opened once after freeze=True, missing=[]
+- 2026-12-19 16:27:28Z (elapsed 214.0 min): verify: independent verification True, consistency True, frozen ledger True
+- 2026-12-19 16:27:28Z (elapsed 214.0 min): stage verify: done

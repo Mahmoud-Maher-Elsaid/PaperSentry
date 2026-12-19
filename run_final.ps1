@@ -48,8 +48,9 @@ $py = Join-Path $Root '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $py)) { throw "Project virtual environment not found: $py" }
 $envDirs = @{
     HF_HOME = '.cache\hf'; TRANSFORMERS_CACHE = '.cache\hf'; TORCH_HOME = '.cache\torch'; PIP_CACHE_DIR = '.cache\pip'
-    TMP = '.tmp'; TEMP = '.tmp'; TMPDIR = '.tmp'; MPLCONFIGDIR = '.cache\mpl'; JUPYTER_RUNTIME_DIR = '.cache\jupyter'
-    JUPYTER_CONFIG_DIR = '.cache\jupyter\config'; JUPYTER_DATA_DIR = '.cache\jupyter\data'; IPYTHONDIR = '.cache\ipython'
+    TMP = '.tmp'; TEMP = '.tmp'; TMPDIR = '.tmp'; MPLCONFIGDIR = '.cache\mpl'; JUPYTER_RUNTIME_DIR = '.jupyter\runtime'
+    JUPYTER_CONFIG_DIR = '.jupyter\config'; JUPYTER_DATA_DIR = '.jupyter\data'; JUPYTER_PATH = '.jupyter\data'
+    IPYTHONDIR = '.ipython'
     CUDA_CACHE_PATH = '.cache\cuda'
 }
 foreach ($entry in $envDirs.GetEnumerator()) {
@@ -57,6 +58,7 @@ foreach ($entry in $envDirs.GetEnumerator()) {
     New-Item -ItemType Directory -Force -Path $path | Out-Null
     [Environment]::SetEnvironmentVariable($entry.Key, $path, 'Process')
 }
+$env:PATH = (Join-Path $Root '.venv\Scripts') + ';' + $env:PATH   # venv tools first; nothing global
 $env:HF_HUB_OFFLINE = '1'; $env:TRANSFORMERS_OFFLINE = '1'; $env:HF_HUB_DISABLE_TELEMETRY = '1'
 $env:PYTHONHASHSEED = '231000814'; $env:TOKENIZERS_PARALLELISM = 'false'
 $env:FINAL_JRV_BUDGET_MINUTES = [string]$BudgetMinutes   # can only lower the configured 300; the clock never resets
@@ -70,6 +72,15 @@ $stages = switch ($Stage) {
     'train' { @('validate', 'prepare', 'screen', 'cv', 'freeze', 'evaluate', 'collect') }
     'all' { @('validate', 'prepare', 'screen', 'cv', 'freeze', 'evaluate', 'collect', 'notebook', 'report', 'verify') }
     default { @($Stage) }
+}
+# D-047: once the run is complete (freeze manifest + reserve scoring record), training, freeze and reserve-predict
+# stages are refused by the orchestrator; 'all' then runs only collect, notebook, report and verify.
+$locked = @('validate', 'prepare', 'smoke', 'screen', 'cv', 'freeze', 'evaluate')
+$complete = (Test-Path -LiteralPath (Join-Path $Root 'v3\results\FINAL_JRV\FREEZE_MANIFEST.json')) -and `
+    (Test-Path -LiteralPath (Join-Path $Root 'v3\results\FINAL_JRV\reserve\scoring_record.json'))
+if ($complete -and ($Stage -eq 'all' -or $Stage -eq 'train')) {
+    Write-Host 'FINAL_JRV run is complete: training, freeze and reserve stages are locked; running the rest.' -ForegroundColor Yellow
+    $stages = @($stages | Where-Object { $locked -notcontains $_ })
 }
 $failed = $false
 try {

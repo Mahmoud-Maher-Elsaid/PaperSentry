@@ -1,19 +1,128 @@
-# PaperSentry
+# PaperSentry: Retrieval-Aligned Joint Verification of Scientific Claims
 
-**PaperSentry: An Agentic Scientific Evidence Verification Framework with Hybrid Retrieval, Transformer Fine-Tuning, and Cross-Study Contradiction Analysis**
+**Mahmoud Maher** · Registration no. 231000814 · Natural Language Processing
 
-Mahmoud Maher · 231000814 · AASTMT · College of Artificial Intelligence · Natural Language Processing
+PaperSentry checks a scientific claim against a closed corpus of 5,183 PubMed abstracts (SciFact). It retrieves candidate abstracts, decides for each whether it **supports** or **contradicts** the claim or gives **not enough information** (NEI), and highlights the rationale sentences. The final system, **FINAL_JRV**, is one SciBERT model with a label head and a rationale head. It is trained on sentence-aligned windows of whole abstracts, with negatives mined by the same retriever used at inference, and followed by calibrated abstention.
 
-PaperSentry evaluates rhetorical role classification on PubMed RCT and evidence retrieval and verification on SciFact. The bounded local agent searches counter-evidence, cites corpus documents and sentence indices, and abstains on insufficient evidence or opposing model signals.
+<!-- FINAL_JRV:BEGIN (generated from v3/results/FINAL_JRV/final/summary.json) -->
+<!-- run_id: 551eab8ed5566b58 -->
 
-| Entry point | Purpose |
+## Final results
+
+**Confirmatory: sealed internal reserve** (117 claims, single access). Frozen FINAL_JRV (candidate C1, Tier 1, Plan A), end-to-end abstract label-only:
+
+| System | Precision | Recall | F1 | F1 95% CI |
+|---|---|---|---|---|
+| FINAL_JRV (frozen) | 0.5088 | 0.3580 | 0.4203 | 0.3053–0.5390 |
+| E1_CAL (pre-declared comparator) | 0.4935 | 0.4691 | 0.4810 | 0.3708–0.5833 |
+| E1 (pre-declared comparator) | 0.1683 | 0.6543 | 0.2677 | 0.2071–0.3272 |
+
+On the reserve, FINAL_JRV minus E1_CAL is -0.0607 F1 (paired 95% CI -0.1652 to 0.0439); the comparators were declared in the freeze manifest and scored in the same single pass. **FINAL_JRV's cross-validation advantage over E1_CAL did not replicate on the reserve.** The higher F1 than E1 is an observed improvement (no paired confidence interval against E1 was computed, so no statistical significance is claimed).
+
+**Development evidence: nested grouped 5-fold CV** (outer folds, seed 231000814; used for model selection, so some optimism is expected):
+
+| System | Mean outer F1 | Pooled F1 | Pooled 95% CI |
+|---|---|---|---|
+| FINAL_JRV | 0.4804 | 0.4812 | 0.4329–0.5257 |
+| E1_CAL | 0.4307 | 0.4317 | 0.3818–0.4783 |
+| E1 | 0.2329 | 0.2330 | 0.2082–0.2576 |
+
+Gates: G1 passed, G2 passed (CV ΔF1 vs E1_CAL 0.0496, 95% CI 0.0052 to 0.0925). Every number above was recomputed by an independent script (315/315 checks MATCH). Single training seed. Official allenai scorer: not available offline.
+<!-- FINAL_JRV:END -->
+
+## Architecture
+
+![FINAL_JRV architecture](v3/results/FINAL_JRV/final/figures/architecture.png)
+
+1. **Retrieval:** a frozen, label-free hybrid of BM25 and off-the-shelf MiniLM, fused by reciprocal rank fusion.
+2. **Joint verifier:** SciBERT reads `[CLS] claim [SEP] title [SEP] s1 [SEP] …`. A label head on [CLS] predicts NEI / SUPPORT / CONTRADICT, and a rationale head on each sentence's [SEP] scores the evidence sentences.
+3. **Decision:** `aggregate_abstract` with temperature T = 1.1161, k = 3, τ_label = 0.34 and τ_rat = 0.3.
+
+Details are in [docs/final/ARCHITECTURE.md](docs/final/ARCHITECTURE.md) and the [report](PaperSentry_Final_Report.pdf).
+
+## Repository structure
+
+| Path | Contents |
 |---|---|
-| [Execution runbook](docs/EXECUTION_RUNBOOK.md) | Local setup, SMOKE, STANDARD, notebook, PDF and demo |
-| [Experimental protocol](docs/EXPERIMENT_PROTOCOL.md) | Held-out populations, labels, model selection and comparisons |
-| [Dataset provenance](docs/DATASET_PROVENANCE.md) | Local archives, identity, sources and redistribution |
-| [Research notebook](notebooks/PaperSentry_Research.ipynb) | Methods, source excerpts, computed analyses and results |
-| [Implementation status](docs/IMPLEMENTATION_STATUS.md) | Actual verification and remaining operator work |
+| `run_final.ps1` | single entry point (`-Stage`, `-Status`, `-Stop`, `-Resume`) |
+| `v3/src/final_jrv/` | FINAL_JRV package: data and windows, negatives, model, losses, training, calibration, decision rule, evaluation, freeze, reserve evaluation, collection, pipeline, explanations |
+| `v3/configs/final_jrv.yaml` | frozen configuration |
+| `v3/results/FINAL_JRV/` | results: `final/summary.json` and figures, `phase2/` verification and ledger reports, `reserve/` metrics and the hash-recorded predictions record, `E1_CAL/VALIDITY.md` |
+| `notebooks/PaperSentry_Final.ipynb` / `.html` | executed research notebook (with outputs) |
+| `PaperSentry_Final_Report.pdf` | final report (copy in `docs/final/`) |
+| `demo/pages/1_FINAL_JRV.py` | Streamlit demo of the frozen system |
+| `scripts/` | notebook and report builders, independent verification, consistency check, ledger, demo checks |
+| `docs/final/` | architecture, dataset provenance, reproducibility, limitations, testing report, submission checklist, repository state |
+| `v3/DECISION_LOG.md` | every protocol decision (D-001 onward; FINAL_JRV D-039 to D-048) |
 
-Use PowerShell in the repository directory. Setup is an explicit operator action. It downloads a CUDA wheel and two model snapshots to project-local locations. Training, evaluation and the demo use offline snapshots. Prepared data, selected checkpoints, metrics, predictions and logs are stored by profile. STANDARD uses SciFact official development as the final labeled set and official PubMed test for final sentence classification. SciFact official test has no local gold.
+Not in git: datasets, model weights and checkpoints (`v3/runs/`), caches, `.venv`.
 
-The agent is an academic research prototype. Evidence annotations cover selected abstracts and sentences. A model-predicted conflict requires scientific review. Its outputs are unsuitable for clinical decisions.
+## Requirements and installation
+
+Requirements are Windows with PowerShell, Python 3.11 and, for training, an NVIDIA GPU with 8 GB. The environment lives inside the project. `scripts/setup.ps1` creates `.venv` with `py -3.11 -m venv .venv`, installs torch 2.7.1 (CUDA 12.8 wheel) and then `requirements.txt`. The local model snapshots (SciBERT, MiniLM) and the datasets must be present as described in [docs/final/DATASET_PROVENANCE.md](docs/final/DATASET_PROVENANCE.md). Everything runs offline afterwards.
+
+## Tested commands
+
+Run these from the project root. Each one was run successfully for this submission.
+
+* Verify the submission (tests, independent verification, consistency, ledger status):
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage verify
+  ```
+* Re-execute the notebook (project venv kernel; also exports HTML):
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage notebook
+  ```
+* Rebuild the PDF report:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage report
+  ```
+* Re-run the independent verification only:
+  ```powershell
+  .\.venv\Scripts\python.exe scripts\phase2_independent_verify.py
+  ```
+* Check frozen-artifact fingerprints against the Phase 2 ledger:
+  ```powershell
+  .\.venv\Scripts\python.exe scripts\phase2_ledger.py after
+  ```
+* Launch the Streamlit demo:
+  ```powershell
+  .\.venv\Scripts\python.exe -m streamlit run demo\pages\1_FINAL_JRV.py --server.headless true
+  ```
+* Show run status:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Status
+  ```
+
+**Notebook.** Open `notebooks/PaperSentry_Final.ipynb` in Jupyter or VS Code with the kernel *PaperSentry (project venv)*, or read the executed export `notebooks/PaperSentry_Final.html`. `RUN_TRAINING = False` loads the frozen artifacts.
+
+**Demo.** The demo command above serves the app on http://localhost:8501. It loads the checkpoint named in the freeze manifest, verifies its SHA-256, and shows retrieved abstracts, labels with calibrated confidence, highlighted rationale sentences, Integrated Gradients attributions and a limitations panel. It is a research prototype and not medical advice.
+
+## Reproducibility
+
+The project uses one training seed (231000814), nested grouped 5-fold cross-validation, a pre-registered freeze manifest and a sealed reserve opened once. Every number above is produced by scripts from saved artifacts and recomputed by an independent script. Frozen artifacts are fingerprinted before and after the submission phase. See [docs/final/REPRODUCIBILITY.md](docs/final/REPRODUCIBILITY.md).
+
+## Limitations
+
+The main points are:
+* The reserve result is below the CV mean.
+* There is no confirmed advantage over E1_CAL on the reserve.
+* Mined negatives are unjudged, so their labels may be noisy.
+* Training used a single seed, and the corpus is closed.
+* The audits were AI-assisted.
+
+The full list is in [docs/final/LIMITATIONS.md](docs/final/LIMITATIONS.md).
+
+## Datasets and citations
+
+* **SciFact:** Wadden et al. (2020), *Fact or Fiction: Verifying Scientific Claims*, EMNLP. https://github.com/allenai/scifact. Licence CC BY-NC 2.0, non-commercial research.
+* **PubMed 200k RCT:** Dernoncourt & Lee (2017), IJCNLP. https://github.com/Franck-Dernoncourt/pubmed-rct. Used only by the earlier STANDARD stage.
+* **SciBERT:** Beltagy et al. (2019), EMNLP. **MiniLM:** all-MiniLM-L6-v2 (Apache 2.0).
+
+## Earlier project stages
+
+The STANDARD, V2 and V3 stages, with their runbooks and protocols, are documented in `docs/` and `v3/`. Their artifacts are frozen and unchanged.
+
+## Student
+
+Mahmoud Maher, registration number 231000814, Natural Language Processing.

@@ -544,15 +544,58 @@ def test_miniature_dry_run_all_stages(tmp_path):
     (mini / "results" / "BUDGET.json").write_text(json.dumps(
         {"session_start_utc": datetime.now(UTC).isoformat().replace("+00:00", "Z")}))
     env = dict(os.environ, FINAL_JRV_MINI=str(mini), FINAL_JRV_IG_MAX="16", FINAL_JRV_MINI_TIER1="1")
+    marker = V3 / "protocol" / "access" / "scifact-internal-reserve.json"
+    marker_before = marker.read_bytes() if marker.exists() else None
     t0 = time.time()
-    for stage in ("validate", "prepare", "screen", "cv", "freeze", "evaluate", "collect", "notebook", "report",
-                  "verify"):
+    # D-049: after the real run, collect/notebook/report/verify consume the Phase 2 independent verification of the
+    # real artifacts and are exercised by `run_final.ps1 -Stage verify`; the dry run rehearses training to reserve.
+    for stage in ("validate", "prepare", "screen", "cv", "freeze", "evaluate"):
         done = subprocess.run([sys.executable, "-B", str(V3 / "final_jrv_run.py"), stage], env=env, cwd=ROOT,
                               capture_output=True, text=True)
         assert done.returncode == 0, (stage, done.stdout[-2000:], done.stderr[-3000:])
     assert time.time() - t0 < 300
-    for rel in ("results/FREEZE_MANIFEST.json", "results/reserve/metrics.json", "results/reserve/predictions.jsonl",
-                "results/final/summary.json", "PaperSentry_Final.ipynb", "PaperSentry_Final_Report.pdf"):
+    for rel in ("results/FREEZE_MANIFEST.json", "results/reserve/metrics.json", "results/reserve/predictions.jsonl"):
         assert (mini / rel).exists(), rel
     assert json.loads((mini / "results" / "FREEZE_MANIFEST.json").read_text())["choice"]["tier"] == 1
-    assert not (V3 / "protocol" / "access" / "scifact-internal-reserve.json").exists()   # real seal untouched
+    assert (marker.read_bytes() if marker.exists() else None) == marker_before   # real seal record untouched
+
+
+# D-047 ---------------------------------------------------------------------------------------- completed-run guard
+def test_completed_run_refuses_training_freeze_and_reserve_stages(tmp_path, monkeypatch, capsys):
+    from final_jrv import orchestrate
+
+    results = tmp_path / "results"
+    (results / "reserve").mkdir(parents=True)
+    monkeypatch.setattr(orchestrate, "RESULTS", results)
+    monkeypatch.setattr(orchestrate, "RUNS", tmp_path / "runs")
+    # isolation (D-050): never write the real run heartbeat or run log
+    monkeypatch.setattr(orchestrate.budget, "STATUS_FILE", tmp_path / "runs" / "status.txt")
+    monkeypatch.setattr(orchestrate, "RUN_LOG", tmp_path / "RUN_LOG.md")
+    called = []
+    monkeypatch.setattr(orchestrate, "STAGES", {n: (lambda n=n: called.append(n)) for n in orchestrate.STAGES})
+    orchestrate.main(["cv"])                                   # not complete yet: allowed
+    assert called == ["cv"]
+    (results / "FREEZE_MANIFEST.json").write_text("{}")
+    (results / "reserve" / "scoring_record.json").write_text("[]")
+    for stage in ("validate", "prepare", "smoke", "screen", "cv", "freeze", "evaluate", "train-all"):
+        with pytest.raises(SystemExit) as stop:
+            orchestrate.main([stage])
+        assert stop.value.code == 6
+    assert called == ["cv"]                                    # nothing ran after completion
+    for stage in ("collect", "notebook", "report", "verify"):
+        orchestrate.main([stage])
+    assert called[1:] == ["collect", "notebook", "report", "verify"]
+
+
+def test_kernelspec_is_project_local_and_uses_venv(tmp_path, monkeypatch):
+    from final_jrv import orchestrate
+
+    monkeypatch.setenv("JUPYTER_DATA_DIR", str(ROOT / ".jupyter" / "data"))
+    folder = orchestrate.ensure_kernelspec()
+    spec = json.loads((folder / "kernel.json").read_text())
+    assert folder.resolve().is_relative_to(ROOT)
+    assert Path(spec["argv"][0]).resolve() == (ROOT / ".venv" / "Scripts" / "python.exe").resolve()
+    assert spec["argv"][1:3] == ["-m", "ipykernel_launcher"]
+    monkeypatch.setenv("JUPYTER_DATA_DIR", str(Path.home() / "jupyter-outside"))
+    with pytest.raises(SystemExit):
+        orchestrate.ensure_kernelspec()

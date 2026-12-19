@@ -9,8 +9,10 @@ V3 = Path(__file__).resolve().parent
 ROOT = V3.parent
 for name, relative in {"HF_HOME": ".cache/hf", "TRANSFORMERS_CACHE": ".cache/hf", "TORCH_HOME": ".cache/torch",
                        "PIP_CACHE_DIR": ".cache/pip", "TMP": ".tmp", "TEMP": ".tmp", "TMPDIR": ".tmp",
-                       "MPLCONFIGDIR": ".cache/mpl", "JUPYTER_RUNTIME_DIR": ".cache/jupyter",
-                       "CUDA_CACHE_PATH": ".cache/cuda"}.items():
+                       "MPLCONFIGDIR": ".cache/mpl", "CUDA_CACHE_PATH": ".cache/cuda",
+                       "JUPYTER_CONFIG_DIR": ".jupyter/config", "JUPYTER_DATA_DIR": ".jupyter/data",
+                       "JUPYTER_RUNTIME_DIR": ".jupyter/runtime", "JUPYTER_PATH": ".jupyter/data",
+                       "IPYTHONDIR": ".ipython"}.items():
     target = (ROOT / relative).resolve()
     if not target.is_relative_to(ROOT):
         raise ValueError(f"Refusing a cache outside the project: {target}")
@@ -18,6 +20,7 @@ for name, relative in {"HF_HOME": ".cache/hf", "TRANSFORMERS_CACHE": ".cache/hf"
     os.environ[name] = str(target)
 os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1",
                   TOKENIZERS_PARALLELISM="false", PYTHONHASHSEED=os.environ.get("PYTHONHASHSEED", "231000814"))
+os.environ["PATH"] = str(ROOT / ".venv" / "Scripts") + os.pathsep + os.environ.get("PATH", "")   # venv tools first
 for path in (ROOT / "src", ROOT / "v2" / "src", V3 / "src"):
     sys.path.insert(0, str(path))
 

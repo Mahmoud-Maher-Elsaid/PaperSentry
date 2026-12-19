@@ -1,4 +1,30 @@
-# TESTING_REPORT (FINAL_JRV, Phase 1 + preparation, 2026-12-19)
+# TESTING_REPORT (FINAL_JRV)
+
+## Phase 2: submission verification, 2026-12-19 (summary run_id 551eab8ed5566b58)
+
+No training, recalibration or new reserve predictions happened in this phase. Every check below was run in this phase.
+
+| Check | Command | Result | Proof |
+|---|---|---|---|
+| FINAL_JRV unit tests | `cd v3; ..\.venv\Scripts\python.exe -B -m pytest -q tests/final_jrv -m "not dryrun"` | **26 passed** (includes the 2 new tests: locked stages after completion, project-local kernelspec) | this section; `v3/results/FINAL_JRV/phase2/verify.json` |
+| Miniature dry run | `... pytest -q tests/final_jrv -m dryrun` | **1 passed in 180.0 s** (scope: validate → evaluate, see D-049; asserts the real seal record is byte-identical) | this section |
+| V3 suite | `... pytest -q tests --ignore=tests/final_jrv` | **73 passed** | this section |
+| Independent verification | `.\.venv\Scripts\python.exe scripts\phase2_independent_verify.py` | **315 checks: 315 MATCH, 0 MISMATCH** (tolerance 1e-6) | `v3/results/FINAL_JRV/phase2/INDEPENDENT_VERIFICATION.md` |
+| Official allenai scorer | n/a | **not available offline** (`third_party/scifact_eval` absent, nothing downloaded); equivalence evidence in the report, Section 15 | `INDEPENDENT_VERIFICATION.json` (`official_scorer`) |
+| Notebook execution | `powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage notebook` | **0 errors, 14 figures, 56 cells, 0 unexecuted code cells, scan problems none**; HTML exported | `notebooks/notebook_check.json`, `notebooks/PaperSentry_Final.html` |
+| PDF report | `powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage report` | **14 pages**; each page rendered to PNG (`.tmp/pdf_pages`, Poppler pdftoppm) and inspected: no clipped text, tables or figures; run_id in the footer and PDF metadata; root and docs/final copies byte-identical | `PaperSentry_Final_Report.pdf` |
+| Streamlit (a) AppTest | `.\.venv\Scripts\python.exe -B scripts\phase2_app_checks.py` | decisions shown by the app equal the evaluation-path decisions on 3 development claims; limitations panel shows the summary.json numbers; not-medical-advice notice present | `v3/results/FINAL_JRV/phase2/APP_CHECKS.json` |
+| Streamlit (b) headless | `.\.venv\Scripts\python.exe -m streamlit run demo\pages\1_FINAL_JRV.py --server.headless true --server.port 8599` | **HTTP 200** on `/`, health `ok`; stopped by PID, port no longer listening | `APP_CHECKS.json` (`b_headless_http`) |
+| Streamlit (c) CPU only | in `phase2_app_checks.py` | `Pipeline("cpu")` labels and rationales equal the reference on the 3 claims | `APP_CHECKS.json` (`c_cpu_only`) |
+| Cross-artifact consistency | `.\.venv\Scripts\python.exe -B scripts\phase2_consistency.py` | **OK**: README block, notebook outputs, HTML, PDF text, generated docs and the Streamlit panel agree with summary.json, embed run_id 551eab8ed5566b58, are newer than the reserve scoring record, and contain no reserve IDs/text, user paths, emails or credential patterns | `v3/results/FINAL_JRV/phase2/CONSISTENCY_REPORT.json` |
+| Verify stage (final) | `powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage verify` | **exit 0**: pytest 26 passed; independent verification 315/315 MATCH; consistency OK; notebook 0 errors / 14 figures; reserve accessed once, after the freeze; predictions hash OK; frozen ledger accepted | `v3/results/FINAL_JRV/phase2/verify.json` |
+| Frozen-artifact ledger | `.\.venv\Scripts\python.exe scripts\phase2_ledger.py after` (run by verify) | 594 files compared: 593 identical, 0 missing, 0 added, decision log only appended. The only changed file is `v3/runs/FINAL_JRV/status.txt` (git-ignored run heartbeat), covered by the operator-approved, hash-pinned exception (D-050). The original BEFORE/AFTER/COMPARE ledgers are unchanged (SHA-256 pinned) | `FROZEN_LEDGER_COMPARE.json` (original, `identical: false`), `LEDGER_EXCEPTION.json`, `FROZEN_LEDGER_RECHECK_COMPARE.json` (`accepted: true`) |
+| Test isolation | FINAL_JRV suite and dry run, with SHA-256 of the heartbeat and seal before and after | heartbeat and seal record byte-identical after the fix (conftest autouse fixture; guard test redirects the heartbeat and run log) | D-050 |
+| Metric identity | direct check of 13 headline metrics in README, executed notebook outputs, PDF text and the rendered Streamlit panel | all 13 present and identical in all four; "did not replicate on the reserve" stated in each | this section |
+
+---
+
+## Phase 1 and preparation (historical record)
 
 Command: `cd v3; ..\.venv\Scripts\python.exe -B -m pytest -v tests/final_jrv --basetemp=..\.tmp\pytest\final_jrv`. CUDA tests ran on an RTX 3070 Ti Laptop GPU.
 

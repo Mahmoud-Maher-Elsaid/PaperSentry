@@ -10,4 +10,6 @@
 
 No external fine-tuned checkpoints (MultiVerS, NLI or claim-verification models) are used. Nothing is downloaded.
 
-**What git receives.** Committed files hold only aggregate metrics and claim and document **IDs**. Claim and abstract text are not committed. The executed notebook prints a few development-claim examples, so only its output-free version is committed.
+**What git receives.** Committed files hold only aggregate metrics and claim and document **IDs**. Claim and abstract text are not committed. The executed notebook (and its HTML export) is committed with outputs as required for submission. It prints a few **development** claims as examples; it contains no reserve claim IDs or text (checked by `scripts/phase2_consistency.py`).
+
+**Checksums on record.** `data/manifests/standard.json` records the size and SHA-256 of each local archive and extracted member (e.g. `data.tar.gz`, SHA-256 `11c62128…`). `v3/protocol/sealed.json` records the sealed reserve's ID-list hash. `models/assets.json` records the snapshot file hashes. The SciFact corpus records carry no PMID or DOI fields (keys: doc_id, title, abstract, structured), so the demo cites corpus document IDs.

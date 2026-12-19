@@ -42,3 +42,14 @@ CODEX_HEALTH_CHECK.txt
 # FINAL_JRV run transcripts (local only)
 v3/results/FINAL_JRV/logs/
 .tmp/
+
+# Phase 2: project-local Jupyter/IPython state, runtime heartbeats, duplicate checks, credentials
+.jupyter/
+.ipython/
+runs/
+checkpoints/
+v3/runs/
+v3/results/FINAL_JRV/phase2/status.txt
+v3/results/FINAL_JRV/notebook_check.json
+credentials*.json
+*.secret

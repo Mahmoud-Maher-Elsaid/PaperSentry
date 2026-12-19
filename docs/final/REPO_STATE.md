@@ -58,3 +58,9 @@ Inputs are claim + title + all sentences, measured with the SciBERT tokenizer ov
 4. Truncation is replaced by sentence-aligned windows (see "Token lengths").
 5. C0 runs after CV, and only if budget remains (addendum 17: completing the submission comes before optional ablations).
 6. The prompt's "Tier 2 for the reserve" picks the E1 unit with the best tuned inner F1. Only seed 231000814's five units are tuned, which matches the single-seed design.
+
+## Phase 2 state (2026-12-19, submission verification)
+- Branch `final-jrv`. HEAD `fc7f17d` (reserve predictions hash) on top of the freeze commit `67ab1da`. Remote: private `Mahmoud-Maher-Elsaid/PaperSentry`, default branch `main`; visibility checked PRIVATE.
+- Training, freeze and reserve stages are locked (D-047). Phase 2 changed only orchestration and reporting code (`orchestrate.py`, `collect.py`, `final_jrv_run.py`, `run_final.ps1`, the demo page, scripts) and regenerated the deliverables. The changed sources are listed in `INDEPENDENT_VERIFICATION.json` (`sources_changed_after_freeze`).
+- Placeholder renders from before the run were moved to `.tmp/placeholder_renders/` (not committed).
+- Frozen-artifact ledger: see D-049 and `v3/results/FINAL_JRV/phase2/FROZEN_LEDGER_COMPARE.json`.

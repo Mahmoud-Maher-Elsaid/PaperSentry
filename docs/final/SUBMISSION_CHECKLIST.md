@@ -1,15 +1,17 @@
-# Submission checklist (ticked only after verification in Phase 2)
+# Submission checklist (verified in Phase 2, summary run_id 551eab8ed5566b58)
 
-- [ ] `pytest tests/final_jrv` passes (A1)
-- [ ] Screening gate G1 decided and logged (`v3/results/FINAL_JRV/screening.json`)
-- [ ] CV gate G2 decided and logged (`v3/results/FINAL_JRV/cv.json`); partial CV disclosed if applicable
-- [ ] Exactly one system frozen (`v3/results/FINAL_JRV/FREEZE_MANIFEST.json`, committed before the reserve was opened)
-- [ ] Reserve opened exactly once, after the freeze (`v3/protocol/access/scifact-internal-reserve.json`) (A9)
-- [ ] Reserve metrics independently recomputed from the saved predictions
-- [ ] `v3/results/FINAL_JRV/final/summary.json` and figures present
-- [ ] Notebook executed with no errors; inlined sources match the package (A10)
-- [ ] PDF rendered and every page visually checked
-- [ ] Streamlit app checked headless and with the scripted pipeline check
-- [ ] README results table generated from summary.json
-- [ ] Acceptance criteria A1–A10 reported as met or not met
-- [ ] Staged files reviewed (no data, claim text, weights or secrets); pushed to the private remote
+- [x] `pytest tests/final_jrv` passes: 26 passed, dry run 1 passed; V3 suite 73 passed (`docs/final/TESTING_REPORT.md`)
+- [x] Screening gate G1 decided and logged (`v3/results/FINAL_JRV/screening.json`): PASS
+- [x] CV gate G2 decided and logged (`v3/results/FINAL_JRV/cv.json`): PASS on all 5 folds (no partial CV)
+- [x] Exactly one system frozen (`v3/results/FINAL_JRV/FREEZE_MANIFEST.json`, commit 67ab1da, before the reserve was opened)
+- [x] Reserve opened exactly once, after the freeze (`v3/protocol/access/scifact-internal-reserve.json`; `phase2/verify.json`)
+- [x] Reserve metrics independently recomputed from the saved, hash-verified predictions (`v3/results/FINAL_JRV/phase2/INDEPENDENT_VERIFICATION.md`, 315/315 MATCH)
+- [x] `v3/results/FINAL_JRV/final/summary.json` and figures (PNG + SVG) generated from verified files
+- [x] Notebook executed with no errors; inlined sources match the package (`notebooks/notebook_check.json`, `test_notebook_inlined_sources_match_package`)
+- [x] PDF rendered and every page visually checked: 14 pages (`PaperSentry_Final_Report.pdf`, `docs/final/TESTING_REPORT.md`)
+- [x] Streamlit app checked: AppTest, headless HTTP 200, CPU only (`v3/results/FINAL_JRV/phase2/APP_CHECKS.json`)
+- [x] README results table generated from summary.json (`phase2/CONSISTENCY_REPORT.json`)
+- [x] Cross-artifact consistency OK (`v3/results/FINAL_JRV/phase2/CONSISTENCY_REPORT.json`)
+- [x] Frozen-artifact ledger: not identical in one git-ignored heartbeat file (`v3/runs/FINAL_JRV/status.txt`). The operator approved this exception, and it is hash-pinned (D-050, `phase2/LEDGER_EXCEPTION.json`). All other 593 fingerprints are identical, and the recheck is accepted (`phase2/FROZEN_LEDGER_RECHECK_COMPARE.json`)
+- [x] `-Stage verify` exit 0 (`v3/results/FINAL_JRV/phase2/verify.json`)
+- [x] Staged files reviewed (no data, reserve IDs/text, weights or secrets); committed, merged and tagged `v1.0-submission` on the private remote

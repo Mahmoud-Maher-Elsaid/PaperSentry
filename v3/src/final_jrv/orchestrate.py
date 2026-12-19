@@ -550,14 +550,52 @@ def stage_notebook() -> dict:
 
     nb = notebook_path()
     env = artifact_env()
-    subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / "build_notebook.py")], check=True, cwd=ROOT, env=env)
-    subprocess.run([sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
-                    "--ExecutePreprocessor.timeout=1800", str(nb)], check=True, cwd=nb.parent, env=env)
+    py = venv_python()
+    kernel = ensure_kernelspec()
+    log(f"notebook: interpreter {py.relative_to(ROOT)}; kernel {KERNEL} at {kernel.relative_to(ROOT)}")
+    subprocess.run([str(py), "-B", str(ROOT / "scripts" / "build_notebook.py")], check=True, cwd=ROOT, env=env)
+    # D-047: call nbconvert as a module of the venv interpreter. `python -m jupyter nbconvert` dispatches to the first
+    # `jupyter-nbconvert` executable on PATH, which was the global Python's (no jupyter_core) and failed.
+    subprocess.run([str(py), "-m", "nbconvert", "--to", "notebook", "--execute", "--inplace",
+                    "--ExecutePreprocessor.timeout=1800", f"--ExecutePreprocessor.kernel_name={KERNEL}", str(nb)],
+                   check=True, cwd=nb.parent, env=env)
+    if not MINI:
+        subprocess.run([str(py), "-m", "nbconvert", "--to", "html", str(nb)], check=True, cwd=nb.parent, env=env)
     out = check_notebook(nb)
+    if not MINI:
+        write_json(ROOT / "notebooks" / "notebook_check.json", out | {"notebook": "notebooks/PaperSentry_Final.ipynb"})
     log(f"notebook: executed; errors {out['errors']}, figures {out['images']}, scan problems {out['scan_problems']}")
     if out["errors"] or out["scan_problems"]:
         sys.exit(4)
     return out
+
+
+KERNEL = "papersentry-venv"
+
+
+def venv_python() -> Path:
+    py = ROOT / ".venv" / "Scripts" / "python.exe"
+    if not py.exists():
+        py = ROOT / ".venv" / "bin" / "python"
+    if not py.exists():
+        raise SystemExit(f"Project virtual environment not found under {ROOT / '.venv'}")
+    return py
+
+
+def ensure_kernelspec() -> Path:
+    """Project-local kernelspec (never the global Jupyter): <proj>/.jupyter/data/kernels/papersentry-venv."""
+    import os
+
+    folder = Path(os.environ.get("JUPYTER_DATA_DIR", ROOT / ".jupyter" / "data")) / "kernels" / KERNEL
+    if not folder.resolve().is_relative_to(ROOT):
+        raise SystemExit(f"Refusing a kernelspec outside the project: {folder}")
+    folder.mkdir(parents=True, exist_ok=True)
+    spec = {"argv": [str(venv_python()), "-m", "ipykernel_launcher", "-f", "{connection_file}"],
+            "display_name": "PaperSentry (project venv)", "language": "python",
+            "env": {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "TOKENIZERS_PARALLELISM": "false",
+                    "PYTHONHASHSEED": "231000814"}}
+    write_json(folder / "kernel.json", spec)
+    return folder
 
 
 def notebook_path():
@@ -663,7 +701,28 @@ def stage_verify() -> dict:
                               if official.exists() else "not available offline; scorer-equivalence evidence in "
                               "TESTING_REPORT.md (non-blocking)")
     out["numbers_from_summary"] = numbers_check()
-    required = ["PaperSentry_Final_Report.pdf", "notebooks/PaperSentry_Final.ipynb", "run_final.ps1",
+    if not MINI:   # D-048: independent recomputation and cross-artifact consistency, both blocking
+        for key, script in (("independent_verification", "phase2_independent_verify.py"),
+                            ("consistency", "phase2_consistency.py")):
+            done = subprocess.run([str(venv_python()), "-B", str(ROOT / "scripts" / script)], cwd=ROOT,
+                                  capture_output=True, text=True)
+            out[key] = {"ok": done.returncode == 0, "tail": done.stdout.strip().splitlines()[-1:]}
+        # D-050: rerun the ledger; the original BEFORE/AFTER/COMPARE files are kept, the recheck is accepted only if
+        # identical or if its sole differences are the operator-approved, hash-pinned LEDGER_EXCEPTION.json entries.
+        done = subprocess.run([str(venv_python()), "-B", str(ROOT / "scripts" / "phase2_ledger.py"), "after"], cwd=ROOT,
+                              capture_output=True, text=True)
+        rc = RESULTS / "phase2" / "FROZEN_LEDGER_RECHECK_COMPARE.json"
+        rec = read_json(rc) if rc.exists() else {}
+        out["frozen_ledger"] = bool(done.returncode == 0 and rec.get("accepted"))
+        out["frozen_ledger_detail"] = {k: rec.get(k) for k in ("identical", "changed", "missing", "added",
+                                                               "changed_files_covered_by_exception",
+                                                               "original_ledgers_unchanged",
+                                                               "decision_log_prefix_unchanged", "files_compared")}
+    required = ["PaperSentry_Final_Report.pdf", "docs/final/PaperSentry_Final_Report.pdf",
+                "notebooks/PaperSentry_Final.ipynb", "notebooks/PaperSentry_Final.html", "notebooks/notebook_check.json",
+                "demo/pages/1_FINAL_JRV.py", "docs/final/REPRODUCIBILITY.md", "README.md",
+                "v3/results/FINAL_JRV/phase2/INDEPENDENT_VERIFICATION.json",
+                "v3/results/FINAL_JRV/phase2/FROZEN_LEDGER_BEFORE.json", "run_final.ps1",
                 "v3/results/FINAL_JRV/final/summary.json", "v3/results/FINAL_JRV/FREEZE_MANIFEST.json",
                 "v3/results/FINAL_JRV/reserve/metrics.json", "docs/final/ARCHITECTURE.md", "docs/final/REPO_STATE.md",
                 "docs/final/TESTING_REPORT.md", "docs/final/LIMITATIONS.md", "docs/final/SUBMISSION_CHECKLIST.md",
@@ -674,10 +733,15 @@ def stage_verify() -> dict:
     out["missing_files"] = [r for r in required if not (ROOT / r).exists()]
     nb = notebook_path()
     out["notebook"] = check_notebook(nb) if nb.exists() else None
-    write_json(RESULTS / "verify.json", out)
+    write_json(RESULTS / ("phase2/verify.json" if run_completed() and not MINI else "verify.json"), out)
     log(f"verify: pytest ok={out['pytest_ok']}, reserve accesses={out['reserve_accesses']}, "
         f"opened once after freeze={out['reserve_opened_once_after_freeze']}, missing={out['missing_files']}")
-    if not out["pytest_ok"] or out["missing_files"] or not out["numbers_from_summary"]["ok"] or (
+    blocking = [k for k in ("independent_verification", "consistency") if k in out and not out[k]["ok"]]
+    if out.get("frozen_ledger") is False:
+        blocking.append("frozen_ledger")
+    log(f"verify: independent verification {out.get('independent_verification', {}).get('ok')}, consistency "
+        f"{out.get('consistency', {}).get('ok')}, frozen ledger {out.get('frozen_ledger')}")
+    if not out["pytest_ok"] or out["missing_files"] or not out["numbers_from_summary"]["ok"] or blocking or (
             out["notebook"] and (out["notebook"]["errors"] or out["notebook"]["scan_problems"])):
         sys.exit(5)
     return out
@@ -725,12 +789,29 @@ STAGES = {"validate": stage_validate, "prepare": stage_prepare, "smoke": stage_s
 PIPELINE = ["validate", "prepare", "screen", "cv", "freeze", "evaluate", "collect"]
 
 
+LOCKED_STAGES = ("validate", "prepare", "smoke", "screen", "cv", "freeze", "evaluate")
+
+
+def run_completed() -> bool:
+    """D-047: the confirmatory run is complete once the freeze manifest and the reserve scoring record exist."""
+    return (RESULTS / "FREEZE_MANIFEST.json").exists() and (RESULTS / "reserve" / "scoring_record.json").exists()
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(prog="final_jrv")
     parser.add_argument("stage", choices=[*STAGES, "train-all"])
     args = parser.parse_args(argv)
-    RUNS.mkdir(parents=True, exist_ok=True)
     stages = PIPELINE if args.stage == "train-all" else [args.stage]
+    if run_completed() and any(s in LOCKED_STAGES for s in stages):
+        print(f"Refused: the FINAL_JRV run is complete (freeze manifest and reserve scoring record exist). Stages "
+              f"{', '.join(LOCKED_STAGES)} can no longer run; only collect, notebook, report and verify are allowed.",
+              file=sys.stderr)
+        sys.exit(6)
+    if run_completed():   # D-047: post-completion stages never write into the frozen runs folder
+        budget.STATUS_FILE = RESULTS / "phase2" / "status.txt"
+        budget.STATUS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        RUNS.mkdir(parents=True, exist_ok=True)
     for name in stages:
         budget.status(stage=name, state="starting")
         log(f"stage {name}: start")
