@@ -352,3 +352,24 @@ AI_GROUPING_AUTHORIZATION: scifact-grouping-d037
 - Apply YES and UNSURE as explicit must-link edges in both protocols. Keep the original lexical, negation, and embedding edges, plus shared-document edges in Protocol B. AI votes cannot reduce the threshold. The human import and D-017 route remain available as a distinct workflow.
 - Bind the adjudication to fold fingerprints and check both folds before publication. Keep the sealed reserve intact. Any pool claims connected to a reserve component remain excluded. Treat results for previous fold fingerprints as stale without removing stored files.
 - Record this as AI-assisted leakage protection. It supplies neither human annotation nor independent human validation. The hard-negative and contradiction audits retain their original requirements.
+
+### D-038 · 2026-12-19 · Pre-result hypothesis: joint full-abstract verification
+
+- Before any E2 unit completed evaluation and before E3 started, record the architecture hypotheses in `docs/ARCHITECTURE_SELECTION_AUDIT_2026-12-19.md`. At the 01:34 Cairo status check, E2 fold 0 / seed 231000814 was resumable at epoch 2 and unevaluated; E3 had no units. E2 training had already started. This entry does not claim to predate E2 training.
+- H1–H6 in the proposal are frozen before E2/E3 outcome metrics are reviewed. Changing them after results requires a dated, explicitly exploratory amendment.
+- The proposal recommends a single shared encoder with full claim/title/abstract inputs, masked sentence evidence supervision, and an evidence-conditioned SUPPORT/CONTRADICT/NEI head. Keep hybrid retrieval frozen and train/infer with the same full-abstract representation.
+- Compare SciBERT, BiomedBERT, and DeBERTa-v3-base only on the five internal fit/inner-validation partitions. The selected checkpoint, calibration, confidence threshold, and any architecture decision must use inner data only. E1 outer-fold results are development evidence and are prohibited for tuning; sealed and official evaluation data remain inaccessible.
+- Keep registered E2/E3 and all their fingerprints and artifacts unchanged. The proposal is not code or authorization to train. Any future model requires independent Claude Code review, a new experiment ID and directory, a separate approved implementation, and the stated 11.5-GPU-hour ceiling.
+- **Status:** preregistered proposal, awaiting independent review; no implementation or training authorized by this entry.
+
+### D-039 · 2026-12-19 · FINAL_JRV pre-registration (new experiment ID; V3 E1–E5 unchanged)
+
+- New experiment **FINAL_JRV** (joint retrieval-aligned verifier), implemented in `v3/src/final_jrv/` under the project lead's FINAL_JRV instruction (2026-12-19). It is distinct from V3 E4 and from the D-038 proposal. STANDARD, V2, V3 E1–E5 files, fingerprints, checkpoints and protocols are unchanged.
+- Fixed before any FINAL_JRV training (`v3/configs/final_jrv.yaml`):
+  - seed 231000814 only; Protocol A folds;
+  - candidates C1 (λ 5, 4 negatives) and C2 (λ 5, 8 negatives); C0 (λ 0) is an ablation that is never eligible;
+  - gates G1 and G2 and the Tier 1/2/3 fallback ladder, as written in `docs/final/ARCHITECTURE.md`;
+  - paired bootstrap over Protocol A groups, 2,000 resamples.
+- Mined negatives are unjudged weak supervision, kept separate from annotated NEI pairs. They follow the E2 exclusion rules (linked, group-linked and near-duplicate abstracts) and get label smoothing 0.1 and rationale weight 0.5. The retriever is the label-free frozen hybrid.
+- Selection, early stopping, temperature and thresholds use inner validation only. Outer folds are development evidence. The internal reserve is opened once, after a committed freeze manifest, through `seal.unseal`; no reopen mechanism exists. The PubMed sealed slice stays sealed.
+- **Status:** pre-registered; no FINAL_JRV results existed when this entry was written (E1 reference inference only).

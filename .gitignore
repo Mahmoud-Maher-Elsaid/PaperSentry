@@ -38,3 +38,7 @@ CODEX_HEALTH_CHECK.txt
 *.tar.gz
 *.tgz
 *.jsonl
+
+# FINAL_JRV run transcripts (local only)
+v3/results/FINAL_JRV/logs/
+.tmp/
