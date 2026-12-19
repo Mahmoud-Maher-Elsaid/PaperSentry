@@ -1,0 +1,97 @@
+{
+  "budget_elapsed_min": 133.4439329346021,
+  "choice": {
+    "candidate": "C1",
+    "cv_best_epochs": [
+      6,
+      5,
+      9,
+      7,
+      2
+    ],
+    "fixed_epochs": 6,
+    "max_len": 512,
+    "plan": "A",
+    "tier": 1
+  },
+  "comparators_declared": {
+    "e1_reference_unit": {
+      "fold": 0,
+      "seed": 231000814
+    },
+    "systems": [
+      "E1 frozen",
+      "E1 + Tier-2 calibration"
+    ]
+  },
+  "config": {
+    "path": "v3/configs/final_jrv.yaml",
+    "sha256": "a729d9a10f718aa75da99070a30b8d43f79d08ab68ef35c11670c8a99a9a19ae"
+  },
+  "decision": {
+    "k": 3,
+    "tau_label": 0.34,
+    "tau_rat": 0.3,
+    "temperature": 1.116100321149802
+  },
+  "experiment": "FINAL_JRV",
+  "files": {
+    "calib": {
+      "path": "v3/runs/FINAL_JRV/FINAL_A/calib.json",
+      "sha256": "0f16a36aa9e80b3f10653981d2dc9273577021879356f9fe9446ec710fa7fb1f"
+    },
+    "weights": {
+      "path": "v3/runs/FINAL_JRV/FINAL_A/best.pt",
+      "sha256": "458c06998ad65909c2d63e00e7b993100db6ed9f7b98c6a27cf2fa715538adc3"
+    }
+  },
+  "frozen_at_utc": "2026-12-19T15:06:55.110470+00:00",
+  "git_head_at_freeze": "ceaea1c95d932817723c6685a7b886377a9746fd",
+  "preprocessing": {
+    "input": {
+      "claim_max_tokens": 64,
+      "max_len_cap": 512,
+      "title_max_tokens": 48
+    },
+    "max_len": 512
+  },
+  "reserve": {
+    "name": "scifact-internal-reserve",
+    "opened": false,
+    "rule": "single access; no reopen mechanism"
+  },
+  "retrieval": {
+    "index_signature": "e9ebc590a65e8b05014c894db5b777f3e45362a4c64c0e412c2b26d64e0e7932",
+    "method": "frozen hybrid BM25 + MiniLM (off-the-shelf) reciprocal rank fusion",
+    "pool_depth": 20
+  },
+  "seed": 231000814,
+  "source_sha256": {
+    "v3/src/final_jrv/__init__.py": "3388481b3f19d94f471edcb328196a8275635110276c4187f07cff7284f2da15",
+    "v3/src/final_jrv/baseline_e1.py": "11759d329b9e1e1a4c2cc2ec06aaddb380f7bf29cbf3325994553111e2cb21f8",
+    "v3/src/final_jrv/budget.py": "b09453976a4c0d91d5330abb73b6ae2b6922582e4fde1cad7f40dba363eebd07",
+    "v3/src/final_jrv/calibrate.py": "75354e2808838ed2de4d78da75381a4b872effb379051f3df93200d90e8df3a6",
+    "v3/src/final_jrv/collect.py": "bdd86f4491142f2a394f297da084e3e062421e8fd9a002a2478105ee320e2e6f",
+    "v3/src/final_jrv/config.py": "175a37f92e8647b457c0a220f403330500c0e185bdea805fd1bc3d2c94fa75b5",
+    "v3/src/final_jrv/data.py": "a82acc93111a6bd7f145335ab4eaf9c33d758df58622a8a46f9a647bcd2bd910",
+    "v3/src/final_jrv/decide.py": "1db2d5e36576abe64648cb00ad1b6ae413c3451acee3a8b4c5867ef76b1f2a00",
+    "v3/src/final_jrv/e1cal.py": "8201050ab47088328b25c03fca59e486f1a23444b737bbbcabeedc0012dc28b7",
+    "v3/src/final_jrv/evaluate.py": "6c38cf65505beeed88a07a2007dd75b42e58744f676d4a6ac5a92866ac42b61b",
+    "v3/src/final_jrv/explain.py": "546f810e54f49a0da5b99e9e50d5f1b00bdeca6fc70d91cb7cd77af3cd4768c5",
+    "v3/src/final_jrv/freeze.py": "c19b1d5234e6b5282a28214629be4f7bab8ef18604f638c2097b3a7d06af75e0",
+    "v3/src/final_jrv/losses.py": "75dd479466b020d3c08a2a1c99220aed74b1bea29a474eeff059b86f2f2e9b94",
+    "v3/src/final_jrv/model.py": "be3f0b0740dfb302d53eff1a11a8597929cc8dd716495ad9f1f27c8fd9f4912b",
+    "v3/src/final_jrv/negatives.py": "ab6973c0cf24e118d09f12d75b8c6a8efc1e1c205a2ab6ea73dcaeef79fbca8a",
+    "v3/src/final_jrv/orchestrate.py": "329b68111902871134480d1b250da22c1da8884af4f6775b3ecd2cecf4988af7",
+    "v3/src/final_jrv/pipeline.py": "a36ca30adc50042f0e3d32ba8885d07f95b9b1736e0b797996eac193a847746b",
+    "v3/src/final_jrv/reserve_eval.py": "96a1d44800292b6871fab06e37f3db6ba986936fa200c677eceb0f3c35c9d777",
+    "v3/src/final_jrv/train.py": "ea3ba1c5eda24f9b44428cc3d1681662739318104343c70bb885e888d60f2be1",
+    "v3/src/papersentry_v3/access.py": "c25aaabae4fe41c26b094d8dac4f2f830452f9babd84bfef7a7b6d921c920470",
+    "v3/src/papersentry_v3/data.py": "0df333eebf00bdca3345421cf539bb02e2def167fb28f46526885dd6b08ac2cc",
+    "v3/src/papersentry_v3/evaluate.py": "4378cd97d7fc4a3d0954450d44e4abc0458da4ca51dc48845a447ee3219a0df2",
+    "v3/src/papersentry_v3/retrieval.py": "467e277ffdb1a8353d1236961db39356a998e07ce42b5ef0b7dabd7793fa6eaf",
+    "v3/src/papersentry_v3/scifact_metrics.py": "3a4f5440c63be958962a94b1da50ff1c75e348dea7fb6e9d9bd47785c37d70a4",
+    "v3/src/papersentry_v3/seal.py": "bdb22a9aa0dbcfc25814239cc1884393fdc71b278927f16ef046fedf67aad588",
+    "v3/src/papersentry_v3/trainer.py": "4a883467c0a05325d58f2ca175051578185e14ce93260ff78a386962d185649e"
+  }
+}

@@ -1,0 +1,75 @@
+# FINAL_JRV: Joint Retrieval-aligned Verifier. Pre-registered before any FINAL_JRV training (2026-12-19).
+# Every value here is fixed before results exist. Gates and fallback rules below are not edited after results.
+experiment: FINAL_JRV
+protocol: A                      # Protocol A folds (primary V3 protocol), fold digest checked at load
+seed: 231000814                  # first E1 seed; screening and CV use only this seed
+extra_seeds: []                  # no extra seeds are run in this budget (single-seed limitation disclosed)
+
+retrieval:
+  pool_depth: 20                 # frozen hybrid (BM25 + off-the-shelf MiniLM, RRF) pool used for mining
+  k_grid: [1, 2, 3, 5]           # abstracts verified per claim, chosen on inner validation
+  default_k: 3
+
+input:
+  max_len_cap: 512
+  claim_max_tokens: 64
+  title_max_tokens: 48
+
+negatives:
+  depth: 20                      # mined from the top-20 of the same frozen retriever used at inference
+  label_smoothing: 0.1           # mined (unjudged) NEI only
+  rationale_weight: 0.5          # rationale loss weight on mined NEI pairs
+  exclude_group_linked: true     # abstracts linked to any claim of the same Protocol A group are never NEI
+  exclude_near_duplicates: true  # same rule as V3 E2 realistic_nei (Jaccard >= 0.60 or identical title)
+
+candidates:
+  C1: {rationale_lambda: 5.0, n_neg: 4}
+  C2: {rationale_lambda: 5.0, n_neg: 8}
+  C0: {rationale_lambda: 0.0, n_neg: 4}   # ablation only: never eligible as the final model
+screen_order: [C1, C2]
+ablation_after_cv: [C0]          # run only if the budget allows after CV (priority: complete submission)
+
+train:
+  lr_encoder: 2.0e-5
+  lr_heads: 1.0e-4
+  weight_decay: 0.01
+  warmup_fraction: 0.06
+  schedule_epochs: 12
+  lr_floor: 0.1
+  micro_batch: 8
+  accumulate: 2
+  fallback_micro_batch: 4
+  fallback_accumulate: 4
+  clip_norm: 1.0
+  dropout: 0.1
+  max_epochs: 100
+  patience: 3
+  min_delta: 0.002
+  check_every_steps: 50
+  class_weight_clip: [0.5, 5.0]
+  pos_weight_clip: [1.0, 10.0]
+
+calibration:
+  tau_label: [0.34, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
+  tau_rat: [0.3, 0.4, 0.5, 0.6, 0.7]
+  ece_bins: 15
+
+bootstrap:
+  resamples: 2000
+  seed: 20261219
+  unit: protocol_A_group         # resample whole claim groups (dependent paraphrases/negations stay together)
+
+gates:
+  # G1 (screening, fold 0, seed above, inner validation only): selected candidate's tuned inner end-to-end
+  #   abstract label-only F1 must be strictly greater than E1's tuned inner F1 (same fold, seed, tuning grid).
+  # G2 (CV, outer folds): mean outer F1 > E1 and > E1+Tier-2 on the same completed folds, AND the 95%
+  #   group-bootstrap CI lower bound of the pooled paired delta vs E1+Tier-2 is > 0.
+  #   G2 needs at least 3 completed folds; with 3-4 folds it is reported as PARTIAL CV evidence.
+  g2_min_folds: 3
+  # Tier 3 rule: Tier 2 is delivered only if its pooled outer F1 exceeds E1 (untuned) on the same folds.
+
+budget:
+  total_minutes: 300
+  reserve_minutes: 60
+  margin_fraction: 0.10
+  plan_a_min_minutes: 35

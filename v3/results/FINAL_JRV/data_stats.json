@@ -1,0 +1,15 @@
+{
+  "max": 1937,
+  "max_len": 512,
+  "p50": 303.0,
+  "p90": 500.9000000000001,
+  "p95": 589.8999999999996,
+  "p99": 808.29,
+  "pairs": 3472,
+  "pool_claims": 658,
+  "rationale_sentences": 838,
+  "rationale_truncated_at_384": 0.26252983293556087,
+  "rationale_truncated_at_512": 0.12649164677804295,
+  "retrieval_seconds": 8.52750301361084,
+  "share_pairs_over_max_len": 0.09158986175115208
+}

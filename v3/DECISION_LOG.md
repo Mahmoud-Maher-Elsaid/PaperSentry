@@ -352,3 +352,129 @@ AI_GROUPING_AUTHORIZATION: scifact-grouping-d037
 - Apply YES and UNSURE as explicit must-link edges in both protocols. Keep the original lexical, negation, and embedding edges, plus shared-document edges in Protocol B. AI votes cannot reduce the threshold. The human import and D-017 route remain available as a distinct workflow.
 - Bind the adjudication to fold fingerprints and check both folds before publication. Keep the sealed reserve intact. Any pool claims connected to a reserve component remain excluded. Treat results for previous fold fingerprints as stale without removing stored files.
 - Record this as AI-assisted leakage protection. It supplies neither human annotation nor independent human validation. The hard-negative and contradiction audits retain their original requirements.
+
+### D-038 · 2026-12-19 · Pre-result hypothesis: joint full-abstract verification
+
+- Before any E2 unit completed evaluation and before E3 started, record the architecture hypotheses in `docs/ARCHITECTURE_SELECTION_AUDIT_2026-12-19.md`. At the 01:34 Cairo status check, E2 fold 0 / seed 231000814 was resumable at epoch 2 and unevaluated; E3 had no units. E2 training had already started. This entry does not claim to predate E2 training.
+- H1–H6 in the proposal are frozen before E2/E3 outcome metrics are reviewed. Changing them after results requires a dated, explicitly exploratory amendment.
+- The proposal recommends a single shared encoder with full claim/title/abstract inputs, masked sentence evidence supervision, and an evidence-conditioned SUPPORT/CONTRADICT/NEI head. Keep hybrid retrieval frozen and train/infer with the same full-abstract representation.
+- Compare SciBERT, BiomedBERT, and DeBERTa-v3-base only on the five internal fit/inner-validation partitions. The selected checkpoint, calibration, confidence threshold, and any architecture decision must use inner data only. E1 outer-fold results are development evidence and are prohibited for tuning; sealed and official evaluation data remain inaccessible.
+- Keep registered E2/E3 and all their fingerprints and artifacts unchanged. The proposal is not code or authorization to train. Any future model requires independent Claude Code review, a new experiment ID and directory, a separate approved implementation, and the stated 11.5-GPU-hour ceiling.
+- **Status:** preregistered proposal, awaiting independent review; no implementation or training authorized by this entry.
+
+### D-039 · 2026-12-19 · FINAL_JRV pre-registration (new experiment ID; V3 E1–E5 unchanged)
+
+- New experiment **FINAL_JRV** (joint retrieval-aligned verifier), implemented in `v3/src/final_jrv/` under the project lead's FINAL_JRV instruction (2026-12-19). It is distinct from V3 E4 and from the D-038 proposal. STANDARD, V2, V3 E1–E5 files, fingerprints, checkpoints and protocols are unchanged.
+- Fixed before any FINAL_JRV training (`v3/configs/final_jrv.yaml`):
+  - seed 231000814 only; Protocol A folds;
+  - candidates C1 (λ 5, 4 negatives) and C2 (λ 5, 8 negatives); C0 (λ 0) is an ablation that is never eligible;
+  - gates G1 and G2 and the Tier 1/2/3 fallback ladder, as written in `docs/final/ARCHITECTURE.md`;
+  - paired bootstrap over Protocol A groups, 2,000 resamples.
+- Mined negatives are unjudged weak supervision, kept separate from annotated NEI pairs. They follow the E2 exclusion rules (linked, group-linked and near-duplicate abstracts) and get label smoothing 0.1 and rationale weight 0.5. The retriever is the label-free frozen hybrid.
+- Selection, early stopping, temperature and thresholds use inner validation only. Outer folds are development evidence. The internal reserve is opened once, after a committed freeze manifest, through `seal.unseal`; no reopen mechanism exists. The PubMed sealed slice stays sealed.
+- **Status:** pre-registered; no FINAL_JRV results existed when this entry was written (E1 reference inference only).
+
+### D-041 · 2026-12-19 · FINAL_JRV window-level supervision (before any FINAL_JRV outer-fold or reserve result)
+
+- Keep consecutive whole-sentence windows (no overlap; each repeats the claim and title). Window labels:
+  1. A gold window holding at least one gold rationale sentence gets the abstract's label and rationale targets.
+  2. A gold window holding none gets NEI, with label smoothing 0.1 and label and rationale weight 0.5. It is not judged on its own.
+  3. Every window of an annotated NEI abstract gets NEI at full weight.
+  4. Every window of a mined negative gets NEI, with smoothing 0.1 and rationale weight 0.5.
+- Negatives are sampled per abstract, and all of an abstract's windows are used. Per-job data statistics log the windows by rule, the multi-window abstracts, and zero gold rationale sentences lost.
+- Reason: Phase 1 skipped gold windows without rationale, which left their label undefined. Rule 2 gives them explicit, reduced-trust supervision.
+
+### D-042 · 2026-12-19 · One abstract-level decision function
+
+- `final_jrv.decide.aggregate_abstract` is the only producer of abstract-level decisions. It is used in early stopping, calibration, threshold search, CV, the reserve, the notebook and Streamlit.
+- A window passes only if its argmax is not NEI, max(P_sup, P_con) ≥ τ_label, and some sentence has P_rat ≥ τ_rat. The abstract takes the label of the passing window with the highest directional probability; disagreements are counted as `window_label_conflicts`.
+- If no window passes, the abstract is NEI. Rationales come only from passing windows that carry the abstract's label: the top 3 by probability, returned in document order.
+- Confidence is the winning probability, or 1 − max directional probability for NEI.
+- Temperature is fitted by NLL on inner-validation window labels (D-041, without smoothing). ECE and Brier are reported at abstract level from the aggregated confidence, before and after temperature scaling.
+- Reason: Phase 1 picked the window by P(SUP)+P(CON) before the decision rule, so a window that predicted NEI could still decide the abstract.
+
+### D-043 · 2026-12-19 · E1_CAL baseline validated (gate bar)
+
+- E1_CAL (the saved E1 models with FINAL_JRV's calibration and grid, tuned per fold on inner validation only) was recomputed under D-041 and D-042 into `v3/runs/FINAL_JRV/E1_CAL/`. The Phase 1 `E1_ref` folder is kept; original E1 artifacts are untouched.
+- Evidence is in `v3/results/FINAL_JRV/E1_CAL/VALIDITY.md`: the code-path trace, a poisoned-outer-label test, per-fold tuning, fairness, partition identity, and results.
+- Verdict VALID. Mean outer F1: E1 0.2329, E1_CAL 0.4307.
+- The temperature hit its bound of 20 on all folds, so τ_label is inactive for E1; the gain comes from k and the ranker gate. This is disclosed.
+- The G2 bar remains E1_CAL on the folds FINAL_JRV completes, exactly as fixed in D-039.
+
+### D-044 · 2026-12-19 · Crash-safe reserve evaluation (single-process path)
+
+- `seal.unseal` cannot give reserve claim text without the labelled rows, so R1 and R2 run in one process:
+  - **R1:** verify the committed manifest and all hashes, including the retriever signature; unseal once; keep only `{id, claim}`; predict through `aggregate_abstract`; write `predictions.jsonl` with fsync; record and commit its SHA-256.
+  - **R2:** verify the hash, read the labels, and score.
+- After an R2 crash, rescoring the same hash-verified file is allowed and logged.
+- New predictions after the seal has been opened are refused; an R1 crash after unsealing needs a human `CONFIRMATORY_REPEAT` decision under the existing seal policy.
+- No force or reopen path exists. The tests use a synthetic reserve only.
+
+### D-045 · 2026-12-19 · Speed and memory settings (no tuning runs)
+
+- Tokenized text is cached under `.cache/e4_tokens`, keyed by the tokenizer vocab, max_len and input config. Evaluation uses inference mode with batch 64, and `num_workers` stays 0.
+- The validate stage's 20-step probe at 16 × 512 peaked at 4.4 GiB, below 6.5 GiB, so training uses micro-batch 16 × 1, the same effective batch of 16.
+- Throughput was re-measured on real fold-1 training data with windows (`smoke.json`): 79.6 ex/s, 4.64 GiB peak.
+- The planner drops work in this order when time runs short: C0, then extra seeds (none planned), then Plan A (falling back to Plan B), then the remaining CV folds (reported as partial).
+
+### D-046 · 2026-12-19 · Deliverables
+
+- The submitted notebook is the executed one, with outputs. Before commit it is scanned for reserve claim IDs and text, absolute user paths and credentials.
+- The official allenai scorer is used only if it is present under `third_party/scifact_eval/` (non-blocking).
+- README, PDF, notebook and Streamlit numbers come from `summary.json`; the verify stage checks this.
+- Gates G1/G2 and the tiers from D-039 are unchanged. Config sha256 after these entries: a729d9a10f718aa7…
+
+### D-040 · 2026-12-19 · FINAL_JRV freeze and single confirmatory access
+
+- Frozen system: Tier 1 (A); manifest `results/FINAL_JRV/FREEZE_MANIFEST.json` (sha256 8af99704d095dc2e...). Selection used inner validation and outer folds only.
+- Authorised by the project lead's FINAL_JRV instruction (2026-12-19): evaluate the frozen system once on the internal reserve. No repeat is authorised; the PubMed sealed slice stays sealed.
+
+CONFIRMATORY_UNSEAL: scifact-internal-reserve
+
+### D-047 · 2026-12-19 · Phase 2: notebook execution fix and completed-run guard (no training, no recalibration)
+
+- **Root cause:** the notebook stage ran `python -m jupyter nbconvert`. `jupyter_core`'s dispatcher then runs the first `jupyter-nbconvert` executable on PATH. The project venv's `Scripts` folder was not on PATH, so it ran the global `Python311\Scripts\jupyter-nbconvert.exe`, whose interpreter has no `jupyter_core` (`ModuleNotFoundError`). The venv itself already contains jupyter_core, nbconvert, nbclient, ipykernel and nbformat; nothing was installed.
+- **Fix:**
+  - The venv interpreter runs nbconvert as a module: `.venv\Scripts\python.exe -m nbconvert --execute ... --ExecutePreprocessor.kernel_name=papersentry-venv`.
+  - A project-local kernelspec is written to `.jupyter/data/kernels/papersentry-venv`.
+  - JUPYTER_CONFIG_DIR, JUPYTER_DATA_DIR, JUPYTER_RUNTIME_DIR, JUPYTER_PATH and IPYTHONDIR now point inside the project.
+  - The venv `Scripts` folder is put first on PATH in `run_final.ps1` and `final_jrv_run.py`.
+- **Guard:** once `FREEZE_MANIFEST.json` and `reserve/scoring_record.json` exist, the orchestrator refuses validate, prepare, smoke, screen, cv, freeze and evaluate (exit 6). `run_final.ps1 -Stage all` then runs only collect, notebook, report and verify. A test covers this.
+- **Code changed after the freeze:** only orchestration (`orchestrate.py`, `collect.py`). The decision, model, calibration, scoring and reserve sources are byte-identical to the freeze manifest; the independent verification checks this.
+- **Frozen artifacts:** fingerprinted before Phase 2 (`v3/results/FINAL_JRV/phase2/FROZEN_LEDGER_BEFORE.json`) and compared at the end.
+- **Placeholder renders** from Phase 1 were moved to `.tmp/placeholder_renders/` (never committed).
+
+### D-048 · 2026-12-19 · Phase 2: independent verification and reporting of the pre-declared reserve comparators
+
+- **Independent verification:** `scripts/phase2_independent_verify.py` imports no FINAL_JRV training, evaluation, aggregation or scoring code. It re-implements from their specifications the SciFact rules, the D-042 decision rule, the Protocol-A group bootstrap and abstract-level ECE/Brier. It re-derives FINAL_JRV's and E1_CAL's decisions from the saved scores, and rescores the saved, hash-verified reserve predictions through the seal API. This is a logged D-044 rescore: no new unseal, no new prediction, the access record is unchanged, and the log is `phase2/RESCORE_LOG.json`.
+  - Result: 315 checks, all MATCH (tolerance 1e-6), 0 mismatches.
+  - The official allenai scorer is not available offline and was not downloaded.
+- **Summary:** `results/FINAL_JRV/final/summary.json` is now built only from `INDEPENDENT_VERIFICATION.json` plus run artifacts that contain no recomputed metric. It carries `run_id` = the SHA-256 prefix of the verification file.
+- **Reserve comparators:** the single reserve pass also scored E1 and E1_CAL. They were declared as comparators in the committed freeze manifest (67ab1da, `comparators_declared`) before the seal was opened, and come from the same hash-recorded predictions file. The Phase 2 brief assumed that only FINAL_JRV had reserve results; that assumption was wrong. The comparator results are reported, because omitting existing pre-declared results would be selective reporting. No reserve prediction was made afterwards.
+  - On the reserve, FINAL_JRV's F1 is below E1_CAL's, and the paired ΔF1 CI includes 0.
+  - G1/G2 were defined on CV, passed there, and remain as recorded. The tier decision is not revisited.
+- **Temperature finding:** FINAL_JRV's fitted temperature stayed inside the clip range [0.05, 20] on every fold and in the Plan A calibration. E1_CAL's hit the upper bound (20) on every fold.
+
+## D-049 — FINAL_JRV Phase 2 deliverables, consistency check, ledger finding (2026-12-19)
+- **Deliverables regenerated from verified files:** README.md and docs/final LIMITATIONS, REPRODUCIBILITY and the ARCHITECTURE outcome section are generated by `scripts/phase2_docs.py` from `final/summary.json`. The notebook, HTML, PDF and Streamlit panel are regenerated with the same run_id. `scripts/phase2_consistency.py` checks every 4-decimal metric and 1-decimal percentage in these against summary.json, plus run_id, timestamps and leak patterns. It is part of `-Stage verify`.
+- **Post-completion stages write outside the frozen trees:** once the run is complete, the status heartbeat goes to `results/FINAL_JRV/phase2/status.txt` and verify output to `phase2/verify.json` (`orchestrate.py`).
+- **Ledger finding (blocking, reported to the operator):** before that fix, the Phase 2 collect/notebook/report/verify runs rewrote `v3/runs/FINAL_JRV/status.txt`, the git-ignored run heartbeat (stage name and time; not a model, configuration, calibration, prediction, manifest, seal or result file). It cannot be restored from git, and reconstructing its earlier bytes was not attempted. The AFTER ledger therefore differs in this one file. 593 of 594 fingerprinted files are identical, and the decision log only grew.
+- **Dry-run test scope:** `test_miniature_dry_run_all_stages` now rehearses validate → evaluate only. After the real run, collect/notebook/report/verify consume the Phase 2 independent verification of the real artifacts, which a synthetic run cannot produce; they are exercised by `run_final.ps1 -Stage verify`. Its last assertion changed from "the real access marker does not exist" (false since the single reserve access) to "the real access marker is byte-identical before and after".
+- **Notebook:** IG uses at most 512 quadrature steps and shows the first development claims (at most 6 tried) whose attribution converged. The notebook reports one claim that did not converge as such.
+
+## D-050 — Operator-approved frozen-ledger exception: run heartbeat (2026-12-19)
+- **Approval:** the operator approved, in writing, the documented `status.txt` heartbeat exception and authorised the final submission release.
+- **Exact exception:** one file, `v3/runs/FINAL_JRV/status.txt` (git-ignored run heartbeat: stage name and time).
+  - BEFORE SHA-256: `c40d6ac172e96fbe16ad409ba3cee71949f22027cfc0caad55322614b3b2b9ea`
+  - AFTER SHA-256: `f6efce1afeb679d019635532ea4ee50c554f61a3055cc5c03953584410310112`
+  - Cause: Phase 2 stage runs rewrote it before D-049 redirected post-completion status to `phase2/status.txt`.
+  - It was not restored, and it was not reconstructed. One hash-search reconstruction attempt was blocked before it ran and was not retried.
+- **Integrity ledgers preserved:** `FROZEN_LEDGER_BEFORE.json`, `FROZEN_LEDGER_AFTER.json` and `FROZEN_LEDGER_COMPARE.json` (`identical: false`) are kept unchanged; their SHA-256s are pinned in `phase2/LEDGER_EXCEPTION.json`.
+- **Checks not weakened:** later ledger runs write `FROZEN_LEDGER_RECHECK*.json`. A recheck is accepted only if:
+  - the original ledgers are unchanged;
+  - no file is missing or added;
+  - the decision-log prefix holds;
+  - the only changed file is the one above, at exactly the AFTER hash.
+  Any other change, or any further change to the heartbeat, fails `-Stage verify`. All scientific artifact fingerprints (checkpoints, configs, calibration, predictions, manifest, seal, historical results) must remain identical.
+- **Reporting:** improvements over E1 are reported as observed improvements (no paired CI against E1 was computed, so no significance is claimed). FINAL_JRV's CV advantage over E1_CAL (paired CI above 0) is reported as not replicated on the reserve. FINAL_JRV remains the frozen final model. There was no retraining, no recalibration and no new reserve predictions.
+- **Addendum (same day):** the verify stage's test run showed that two unit tests wrote the real heartbeat: the D-047 guard test (`orchestrate.main(["cv"])` with stubbed stages) and the training tests (via `budget.status`). The guard test also appended stubbed "stage cv/collect/notebook/report/verify" lines to `RUN_LOG.md` (at 16:03:09Z and 16:22:38Z); these are test artifacts, not run events, and are left in place because the log is append-only. The tests are now isolated, and a full test run afterwards left the heartbeat byte-identical. Because of these test writes, the heartbeat's final SHA-256 is `a380a7eea3296d0cd5263a1d8a86fce3bbdec7bfd7e53f4ec5e7c4d9efd7c9bb`, which is now the pinned value in LEDGER_EXCEPTION.json. The AFTER-ledger value `f6efce1a…` stays recorded there and in the original AFTER ledger. The scope is unchanged: one heartbeat file. No scientific artifact changed.

@@ -1,0 +1,23 @@
+{
+ "decision": "D-050",
+ "approved_by": "operator (written approval in the Phase 2 session, 2026-12-19)",
+ "created_utc": "2026-12-19T16:19:33.475822Z",
+ "files": {
+  "v3/runs/FINAL_JRV/status.txt": {
+   "before_sha256": "c40d6ac172e96fbe16ad409ba3cee71949f22027cfc0caad55322614b3b2b9ea",
+   "after_sha256": "a380a7eea3296d0cd5263a1d8a86fce3bbdec7bfd7e53f4ec5e7c4d9efd7c9bb",
+   "kind": "run heartbeat (stage name and time), git-ignored",
+   "cause": "rewritten by Phase 2 collect/notebook/report/verify runs before post-completion status was redirected to phase2/status.txt (D-049)",
+   "restored": false,
+   "reconstruction_attempted": "one hash-search attempt was blocked by the permission system before it ran; not retried; the file was never rewritten",
+   "after_sha256_in_original_after_ledger": "f6efce1afeb679d019635532ea4ee50c554f61a3055cc5c03953584410310112",
+   "later_rewrites": "After the operator's approval, the FINAL_JRV unit tests (the D-047 guard test and the training tests through budget.status) rewrote the heartbeat again during verification (last at 16:22:38Z, plus later isolation-check runs). The tests are now isolated (conftest autouse fixture and the guard test redirect the heartbeat and run log to temporary paths); after the fix a full test run left the file byte-identical. The pinned after_sha256 is the final value; it was not reconstructed or edited."
+  }
+ },
+ "original_ledgers_sha256": {
+  "FROZEN_LEDGER_BEFORE.json": "b95a51f8a92003b417bf718c99bdcad391ee8718b8c6aa3909a4fd9b46867c7b",
+  "FROZEN_LEDGER_AFTER.json": "5d34c600ea6908ed867dec4eac4614d629e6627c88c7da8d2c59f28131c1fb54",
+  "FROZEN_LEDGER_COMPARE.json": "36f4e56694b74a10ae7da03645fa66500bafed466c47c6e2f8453824c3e9a314"
+ },
+ "scope": "only this file at exactly after_sha256; every other fingerprint must remain identical"
+}

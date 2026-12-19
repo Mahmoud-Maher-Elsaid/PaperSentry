@@ -1,0 +1,11 @@
+{
+  "best_epoch": 10,
+  "inner_f1": 0.5957446808510639,
+  "inner_precision": 0.6511627906976745,
+  "inner_recall": 0.5490196078431373,
+  "k": 2,
+  "status": "early_stopping",
+  "tau_label": 0.55,
+  "tau_rat": null,
+  "temperature": 1.4296444087512343
+}

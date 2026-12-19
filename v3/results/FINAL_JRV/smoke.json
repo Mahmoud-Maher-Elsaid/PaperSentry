@@ -1,0 +1,12 @@
+{
+  "default_inner_f1_after_1_epoch_20_claims": 0.0,
+  "inner_val_seconds_20_claims": 0.6283047199249268,
+  "inner_val_seconds_full_estimate": 1.6545357624689738,
+  "max_len": 512,
+  "micro_batch": 16,
+  "note": "smoke only, not a result",
+  "pairs_trained": 763,
+  "peak_gpu_gib": 4.636580944061279,
+  "samples_per_s": 79.56850641338366,
+  "wall_seconds": 20.22792959213257
+}

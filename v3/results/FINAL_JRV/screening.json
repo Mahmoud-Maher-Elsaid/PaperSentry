@@ -1,0 +1,37 @@
+{
+  "G1_pass": true,
+  "candidates": {
+    "C1": {
+      "best_epoch": 6,
+      "epochs_run": 9,
+      "inner_f1": 0.5714285714285714,
+      "inner_precision": 0.7272727272727273,
+      "inner_recall": 0.47058823529411764,
+      "k": 1,
+      "peak_gpu_gib": 4.70723819732666,
+      "status": "early_stopping",
+      "tau_label": 0.45,
+      "tau_rat": 0.6,
+      "temperature": 1.031717131986796
+    },
+    "C2": {
+      "best_epoch": 7,
+      "epochs_run": 10,
+      "inner_f1": 0.5411764705882354,
+      "inner_precision": 0.6764705882352942,
+      "inner_recall": 0.45098039215686275,
+      "k": 2,
+      "peak_gpu_gib": 5.963336944580078,
+      "status": "early_stopping",
+      "tau_label": 0.55,
+      "tau_rat": 0.4,
+      "temperature": 1.1845282825223498
+    }
+  },
+  "e1_frozen_inner_f1": 0.2509505703422053,
+  "e1_tier2_inner_f1": 0.48,
+  "fold": 0,
+  "rule": "selected tuned inner F1 > E1 tuned (Tier-2) inner F1 on fold 0; C1 vs C2 tie (<0.005) -> C1",
+  "seed": 231000814,
+  "selected": "C1"
+}

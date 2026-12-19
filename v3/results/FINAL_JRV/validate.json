@@ -1,0 +1,41 @@
+{
+  "batch": {
+    "accumulate": 1,
+    "micro_batch": 16,
+    "probe_peak_gib_micro16_len512": 4.399531364440918,
+    "rule": "16x1 if 20-step peak at 16x512 < 6.5 GiB else 8x2"
+  },
+  "bf16": true,
+  "budget": {
+    "elapsed_min": 83.20558878978093,
+    "remaining_min": 216.79441121021907
+  },
+  "core_gates": {
+    "asset_scibert": true,
+    "confirmatory_sealed": true,
+    "folds_A_final_and_balanced": true,
+    "folds_B_final_and_intact": true,
+    "grouping_audit_complete": true,
+    "licence_minilm": true,
+    "licence_scibert": true,
+    "licence_scifact": true,
+    "scorer_selfcheck_passed": true
+  },
+  "cuda": true,
+  "disk_free_gib": 479.51819610595703,
+  "folds_verified": [
+    "A",
+    "B"
+  ],
+  "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+  "gpu_free_gib": 6.9462890625,
+  "gpu_total_gib": 7.99951171875,
+  "problems": [],
+  "protocol": "A",
+  "python": "3.11.0",
+  "reserve_access_marker_exists": false,
+  "reserve_ids": 117,
+  "reserve_sealed": true,
+  "scibert_path": ".cache\\hf\\hub\\models--allenai--scibert_scivocab_uncased\\snapshots\\24f92d32b1bfb0bcaf9ab193ff3ad01e87732fc1",
+  "torch": "2.7.1+cu128"
+}

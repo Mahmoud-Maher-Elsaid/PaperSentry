@@ -1,0 +1,49 @@
+{
+  "consistency": {
+    "ok": true,
+    "tail": [
+      "OK"
+    ]
+  },
+  "frozen_ledger": true,
+  "frozen_ledger_detail": {
+    "added": [],
+    "changed": [
+      "v3/runs/FINAL_JRV/status.txt"
+    ],
+    "changed_files_covered_by_exception": [
+      "v3/runs/FINAL_JRV/status.txt"
+    ],
+    "decision_log_prefix_unchanged": true,
+    "files_compared": 594,
+    "identical": false,
+    "missing": [],
+    "original_ledgers_unchanged": true
+  },
+  "independent_verification": {
+    "ok": true,
+    "tail": [
+      "{\"checks\": 315, \"MATCH\": 315, \"MISMATCH\": 0, \"NOT RECORDED\": 0, \"blocking_mismatches\": 0}"
+    ]
+  },
+  "missing_files": [],
+  "notebook": {
+    "cells": 56,
+    "errors": 0,
+    "images": 14,
+    "scan_problems": [],
+    "unexecuted_code_cells": 0
+  },
+  "numbers_from_summary": {
+    "ok": true,
+    "problems": []
+  },
+  "official_scorer": "not available offline; scorer-equivalence evidence in TESTING_REPORT.md (non-blocking)",
+  "pytest_ok": true,
+  "pytest_tail": [
+    "26 passed, 1 deselected, 1 warning in 34.86s"
+  ],
+  "reserve_accesses": 1,
+  "reserve_opened_once_after_freeze": true,
+  "reserve_predictions_hash_ok": true
+}
