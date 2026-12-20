@@ -12,10 +12,24 @@
    "path": "notebooks/PaperSentry_Final.ipynb",
    "run_id_embedded": true,
    "newer_than_reserve_scoring": true,
-   "metrics_checked": 166,
+   "metrics_checked": 190,
    "problems": [],
    "error_outputs": 0,
    "figures": 14
+  },
+  "agentic supplement notebook": {
+   "path": "notebooks/PaperSentry_Agentic_Supplement.ipynb",
+   "run_id_embedded": true,
+   "metrics_checked": 51,
+   "error_outputs": 0,
+   "problems": []
+  },
+  "agentic supplement HTML": {
+   "path": "notebooks/PaperSentry_Agentic_Supplement.html",
+   "run_id_embedded": true,
+   "newer_than_reserve_scoring": true,
+   "metrics_checked": 0,
+   "problems": []
   },
   "notebook HTML export": {
    "path": "notebooks/PaperSentry_Final.html",
@@ -28,7 +42,7 @@
    "path": "PaperSentry_Final_Report.pdf",
    "run_id_embedded": true,
    "newer_than_reserve_scoring": true,
-   "metrics_checked": 125,
+   "metrics_checked": 142,
    "problems": []
   },
   "docs/final/LIMITATIONS.md": {

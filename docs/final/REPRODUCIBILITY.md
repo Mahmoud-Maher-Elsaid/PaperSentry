@@ -17,7 +17,7 @@
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage verify
   ```
-* Re-execute the notebook (project venv kernel; also exports HTML):
+* Re-execute the final notebook and the agentic supplement (project venv kernel; also exports HTML):
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage notebook
   ```

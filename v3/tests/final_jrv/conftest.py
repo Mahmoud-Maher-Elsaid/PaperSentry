@@ -11,3 +11,6 @@ def _isolate_run_heartbeat(tmp_path, monkeypatch):
     from final_jrv import budget
 
     monkeypatch.setattr(budget, "STATUS_FILE", tmp_path / "status.txt")
+    # tests never depend on the real session clock (BUDGET.json started at Phase 0): elapsed time counts from 0
+    t0 = budget.time.time()
+    monkeypatch.setattr(budget, "elapsed_minutes", lambda: (budget.time.time() - t0) / 60)

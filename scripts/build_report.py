@@ -471,8 +471,45 @@ def build() -> Path:
       "live from the frozen checkpoint. The Streamlit demo shows the same outputs and reports the quadrature status "
       "when an attribution is withheld.")
 
+    # ------------------------------------------------------------------ agent and PubMed (STANDARD stage)
+    ag, pm = s["context"]["standard_agent"], s["context"]["standard_pubmed"]
+    h1("15. Agentic evidence auditing and PubMed classification (earlier STANDARD stage)")
+    h2("15.1 Agentic evidence auditor")
+    t("PaperSentry includes a bounded, tool-using agentic auditor (src/papersentry/agents/workflow.py), built and "
+      "evaluated in the earlier STANDARD stage with the STANDARD ranker and verifier. After each round of retrieve, "
+      "rerank, select evidence and verify, it decides by itself whether to stop or to plan a follow-up round. A "
+      "follow-up is a keyword query, an alternate retrieval policy, or a counter-evidence query: null or contrary "
+      "findings after a provisional SUPPORT, replication evidence after a CONTRADICT. Its tools are hybrid "
+      "retrieval (BM25, dense MiniLM, fusion), the SciBERT sentence ranker and the SciBERT verifier. It abstains "
+      "(NEI) when no directional prediction reaches the validation-tuned confidence threshold, stops early on "
+      "opposing confident signals, and records every action in a trace. The executed supplementary notebook "
+      "(notebooks/PaperSentry_Agentic_Supplement.ipynb) runs it live with the existing models (the traces reproduce "
+      "the saved ones) and reports the saved evaluation on the 300-claim STANDARD test set (SciFact official dev). "
+      "That test set differs from FINAL_JRV's, so these numbers are not comparable with Sections 9–10.")
+    c, d = ag["conditions"], ag["paired"]
+    grid(["Condition (saved STANDARD evaluation)", "Claim macro F1", "Coverage", "Abstracts assessed"],
+         [[n, f(c[k]["claim_macro_f1"]), f(c[k]["coverage"]), f"{c[k]['mean_assessed_documents']:.2f}"]
+          for k, n in (("single", "Single pass"), ("single_budget_matched", "Budget-matched single pass"),
+                       ("agent", "Agent (up to 3 rounds)"))], [62, 34, 30, 40])
+    dl = d["agent_minus_single"]["ci95"]
+    dm = d["agent_minus_single_budget_matched"]["ci95"]
+    t(f"Agent − single pass: Δ {f(d['agent_minus_single']['point_delta'])} (paired 95% CI {f(dl[0])} to "
+      f"{f(dl[1])}). Agent − budget-matched single pass: Δ {f(d['agent_minus_single_budget_matched']['point_delta'])} "
+      f"(paired 95% CI {f(dm[0])} to {f(dm[1])}). Both intervals include zero, so no performance improvement from "
+      "the agent is claimed. Its demonstrated value is auditability: counter-evidence search, cited sources, stop "
+      "reasons and abstention. It was not re-evaluated with FINAL_JRV.")
+    h2("15.2 PubMed 200k RCT sentence classification (separate task)")
+    best = pm["models"]["scibert_context"]
+    ce = pm["context_effect_scibert"]
+    t("This is sentence classification, not claim verification: each sentence of a randomised-controlled-trial "
+      "abstract is labelled with its rhetorical role (BACKGROUND, OBJECTIVE, METHODS, RESULTS, CONCLUSIONS). "
+      f"The best model, SciBERT with context, reached accuracy {f(best['accuracy'])} and macro F1 "
+      f"{f(best['macro_f1'])} on {best['n']:,} test sentences. Context against target-only SciBERT gives Δ macro F1 "
+      f"{f(ce['point_delta'])} (paired 95% CI {f(ce['ci95'][0])} to {f(ce['ci95'][1])}). These numbers are not "
+      "comparable with any claim-verification F1 in this report.")
+
     # ------------------------------------------------------------------ verification
-    h1("15. Independent verification and official-scorer status")
+    h1("16. Independent verification and official-scorer status")
     off = s["verification"]["official_scorer"]
     t(f"scripts/phase2_independent_verify.py imports none of the training, evaluation, aggregation or scoring code. "
       "It re-implements the SciFact abstract- and sentence-level rules, the decision rule, the claim-group bootstrap "
@@ -485,7 +522,7 @@ def build() -> Path:
     bullets(off["equivalence_evidence"])
 
     # ------------------------------------------------------------------ reproducibility
-    h1("16. Reproducibility")
+    h1("17. Reproducibility")
     t("All commands run from the project root on Windows PowerShell with the project-local virtual environment "
       "(.venv). Every cache, Jupyter directory and temporary file stays inside the project. The commands below were "
       "run successfully for this submission:")
@@ -501,7 +538,7 @@ def build() -> Path:
       "(v3/results/FINAL_JRV/phase2/FROZEN_LEDGER_*.json).")
 
     # ------------------------------------------------------------------ limitations
-    h1("17. Limitations")
+    h1("18. Limitations")
     bullets([
         "The reserve F1 is lower than the CV mean. CV guided model selection, so its numbers are optimistic "
         "development evidence. On the reserve, FINAL_JRV did not beat E1_CAL (the paired CI includes zero).",
@@ -517,14 +554,14 @@ def build() -> Path:
         "Closed SciFact corpus. Published SciFact and MultiVerS numbers use different corpora, retrieval and splits, "
         "and are not directly comparable.",
         "The fold grouping and the audits were AI-assisted, not human annotation.",
-        "The official allenai scorer was not available offline. Equivalence rests on the evidence in Section 15.",
+        "The official allenai scorer was not available offline. Equivalence rests on the evidence in Section 16.",
         "The demo is a research prototype over a limited corpus and is not medical advice."])
     p("<b>Oracle diagnostic — not a trained-model result.</b> The E1 audit estimated an upper bound for E1 with its "
       "predictions on non-evidence abstracts removed. It is a thought experiment, not a model, and is shown only in "
       "the notebook with its source file.", box)
 
     # ------------------------------------------------------------------ conclusion
-    h1("18. Conclusion")
+    h1("19. Conclusion")
     t("FINAL_JRV replaced a two-model pipeline with one joint verifier trained on the windows and retrieved negatives "
       "it meets at inference. It raised NEI detection on irrelevant abstracts and passed both pre-registered gates on "
       "cross-validation. On the single confirmatory reserve evaluation it scored a higher F1 than the earlier "

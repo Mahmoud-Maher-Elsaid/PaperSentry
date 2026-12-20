@@ -150,6 +150,36 @@ def main():
                          prefixes)
     report["problems"] += leak
     report["artifacts"]["notebook (executed outputs)"]["problems"] += leak
+    # agentic supplement: check-standard cells against the saved STANDARD results, selection and summary.json
+    sup = ROOT / "notebooks" / "PaperSentry_Agentic_Supplement.ipynb"
+    snb = json.loads(sup.read_text(encoding="utf-8"))
+    std_vals = values(json.loads((ROOT / "artifacts/metrics/standard/results.json").read_text(encoding="utf-8")), [])
+    std_vals += values(json.loads((ROOT / "artifacts/metrics/standard/selection.json").read_text(encoding="utf-8"))
+                       ["models"]["verifier"], [])
+    allowed_std = allowed4 | {f"{v:.4f}" for v in std_vals} | {f"{-v:.4f}" for v in std_vals}
+    s_out, s_checked, s_err = [], [], 0
+    for c in snb["cells"]:
+        if c["cell_type"] != "code":
+            continue
+        t = "\n".join("".join(o.get("text", "")) + "".join(o.get("data", {}).get("text/plain", ""))
+                      for o in c.get("outputs", []))
+        s_err += sum(o.get("output_type") == "error" for o in c.get("outputs", []))
+        s_out.append(t)
+        if "check-standard" in c.get("metadata", {}).get("tags", []):
+            s_checked.append(t)
+    sup_probs = [f"supplement: {m} not in the saved STANDARD results" for m in NUM4.findall("\n".join(s_checked))
+                 if f"{float(m):.4f}" not in allowed_std]
+    sup_probs += [f"supplement: {s_err} error outputs"] if s_err else []
+    sup_text = "\n".join(s_out) + "\n".join("".join(c["source"]) for c in snb["cells"])
+    sup_probs += leak_problems(sup_text, "supplement", ids, prefixes)
+    sup_probs += [] if run_id in sup_text else [f"supplement: run_id {run_id} not embedded"]
+    sup_probs += [] if sup.stat().st_mtime > scored else ["supplement: older than the reserve scoring record"]
+    report["artifacts"]["agentic supplement notebook"] = {
+        "path": "notebooks/PaperSentry_Agentic_Supplement.ipynb", "run_id_embedded": run_id in sup_text,
+        "metrics_checked": len(NUM4.findall("\n".join(s_checked))), "error_outputs": s_err, "problems": sup_probs}
+    report["problems"] += sup_probs
+    shtml = (ROOT / "notebooks" / "PaperSentry_Agentic_Supplement.html").read_text(encoding="utf-8", errors="ignore")
+    artifact("agentic supplement HTML", ROOT / "notebooks" / "PaperSentry_Agentic_Supplement.html", shtml, numbers=False)
     html = HTML.read_text(encoding="utf-8", errors="ignore")
     artifact("notebook HTML export", HTML, html, numbers=False)
     # PDF text

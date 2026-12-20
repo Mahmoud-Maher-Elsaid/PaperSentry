@@ -616,12 +616,69 @@ print(pd.DataFrame(heads)[["metric", "status"]].groupby("status").size().to_stri
 """, tags=())
 
 # ----------------------------------------------------------------------------------------------------- 22 limits
-md("## 22. PubMed RCT (separate task, STANDARD stage)\nSentence-role classification metrics on PubMed 200k RCT; a "
-   "different task, not comparable with claim-verification F1.")
+md("""
+## 22. PubMed 200k RCT sentence classification (separate task, STANDARD stage)
+
+**This is a different task from SciFact claim verification.** PubMed 200k RCT is *sentence classification*: each
+sentence of a randomised-controlled-trial abstract gets its rhetorical role (BACKGROUND, OBJECTIVE, METHODS,
+RESULTS, CONCLUSIONS). "Context" models also read the neighbouring sentences. Its accuracy and macro F1 are not
+comparable with any claim-verification F1 in this notebook. The highlighted result below is the best PubMed
+classifier, SciBERT with context, printed from the saved STANDARD results.
+""")
 code("""
-pub = json.loads((ROOT / "artifacts/metrics/standard/results.json").read_text())["pubmed"]["models"]
-print(pd.DataFrame({k: {"accuracy": v["accuracy"], "macro F1": v["macro_f1"], "n": v["n"]} for k, v in pub.items()}).T.round(4))
-""", tags=("source:artifacts/metrics/standard/results.json",))
+std = S["context"]["standard_pubmed"]
+best = std["models"]["scibert_context"]
+print("source:", std["source"])
+print(f"HIGHLIGHT  SciBERT (with context): accuracy {best['accuracy']:.4f} | macro F1 {best['macro_f1']:.4f} | "
+      f"{best['n']:,} test sentences")
+lo, hi = std["context_effect_scibert"]["ci95"]
+print(f"context effect (SciBERT context − target): Δ macro F1 {std['context_effect_scibert']['point_delta']:.4f} "
+      f"(paired 95% CI {lo:.4f} to {hi:.4f})")
+print(pd.DataFrame({k: {"accuracy": v["accuracy"], "macro F1": v["macro_f1"], "n": v["n"]}
+                    for k, v in std["models"].items()}).T.round(4).to_string())
+""")
+
+# ----------------------------------------------------------------------------------------------------- 23 agent
+md("""
+## 23. Agentic evidence auditing (STANDARD stage; executed supplementary notebook)
+
+PaperSentry includes a bounded, tool-using **agentic evidence auditor** (`src/papersentry/agents/workflow.py`).
+It analyses the claim, retrieves and reranks abstracts, verifies them, and then decides for itself whether to stop
+or to plan a follow-up round: a keyword query, an alternate retrieval policy, or a **counter-evidence query** (null
+or contrary findings after a provisional SUPPORT; replication after a CONTRADICT). It abstains (NEI) below a
+validation-tuned confidence threshold, stops early on opposing confident signals, and records a full action trace.
+
+The executed supplementary notebook
+**[PaperSentry_Agentic_Supplement.ipynb](PaperSentry_Agentic_Supplement.ipynb)** (HTML:
+`PaperSentry_Agentic_Supplement.html`) contains:
+* the source code of the agent;
+* live agent runs with the existing STANDARD models, whose traces reproduce the saved ones;
+* behaviour statistics from the saved traces;
+* the saved evaluation against a single pass and a **budget-matched** single pass.
+
+The headline comparison, printed from the saved STANDARD results (SciFact official dev, 300 claims; not comparable
+with FINAL_JRV's numbers), follows.
+""")
+code("""
+ag = S["context"]["standard_agent"]
+print("source:", ag["source"])
+for k, label in (("single", "single pass (5 abstracts)"), ("single_budget_matched", "budget-matched single pass"),
+                 ("agent", "agent (up to 3 rounds)")):
+    c = ag["conditions"][k]
+    print(f"{label:28s} claim macro F1 {c['claim_macro_f1']:.4f} | abstracts assessed {c['mean_assessed_documents']:.2f}")
+for k, label in (("agent_minus_single", "agent − single pass"),
+                 ("agent_minus_single_budget_matched", "agent − budget-matched single pass")):
+    d = ag["paired"][k]; lo, hi = d["ci95"]
+    print(f"{label}: Δ {d['point_delta']:.4f} (paired 95% CI {lo:.4f} to {hi:.4f}) -> "
+          + ("CI includes 0: no supported improvement" if lo <= 0 <= hi else "CI excludes 0"))
+""")
+md("""
+**Reading.** The agent works as designed and makes every decision traceable. In the saved evaluation its claim
+macro F1 is slightly higher than both single passes, but the paired confidence intervals include zero. **The data
+therefore do not support a claim that the agent improves verification performance.** Its demonstrated value is
+auditability: explicit counter-evidence search, cited sources, stated stop reasons and abstention. The agent was
+evaluated with the STANDARD models only, not with FINAL_JRV.
+""")
 md("""
 ## Limitations
 * **Reserve vs CV.** The CV results guided model selection, so they are optimistic development evidence. On the

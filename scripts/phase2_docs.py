@@ -24,7 +24,7 @@ def pct(x):
 TESTED = [
     ("Verify the submission (tests, independent verification, consistency, ledger status)",
      r"powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage verify"),
-    ("Re-execute the notebook (project venv kernel; also exports HTML)",
+    ("Re-execute the final notebook and the agentic supplement (project venv kernel; also exports HTML)",
      r"powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage notebook"),
     ("Rebuild the PDF report", r"powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage report"),
     ("Re-run the independent verification only", r".\.venv\Scripts\python.exe scripts\phase2_independent_verify.py"),
@@ -143,6 +143,48 @@ def architecture_outcome() -> str:
         "<!-- OUTCOME:END -->"])
 
 
+def agent_and_pubmed_md() -> list[str]:
+    ag, pm = S["context"]["standard_agent"], S["context"]["standard_pubmed"]
+    c, d = ag["conditions"], ag["paired"]
+
+    def delta(k):
+        lo, hi = d[k]["ci95"]
+        return f"Δ {f(d[k]['point_delta'])} (paired 95% CI {f(lo)} to {f(hi)})"
+
+    best = pm["models"]["scibert_context"]
+    lo, hi = pm["context_effect_scibert"]["ci95"]
+    return [
+        "## Agentic evidence auditing (STANDARD stage)", "",
+        "PaperSentry includes a bounded, tool-using agentic auditor (`src/papersentry/agents/workflow.py`). After "
+        "each round of retrieve → rerank → verify it decides by itself whether to stop or plan a follow-up round: a "
+        "keyword query, an alternate retrieval policy, or a counter-evidence query (null or contrary findings after "
+        "a provisional SUPPORT, replication after a CONTRADICT). It abstains (NEI) below a validation-tuned "
+        "confidence threshold, stops early on opposing confident signals, and records a full action trace. The "
+        "executed [agentic supplementary notebook](notebooks/PaperSentry_Agentic_Supplement.ipynb) runs it live "
+        "with the existing STANDARD models, whose traces reproduce the saved ones, and reports the saved "
+        "evaluation. That evaluation uses the 300-claim STANDARD test set (SciFact official dev), so it is not "
+        "comparable with FINAL_JRV:", "",
+        "| Condition | Claim macro F1 | Abstracts assessed (mean) |", "|---|---|---|",
+        f"| Single pass | {f(c['single']['claim_macro_f1'])} | {c['single']['mean_assessed_documents']:.2f} |",
+        f"| Budget-matched single pass | {f(c['single_budget_matched']['claim_macro_f1'])} | "
+        f"{c['single_budget_matched']['mean_assessed_documents']:.2f} |",
+        f"| Agent (up to 3 rounds) | {f(c['agent']['claim_macro_f1'])} | {c['agent']['mean_assessed_documents']:.2f} |",
+        "",
+        f"Agent − single pass: {delta('agent_minus_single')}. Agent − budget-matched single pass: "
+        f"{delta('agent_minus_single_budget_matched')}. Both intervals include zero, so **no performance improvement "
+        "from the agent is claimed**. Its demonstrated value is auditability: counter-evidence search, cited "
+        "sources, stop reasons and abstention. The agent was evaluated with the STANDARD models, not with FINAL_JRV.",
+        "",
+        "## PubMed 200k RCT sentence classification (separate task)", "",
+        "This is a different task from claim verification: each sentence of an RCT abstract is classified by "
+        "rhetorical role (BACKGROUND, OBJECTIVE, METHODS, RESULTS, CONCLUSIONS). Its numbers are not comparable with "
+        f"claim-verification F1. The best model, **SciBERT with context**, reached **accuracy {f(best['accuracy'])}** "
+        f"and **macro F1 {f(best['macro_f1'])}** on {best['n']:,} test sentences. Context against target-only "
+        f"SciBERT gives Δ macro F1 {f(pm['context_effect_scibert']['point_delta'])} (paired 95% CI {f(lo)} to "
+        f"{f(hi)}). Source: `artifacts/metrics/standard/results.json`; also shown in Section 22 of the final "
+        "notebook."]
+
+
 def readme() -> str:
     from final_jrv.collect import readme_block
 
@@ -170,6 +212,7 @@ def readme() -> str:
         "",
         "Details are in [docs/final/ARCHITECTURE.md](docs/final/ARCHITECTURE.md) and the "
         "[report](PaperSentry_Final_Report.pdf).", "",
+        *agent_and_pubmed_md(), "",
         "## Repository structure", "",
         "| Path | Contents |", "|---|---|",
         "| `run_final.ps1` | single entry point (`-Stage`, `-Status`, `-Stop`, `-Resume`) |",
@@ -179,6 +222,8 @@ def readme() -> str:
         "| `v3/results/FINAL_JRV/` | results: `final/summary.json` and figures, `phase2/` verification and ledger "
         "reports, `reserve/` metrics and the hash-recorded predictions record, `E1_CAL/VALIDITY.md` |",
         "| `notebooks/PaperSentry_Final.ipynb` / `.html` | executed research notebook (with outputs) |",
+        "| `notebooks/PaperSentry_Agentic_Supplement.ipynb` / `.html` | executed agentic-auditor notebook (STANDARD "
+        "agent and models, saved evaluation, PubMed results) |",
         "| `PaperSentry_Final_Report.pdf` | final report (copy in `docs/final/`) |",
         "| `demo/pages/1_FINAL_JRV.py` | Streamlit demo of the frozen system |",
         "| `scripts/` | notebook and report builders, independent verification, consistency check, ledger, demo "

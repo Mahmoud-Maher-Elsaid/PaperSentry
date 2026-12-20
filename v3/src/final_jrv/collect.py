@@ -195,6 +195,27 @@ def _context() -> dict:
                            "nei_rate_on_retrieved_non_evidence_mean": a["nei_rate"]["retrieved_non_evidence_docs"]["mean"],
                            "oracle_documents_label_only_f1_mean":
                                a["pipeline"]["oracle_documents"]["abstract_label_only"]["f1"]["mean"]}
+    std = ROOT / "artifacts" / "metrics" / "standard" / "results.json"
+    if std.exists():   # earlier STANDARD stage (different test set and task definitions); copied, never recomputed
+        r = read_json(std)
+        v, pb = r["scifact"]["verification"], r["scifact"]["paired_bootstrap"]
+        keep = ("claim_macro_f1", "claim_accuracy", "coverage", "mean_assessed_documents", "conflicting_signals",
+                "n_claims")
+        out["standard_agent"] = {
+            "source": "artifacts/metrics/standard/results.json (STANDARD stage; SciFact official dev as its test set)",
+            "conditions": {k: {m: v[k][m] for m in keep} for k in ("single", "single_budget_matched", "agent",
+                                                                   "without_reranking", "classical")},
+            "paired": {k: {"point_delta": pb[k]["point_delta"], "ci95": pb[k]["paired_delta_ci95"],
+                           "units": pb[k]["units"]}
+                       for k in ("agent_minus_single", "agent_minus_single_budget_matched",
+                                 "single_budget_matched_minus_single")}}
+        pm = r["pubmed"]["models"]
+        out["standard_pubmed"] = {
+            "source": "artifacts/metrics/standard/results.json (PubMed 200k RCT sentence-role classification)",
+            "models": {k: {"accuracy": x["accuracy"], "macro_f1": x["macro_f1"], "n": x["n"]} for k, x in pm.items()},
+            "context_effect_scibert": {"point_delta": r["pubmed"]["paired_bootstrap"][
+                "scibert_context_minus_scibert_target"]["point_delta"], "ci95": r["pubmed"]["paired_bootstrap"][
+                "scibert_context_minus_scibert_target"]["paired_delta_ci95"]}}
     return out
 
 

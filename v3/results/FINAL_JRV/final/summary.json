@@ -5,6 +5,114 @@
       "oracle_documents_label_only_f1_mean": 0.5271,
       "source": "v3/docs/E1_results_audit_stats.json"
     },
+    "standard_agent": {
+      "conditions": {
+        "agent": {
+          "claim_accuracy": 0.54,
+          "claim_macro_f1": 0.5022080087095567,
+          "conflicting_signals": 5,
+          "coverage": 0.4866666666666667,
+          "mean_assessed_documents": 11.9,
+          "n_claims": 300
+        },
+        "classical": {
+          "claim_accuracy": 0.42,
+          "claim_macro_f1": 0.3103946655443159,
+          "conflicting_signals": 3,
+          "coverage": 0.3,
+          "mean_assessed_documents": 5.0,
+          "n_claims": 300
+        },
+        "single": {
+          "claim_accuracy": 0.5366666666666666,
+          "claim_macro_f1": 0.4955798345296885,
+          "conflicting_signals": 4,
+          "coverage": 0.47,
+          "mean_assessed_documents": 5.0,
+          "n_claims": 300
+        },
+        "single_budget_matched": {
+          "claim_accuracy": 0.5333333333333333,
+          "claim_macro_f1": 0.4931746712815966,
+          "conflicting_signals": 5,
+          "coverage": 0.47,
+          "mean_assessed_documents": 12.0,
+          "n_claims": 300
+        },
+        "without_reranking": {
+          "claim_accuracy": 0.5233333333333333,
+          "claim_macro_f1": 0.4784800330153181,
+          "conflicting_signals": 2,
+          "coverage": 0.4533333333333333,
+          "mean_assessed_documents": 5.0,
+          "n_claims": 300
+        }
+      },
+      "paired": {
+        "agent_minus_single": {
+          "ci95": [
+            -0.007221597758025123,
+            0.02366126868144034
+          ],
+          "point_delta": 0.006628174179868218,
+          "units": 247
+        },
+        "agent_minus_single_budget_matched": {
+          "ci95": [
+            -0.00277115127224285,
+            0.02547884365927493
+          ],
+          "point_delta": 0.009033337427960142,
+          "units": 247
+        },
+        "single_budget_matched_minus_single": {
+          "ci95": [
+            -0.007732298644023761,
+            0.00024502647792616985
+          ],
+          "point_delta": -0.002405163248091924,
+          "units": 247
+        }
+      },
+      "source": "artifacts/metrics/standard/results.json (STANDARD stage; SciFact official dev as its test set)"
+    },
+    "standard_pubmed": {
+      "context_effect_scibert": {
+        "ci95": [
+          0.04690934536874729,
+          0.05638288199580917
+        ],
+        "point_delta": 0.05166588190261168
+      },
+      "models": {
+        "bilstm_context": {
+          "accuracy": 0.8461329807072865,
+          "macro_f1": 0.7910634117234967,
+          "n": 29493
+        },
+        "bilstm_target": {
+          "accuracy": 0.7843895161563761,
+          "macro_f1": 0.7167428361516899,
+          "n": 29493
+        },
+        "scibert_context": {
+          "accuracy": 0.9148272471433899,
+          "macro_f1": 0.8626116730837776,
+          "n": 29493
+        },
+        "scibert_target": {
+          "accuracy": 0.8710541484420032,
+          "macro_f1": 0.8109457911811659,
+          "n": 29493
+        },
+        "tfidf": {
+          "accuracy": 0.8010714406808396,
+          "macro_f1": 0.7222246287602098,
+          "n": 29493
+        }
+      },
+      "source": "artifacts/metrics/standard/results.json (PubMed 200k RCT sentence-role classification)"
+    },
     "tokenisation": {
       "max": 1937,
       "p50": 303.0,
@@ -775,7 +883,7 @@
       "pass": true
     }
   },
-  "generated_utc": "2026-12-19T16:20:01.653232Z",
+  "generated_utc": "2026-12-19T22:41:53.833366Z",
   "headline": {
     "cv_delta_vs_e1_cal": 0.04958723835937723,
     "cv_delta_vs_e1_cal_ci_hi": 0.09251107930830503,
@@ -1136,7 +1244,7 @@
   "single_seed": true,
   "sources": {
     "freeze_manifest_sha256": "8af99704d095dc2e5dae40ceb908d7c69e54c68c8727f92271f6fa8203a4fea7",
-    "independent_verification_sha256": "0aa3c93417de7eb84a078ce9490ac350662707aded1287e41ad17f67f74fd9e4",
+    "independent_verification_sha256": "2e8367fa772ab21a434d1f48f9cc4fa32694aff43772fb2963192ed2a0dc2d30",
     "reserve_predictions_sha256": "c17c2d6fd87f9933548ec97e053f01e250b66c2c80a08c5590a0d7970ee7a87a",
     "reserve_scored_utc": "2026-12-19T15:07:28.419646+00:00"
   },

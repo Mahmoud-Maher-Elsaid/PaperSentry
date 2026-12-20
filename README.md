@@ -40,6 +40,22 @@ Gates: G1 passed, G2 passed (CV ΔF1 vs E1_CAL 0.0496, 95% CI 0.0052 to 0.0925).
 
 Details are in [docs/final/ARCHITECTURE.md](docs/final/ARCHITECTURE.md) and the [report](PaperSentry_Final_Report.pdf).
 
+## Agentic evidence auditing (STANDARD stage)
+
+PaperSentry includes a bounded, tool-using agentic auditor (`src/papersentry/agents/workflow.py`). After each round of retrieve → rerank → verify it decides by itself whether to stop or plan a follow-up round: a keyword query, an alternate retrieval policy, or a counter-evidence query (null or contrary findings after a provisional SUPPORT, replication after a CONTRADICT). It abstains (NEI) below a validation-tuned confidence threshold, stops early on opposing confident signals, and records a full action trace. The executed [agentic supplementary notebook](notebooks/PaperSentry_Agentic_Supplement.ipynb) runs it live with the existing STANDARD models, whose traces reproduce the saved ones, and reports the saved evaluation. That evaluation uses the 300-claim STANDARD test set (SciFact official dev), so it is not comparable with FINAL_JRV:
+
+| Condition | Claim macro F1 | Abstracts assessed (mean) |
+|---|---|---|
+| Single pass | 0.4956 | 5.00 |
+| Budget-matched single pass | 0.4932 | 12.00 |
+| Agent (up to 3 rounds) | 0.5022 | 11.90 |
+
+Agent − single pass: Δ 0.0066 (paired 95% CI -0.0072 to 0.0237). Agent − budget-matched single pass: Δ 0.0090 (paired 95% CI -0.0028 to 0.0255). Both intervals include zero, so **no performance improvement from the agent is claimed**. Its demonstrated value is auditability: counter-evidence search, cited sources, stop reasons and abstention. The agent was evaluated with the STANDARD models, not with FINAL_JRV.
+
+## PubMed 200k RCT sentence classification (separate task)
+
+This is a different task from claim verification: each sentence of an RCT abstract is classified by rhetorical role (BACKGROUND, OBJECTIVE, METHODS, RESULTS, CONCLUSIONS). Its numbers are not comparable with claim-verification F1. The best model, **SciBERT with context**, reached **accuracy 0.9148** and **macro F1 0.8626** on 29,493 test sentences. Context against target-only SciBERT gives Δ macro F1 0.0517 (paired 95% CI 0.0469 to 0.0564). Source: `artifacts/metrics/standard/results.json`; also shown in Section 22 of the final notebook.
+
 ## Repository structure
 
 | Path | Contents |
@@ -49,6 +65,7 @@ Details are in [docs/final/ARCHITECTURE.md](docs/final/ARCHITECTURE.md) and the 
 | `v3/configs/final_jrv.yaml` | frozen configuration |
 | `v3/results/FINAL_JRV/` | results: `final/summary.json` and figures, `phase2/` verification and ledger reports, `reserve/` metrics and the hash-recorded predictions record, `E1_CAL/VALIDITY.md` |
 | `notebooks/PaperSentry_Final.ipynb` / `.html` | executed research notebook (with outputs) |
+| `notebooks/PaperSentry_Agentic_Supplement.ipynb` / `.html` | executed agentic-auditor notebook (STANDARD agent and models, saved evaluation, PubMed results) |
 | `PaperSentry_Final_Report.pdf` | final report (copy in `docs/final/`) |
 | `demo/pages/1_FINAL_JRV.py` | Streamlit demo of the frozen system |
 | `scripts/` | notebook and report builders, independent verification, consistency check, ledger, demo checks |
@@ -69,7 +86,7 @@ Run these from the project root. Each one was run successfully for this submissi
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage verify
   ```
-* Re-execute the notebook (project venv kernel; also exports HTML):
+* Re-execute the final notebook and the agentic supplement (project venv kernel; also exports HTML):
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage notebook
   ```
