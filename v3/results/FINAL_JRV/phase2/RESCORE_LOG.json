@@ -1,6 +1,6 @@
 {
  "event": "phase2_independent_rescore",
- "utc": "2026-12-20T20:57:37.390823Z",
+ "utc": "2026-12-20T21:12:30.280406Z",
  "predictions_sha256": "c17c2d6fd87f9933548ec97e053f01e250b66c2c80a08c5590a0d7970ee7a87a",
  "new_unseal": false,
  "new_predictions": false,

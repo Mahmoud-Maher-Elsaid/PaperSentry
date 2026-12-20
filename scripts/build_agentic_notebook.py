@@ -55,6 +55,12 @@ training). It shows:
 The numbers of the two tasks are **not comparable** with each other. The STANDARD agent numbers are also not
 comparable with FINAL_JRV's numbers, because they use a different test set (SciFact official dev) and a different
 claim-level metric.
+
+**Data and licences.** The SciFact claims and abstracts shown in this notebook's outputs come from SciFact
+(Wadden et al., 2020, EMNLP; https://github.com/allenai/scifact), licensed CC BY-NC 2.0; they are reproduced for
+non-commercial academic use with attribution. PubMed 200k RCT (Dernoncourt and Lee, 2017, IJCNLP;
+https://github.com/Franck-Dernoncourt/pubmed-rct) is used only through aggregate metrics; no PubMed RCT text is
+reproduced. Details: `docs/final/DATASET_PROVENANCE.md`.
 """)
 code("""
 import json, os, sys, hashlib, inspect, logging, warnings

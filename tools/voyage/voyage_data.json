@@ -1,7 +1,7 @@
 {
- "built_utc": "2026-12-20 20:28 UTC",
+ "built_utc": "2026-12-20 21:13 UTC",
  "html": "PaperSentry_Interactive_Evidence_Voyage.html",
- "html_sha256": "d0ec85d6ebb8923c8cbbc2b4b6a307b31ee1f258bc3544f0eb4b8664f27caee3",
+ "html_sha256": "229d73a8b4e58145f0f05d1b9b7673959c1dfeaac11dd62960b5725aa99719f7",
  "bytes": 2413587,
  "metrics": {
   "pub.tfidf.accuracy": {
@@ -3540,7 +3540,7 @@
   },
   "v3/results/FINAL_JRV/phase2/INDEPENDENT_VERIFICATION.json": {
    "path": "v3/results/FINAL_JRV/phase2/INDEPENDENT_VERIFICATION.json",
-   "sha256": "26bb60a6d36e8e8f0b96df9191c37de049a84ca72b97193ef2e74b9d10f20320",
+   "sha256": "963d8aac999fae120987ede5c417dbead8f4dc88994f414df5fa7b6e0bfb3a13",
    "in_git": true
   },
   "v3/results/FINAL_JRV/screening.json": {

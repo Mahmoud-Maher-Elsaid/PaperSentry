@@ -41,7 +41,7 @@
   "official_scorer": "not available offline; scorer-equivalence evidence in TESTING_REPORT.md (non-blocking)",
   "pytest_ok": true,
   "pytest_tail": [
-    "26 passed, 1 deselected, 1 warning in 71.94s (0:01:11)"
+    "26 passed, 1 deselected, 1 warning in 35.59s"
   ],
   "reserve_accesses": 1,
   "reserve_opened_once_after_freeze": true,

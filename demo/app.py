@@ -34,6 +34,8 @@ def evidence_card(doc: dict, expanded: bool = False) -> None:
 
 st.title("PaperSentry")
 st.caption("Scientific evidence verification · AASTMT · Mahmoud Maher")
+st.caption("Data: SciFact claims and abstracts (Wadden et al., 2020; github.com/allenai/scifact), CC BY-NC 2.0, "
+           "shown for non-commercial academic use with attribution.")
 with st.sidebar:
     st.header("Audit settings")
     profile = st.radio("Experiment profile", ("standard", "smoke", "extended"), format_func=str.upper)

@@ -29,6 +29,8 @@ def pipeline():
 
 st.title("PaperSentry · FINAL_JRV")
 st.caption("Retrieval-aligned joint verification · AASTMT · Mahmoud Maher (231000814)")
+st.caption("Data: SciFact claims and abstracts (Wadden et al., 2020; github.com/allenai/scifact), CC BY-NC 2.0, "
+           "shown for non-commercial academic use with attribution.")
 st.warning("Research prototype over a limited corpus. This is not medical advice. The corpus is limited to the 5,183 "
            "SciFact abstracts; relevant studies outside it are never found, and unjudged abstracts may hide evidence.")
 def limitations_panel(summary: dict) -> list[str]:

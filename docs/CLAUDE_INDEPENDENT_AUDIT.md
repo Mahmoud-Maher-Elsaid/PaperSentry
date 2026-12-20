@@ -163,3 +163,7 @@ Not executed: SMOKE or STANDARD runs, setup, model download, PDF build, Streamli
 - Blockers before the first commit: the git ownership issue (M-2) and the operator's approval of the repository name.
 - After the notebook is executed it will contain SciFact and PubMed text in its outputs. Keep the repository **private** (see the PubMed licensing note in `DATASET_PROVENANCE.md`).
 - No remote repository was created and nothing was pushed.
+
+## Data attribution (added 2026-12-20)
+
+The SciFact claim quoted in this audit comes from SciFact (Wadden et al., 2020, EMNLP; https://github.com/allenai/scifact), licensed CC BY-NC 2.0, and is reproduced for non-commercial academic use with attribution. PubMed 200k RCT: Dernoncourt and Lee (2017), IJCNLP. See `docs/final/DATASET_PROVENANCE.md`.

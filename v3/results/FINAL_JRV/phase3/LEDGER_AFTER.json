@@ -1,7 +1,7 @@
 {
- "created_utc": "2026-12-20T20:55:59.336847Z",
+ "created_utc": "2026-12-20T21:13:53.985918Z",
  "ledger": {
-  "created_utc": "2026-12-20T20:55:59.208944Z",
+  "created_utc": "2026-12-20T21:13:53.801715Z",
   "trees": [
    "v3/runs",
    "v3/results/FINAL_JRV",
@@ -622,19 +622,19 @@
   "file_count": 594,
   "append_only": {
    "v3/DECISION_LOG.md": {
-    "bytes": 58941,
-    "sha256": "bcadb461b054a5736372a659890ca727b47fed547e7ba1514f068c44335b850c"
+    "bytes": 59978,
+    "sha256": "25289a7be94d52b84c0bd06f938ee5edaba4939daa6c5f32ac7e47b04c8eabb9"
    }
   }
  },
  "append_only": {
   "v3/results/FINAL_JRV/RUN_LOG.md": {
-   "bytes": 21028,
-   "sha256": "e0f8c3e64f5d6330784dd89bc931beaa40ede800f2141e3dcd404276af9338c6"
+   "bytes": 22321,
+   "sha256": "eca2cdcca64ecfd6069bc4b7ddbd12aaae71080ea601d1b7a4c50847dc9cce88"
   },
   "v3/DECISION_LOG.md": {
-   "bytes": 58941,
-   "sha256": "bcadb461b054a5736372a659890ca727b47fed547e7ba1514f068c44335b850c"
+   "bytes": 59978,
+   "sha256": "25289a7be94d52b84c0bd06f938ee5edaba4939daa6c5f32ac7e47b04c8eabb9"
   }
  }
 }
