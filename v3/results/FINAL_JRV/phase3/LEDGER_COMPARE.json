@@ -1,0 +1,50 @@
+{
+ "created_utc": "2026-12-20T20:55:59.336847Z",
+ "files_compared": 594,
+ "changed": [],
+ "missing": [],
+ "added": [],
+ "append_only_prefix_unchanged": {
+  "v3/results/FINAL_JRV/RUN_LOG.md": true,
+  "v3/DECISION_LOG.md": "accepted via D-056 exception (D-058)"
+ },
+ "decision_log_d056": {
+  "ok": true,
+  "exception_file": "LEDGER_EXCEPTION_D056.json",
+  "git_blob_byte_prefix": true,
+  "baseline_byte_prefix_unchanged": true
+ },
+ "against_original": {
+  "identical": false,
+  "changed": [
+   "v3/runs/FINAL_JRV/status.txt"
+  ],
+  "missing": [],
+  "added": [],
+  "decision_log_prefix_unchanged": false,
+  "files_compared": 594,
+  "exception_file": "LEDGER_EXCEPTION.json",
+  "changed_files_covered_by_exception": [
+   "v3/runs/FINAL_JRV/status.txt"
+  ],
+  "original_ledgers_unchanged": true,
+  "decision_log_d052": {
+   "ok": true,
+   "exception_file": "LEDGER_EXCEPTION_D052.json",
+   "git_versions_normalised_prefix": {
+    "67ab1da": true,
+    "fc7f17d": true,
+    "a9011c2": true
+   },
+   "baseline_byte_prefix_unchanged": false,
+   "d056": {
+    "ok": true,
+    "exception_file": "LEDGER_EXCEPTION_D056.json",
+    "git_blob_byte_prefix": true,
+    "baseline_byte_prefix_unchanged": true
+   }
+  },
+  "accepted": true
+ },
+ "accepted": true
+}

@@ -503,3 +503,55 @@ CONFIRMATORY_UNSEAL: scifact-internal-reserve
 - **New byte baseline:** after this entry was written, the file's byte length and SHA-256 were pinned in `v3/results/FINAL_JRV/phase2/LEDGER_EXCEPTION_D052.json`. From now on those bytes must be an exact prefix of the file (append-only resumes from this baseline).
 - **Unchanged:** the original ledgers (BEFORE, AFTER, COMPARE) and `LEDGER_EXCEPTION.json` (D-050). Every other fingerprint must still be identical, with only the D-050 heartbeat exception. No other check is weakened.
 - **Prevention:** checkouts and merges use per-command `-c core.autocrlf=false`. The D-051 merge into `main` is built without a working-tree checkout. Staging uses per-command `-c core.autocrlf=input`, which normalises to LF in the repository like earlier commits and never rewrites working files. No system or global git setting was changed.
+
+## D-053 — Phase 3 ledger and its own output folder (2026-12-20)
+
+- **What:** `scripts/phase3_ledger.py before|after` fingerprints the same frozen trees as the Phase 2 ledger. AFTER requires: (1) every fingerprint identical to Phase 3 BEFORE, with no file changed, missing or added; (2) the original-ledger check still accepted, with only the D-050 and D-052 exceptions; (3) the Phase 3 BEFORE bytes of `RUN_LOG.md` and `DECISION_LOG.md` still an exact prefix (append-only). Outputs go to `v3/results/FINAL_JRV/phase3/`.
+- **Phase 2 ledger change:** `v3/results/FINAL_JRV/phase3/` is added to its exclusion list (new derived outputs, like `phase2/`). Its acceptance logic moved into a function `evaluate()` with the same rules. Nothing else is weakened.
+- **Sandbox:** commands that execute project code in Phase 3 redirect the heartbeat and logs to `.tmp/phase3/`. `v3/runs/FINAL_JRV/status.txt` stays at its pinned hash.
+
+## D-054 — Correction: paired CIs against E1 exist (2026-12-20)
+
+- **Defect found by the Phase 3 audit:** the README, LIMITATIONS, report, notebook and demo page said that no paired CI against E1 was computed. Phase 2 independent verification had already matched the paired Δ against E1 as frozen, for both the reserve (+0.1526 [0.0443, 0.2677]) and pooled CV (+0.2482 [0.2048, 0.2891]).
+- **Fix:**
+  - `collect.py` copies these existing, verified values into `summary.json` (`cv_delta_vs_e1`, `reserve_delta_vs_e1` and their CIs). No new computation and no reserve access.
+  - The wording now says that both intervals exclude zero, and that E1_CAL gains as much, so the gain is credited to calibrated abstention, not to the architecture.
+  - The post-run stages (collect, notebook, report) and `phase2_docs.py` regenerated the README, LIMITATIONS, notebooks, PDF and the demo page.
+- **Unchanged:** run_id `551eab8ed5566b58` and every other number. Consistency check: exit 0.
+
+## D-055 — Interactive Evidence Voyage and comprehensive final audit (2026-12-20)
+
+- **Added:**
+  - `PaperSentry_Interactive_Evidence_Voyage.html`, with a copy in `docs/final/`): one offline file with a CSP that blocks all network access. Modes: Voyage (20 stations), Explorer, Report and Discussion (50 Q&As).
+  - Its builder, templates and verifier in `tools/voyage/`.
+  - `scripts/phase3_audit_recompute.py`, which wrote `phase3/AUDIT_RECOMPUTE.json` (153/153 checks).
+  - `docs/final/COMPREHENSIVE_FINAL_AUDIT.md`, and the screenshots in `docs/final/voyage_screenshots/`.
+- **Provenance rule:** every number marked RECORDED is read from a hash-registered artifact, and `verify_voyage.py` re-resolves it. Worked examples and illustrations are labelled.
+- **Recorded inference:** attention weights, embeddings and window logits shown in the voyage come from CPU inference with the frozen FINAL_A checkpoint on a training-pool claim (`tools/voyage/recorded_inference.json`). Checks: CPU reproduction of saved C1 fold-0 logits within 0.0098, argmax 7/7.
+- **Reserve:** no reserve claim ID, text or per-claim output appears. The page's claims are checked against the seal registry (IDs only).
+- **Audit findings left open (not fixable by packaging):**
+  - the `v1.0-submission` tag is dated after the deadline written in `docs/PROJECT_PLAN.md`;
+  - no demonstration video exists;
+  - the lecturer's instructions are not in the repository.
+
+## D-056 — Incident: decision-log line endings rewritten during Phase 3 (2026-12-20) — pending operator decision
+
+- **What happened:** after appending D-053 to D-055, a one-line typo fix in the new D-055 text was made with `sed -i`. On this Windows/Git Bash setup, `sed -i` rewrote the whole file and dropped the carriage returns that some earlier lines still carried. The D-052 baseline (52,249 bytes, SHA-256 5c73339e…) is therefore no longer an exact byte prefix. `scripts/phase3_ledger.py after` reports `v3/DECISION_LOG.md` prefix false and is NOT accepted. Every other fingerprint (594 files) and the RUN_LOG.md prefix are unchanged.
+- **Content evidence:** the git-recorded version at HEAD b6a0f5e (51,764 bytes, LF-normalised at commit from that baseline) is an exact byte prefix of the current file. The historical text is therefore unchanged apart from line endings. The difference (52,249 − 51,764 = 485 bytes) is consistent with 485 CRLF line endings; it is not used as evidence.
+- **Not done:** the CRLF bytes were not reconstructed, and nothing was restored from git. No search over line-ending patterns was attempted. No copy of the baseline bytes exists in the project.
+- **Consequence:** Phase 3 git delivery and `-Stage verify` are on hold until the operator decides (for example, approves a D-052-style content-level exception with a new pinned baseline).
+- **Prevention:** append-only files are changed only by appending. No in-place rewriting tool (`sed -i`, editors) is used on them.
+
+## D-057 — Voyage: Discussion mode removed at the operator's request (2026-12-20)
+
+- The operator asked for the Discussion tab and its 50 prepared questions to be removed from the Interactive Evidence Voyage. The Voyage, Explorer and Report modes, the embedded figures, the recorded results, the demos and the visual design are unchanged.
+- Removed: the Discussion button, section, builder function, the question list, equation and design-decision tables in `tools/voyage/content.py` that only it used, and their styles. Keyboard shortcuts are now 1–3; an unknown `mode` falls back to Voyage.
+- Self-test updated (46 checks: navigation has exactly Voyage, Explorer and Report; unknown mode and key 4 open nothing). Rebuilt both HTML copies; `verify_voyage.py` 20/20; self-test 46/46 at four sizes and offline; 72 screenshots regenerated.
+- No model, artifact, metric, threshold or reserve file was touched.
+
+## D-058 — D-056 resolved: operator-approved decision-log line-ending exception (2026-12-20)
+
+- The operator approved resolving D-056 with a documented integrity exception, provided that only line endings changed.
+- Shown at content level, without reconstructing any bytes: the D-052 baseline (52,249 bytes, SHA-256 5c73339e…) was pinned at 05:39Z and was still the whole file at the Phase 3 BEFORE ledger (17:51Z). Commit 59d2a3c (05:47Z, between the two, staged with CRLF→LF normalisation) therefore stores exactly that baseline with line endings normalised: blob b677dc27, 51,764 bytes = 52,249 − 485 CR bytes. That blob is an exact byte prefix of the current file, and the current file contains no CR bytes. Only the 485 CRs were removed; no character of text changed. The tail after the blob is D-053 to D-058 only.
+- Exception (`v3/results/FINAL_JRV/phase3/LEDGER_EXCEPTION_D056.json`): for the decision log only, the old byte-prefix checks (Phase 2 D-052 baseline, Phase 3 BEFORE) are replaced by: (a) the blob of `v3/DECISION_LOG.md` at commit 59d2a3c is an exact byte prefix of the current file, and (b) the new pinned baseline (the file's bytes right after this entry) is an exact byte prefix. Both must hold. Every other check is unchanged.
+- No other file was affected; all frozen fingerprints are identical. The old bytes were not reconstructed and nothing was restored from git.

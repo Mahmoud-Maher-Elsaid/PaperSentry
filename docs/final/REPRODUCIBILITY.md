@@ -41,6 +41,14 @@
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Status
   ```
+* Open the Interactive Evidence Voyage (offline, in the default browser):
+  ```powershell
+  Start-Process "PaperSentry_Interactive_Evidence_Voyage.html"
+  ```
+* Rebuild the voyage and verify every recorded number against its artifact (D-055):
+  ```powershell
+  .\.venv\Scripts\python.exe tools\voyage\build_voyage.py; .\.venv\Scripts\python.exe tools\voyage\verify_voyage.py
+  ```
 
 Training, freeze and reserve stages are locked after completion (D-047): `-Stage all` now runs only collect, notebook, report and verify. Re-training is not part of the submission.
 

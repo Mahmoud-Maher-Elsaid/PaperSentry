@@ -242,6 +242,11 @@ def headline(s: dict) -> dict:
         h[f"cv_pooled_precision_{key}"], h[f"cv_pooled_recall_{key}"] = tot["precision"], tot["recall"]
     d = cvp["delta_FINAL_JRV_minus_E1_CAL"]
     h["cv_delta_vs_e1_cal"], (h["cv_delta_vs_e1_cal_ci_lo"], h["cv_delta_vs_e1_cal_ci_hi"]) = d["point"], d["ci95"]
+    # D-053: paired deltas against E1 as frozen (recorded and independently verified; previously omitted)
+    d = cvp["delta_FINAL_JRV_minus_E1"]
+    h["cv_delta_vs_e1"], (h["cv_delta_vs_e1_ci_lo"], h["cv_delta_vs_e1_ci_hi"]) = d["point"], d["ci95"]
+    d = s["reserve"]["delta_FINAL_JRV_minus_E1"]
+    h["reserve_delta_vs_e1"], (h["reserve_delta_vs_e1_ci_lo"], h["reserve_delta_vs_e1_ci_hi"]) = d["point"], d["ci95"]
     h["cv_nei_detection_final_jrv"] = s["cv"]["pairs_FINAL_JRV"]["nei_detection_on_non_evidence"]
     h["cv_nei_detection_e1_cal"] = s["cv"]["pairs_E1_CAL"]["nei_detection_on_non_evidence"]
     h["g1_selected_inner_f1"] = s["gates"]["G1"]["selected_inner_f1"]
@@ -459,9 +464,13 @@ def readme_block(s: dict) -> str:
     lines += ["", f"On the reserve, FINAL_JRV minus E1_CAL is {h['reserve_delta_vs_e1_cal']:.4f} F1 (paired 95% CI "
                   f"{h['reserve_delta_vs_e1_cal_ci_lo']:.4f} to {h['reserve_delta_vs_e1_cal_ci_hi']:.4f}); the "
                   "comparators were declared in the freeze manifest and scored in the same single pass. "
-                  "**FINAL_JRV's cross-validation advantage over E1_CAL did not replicate on the reserve.** The higher "
-                  "F1 than E1 is an observed improvement (no paired confidence interval against E1 was computed, so no "
-                  "statistical significance is claimed).", "",
+                  "**FINAL_JRV's cross-validation advantage over E1_CAL did not replicate on the reserve.** Against E1 "
+                  f"as frozen, the paired ΔF1 is {h['reserve_delta_vs_e1']:.4f} on the reserve (95% CI "
+                  f"{h['reserve_delta_vs_e1_ci_lo']:.4f} to {h['reserve_delta_vs_e1_ci_hi']:.4f}) and "
+                  f"{h['cv_delta_vs_e1']:.4f} in CV (CI {h['cv_delta_vs_e1_ci_lo']:.4f} to "
+                  f"{h['cv_delta_vs_e1_ci_hi']:.4f}); both intervals exclude zero. E1_CAL, which adds calibrated "
+                  "abstention to the same E1 models, scored at least as high on the reserve, so this gain over E1 is not "
+                  "attributed to the FINAL_JRV architecture.", "",
               f"**Development evidence: nested grouped 5-fold CV** (outer folds, seed {s['seed']}; used for model "
               "selection, so some optimism is expected):", "",
               "| System | Mean outer F1 | Pooled F1 | Pooled 95% CI |", "|---|---|---|---|"]

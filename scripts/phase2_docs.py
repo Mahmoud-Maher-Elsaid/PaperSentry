@@ -33,7 +33,29 @@ TESTED = [
     ("Launch the Streamlit demo",
      r".\.venv\Scripts\python.exe -m streamlit run demo\pages\1_FINAL_JRV.py --server.headless true"),
     ("Show run status", r"powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Status"),
+    ("Open the Interactive Evidence Voyage (offline, in the default browser)",
+     r'Start-Process "PaperSentry_Interactive_Evidence_Voyage.html"'),
+    ("Rebuild the voyage and verify every recorded number against its artifact (D-055)",
+     r".\.venv\Scripts\python.exe tools\voyage\build_voyage.py; .\.venv\Scripts\python.exe tools\voyage\verify_voyage.py"),
 ]
+
+
+def voyage_md() -> list:
+    return [
+        "## Interactive Evidence Voyage", "",
+        "[PaperSentry_Interactive_Evidence_Voyage.html](PaperSentry_Interactive_Evidence_Voyage.html) is one offline "
+        "HTML file (about 2.5 MB; no network access, enforced by a content security policy) for presenting and "
+        "discussing the project. It has three modes:",
+        "* **Voyage:** 20 stations from the question to the findings, each with interactive demos, the mathematics, "
+        "the design reasons and the code location.",
+        "* **Explorer:** a zoomable architecture map with real tensor shapes, and a walkthrough of one claim.",
+        "* **Report:** a printable linear version.",
+        "",
+        "Every number marked **R** (RECORDED) is read from a hash-registered artifact; hover it to see the file and "
+        "SHA-256. Worked examples and illustrations are labelled as such. The threshold demo re-applies the decision "
+        "rule to the saved outer-fold scores and reproduces the recorded CV F1 exactly. The builder and verifier are "
+        "in `tools/voyage/`; screenshots are in `docs/final/voyage_screenshots/`. The Phase 3 audit is "
+        "[docs/final/COMPREHENSIVE_FINAL_AUDIT.md](docs/final/COMPREHENSIVE_FINAL_AUDIT.md).", ""]
 
 
 def limitations_md() -> str:
@@ -50,8 +72,11 @@ def limitations_md() -> str:
         f"{f(H['reserve_delta_vs_e1_cal_ci_lo'])} to {f(H['reserve_delta_vs_e1_cal_ci_hi'])}). The CV advantage "
         f"(ΔF1 {f(H['cv_delta_vs_e1_cal'])}, CI {f(H['cv_delta_vs_e1_cal_ci_lo'])} to "
         f"{f(H['cv_delta_vs_e1_cal_ci_hi'])}) did not replicate on the reserve. Both systems scored higher F1 than E1 "
-        f"as frozen (reserve F1 {f(H['reserve_e1_f1'])}). These are observed improvements: no paired confidence "
-        "interval against E1 was computed, so no statistical significance is claimed.",
+        f"as frozen (reserve F1 {f(H['reserve_e1_f1'])}). For FINAL_JRV the paired ΔF1 against E1 is "
+        f"{f(H['reserve_delta_vs_e1'])} on the reserve (CI {f(H['reserve_delta_vs_e1_ci_lo'])} to "
+        f"{f(H['reserve_delta_vs_e1_ci_hi'])}) and {f(H['cv_delta_vs_e1'])} in CV (CI {f(H['cv_delta_vs_e1_ci_lo'])} "
+        f"to {f(H['cv_delta_vs_e1_ci_hi'])}); both exclude zero, but E1_CAL gains as much, so the gain is "
+        "attributed to calibrated abstention rather than to the joint architecture.",
         "3. **The reserve comparators come from a single pass.** E1 and E1_CAL were pre-declared in the freeze "
         "manifest and scored in the same single pass; no reserve prediction was made afterwards. Each comparison "
         "rests on 117 claims, and the intervals are wide.",
@@ -213,6 +238,7 @@ def readme() -> str:
         "Details are in [docs/final/ARCHITECTURE.md](docs/final/ARCHITECTURE.md) and the "
         "[report](PaperSentry_Final_Report.pdf).", "",
         *agent_and_pubmed_md(), "",
+        *voyage_md(),
         "## Repository structure", "",
         "| Path | Contents |", "|---|---|",
         "| `run_final.ps1` | single entry point (`-Stage`, `-Status`, `-Stop`, `-Resume`) |",
@@ -226,11 +252,14 @@ def readme() -> str:
         "agent and models, saved evaluation, PubMed results) |",
         "| `PaperSentry_Final_Report.pdf` | final report (copy in `docs/final/`) |",
         "| `demo/pages/1_FINAL_JRV.py` | Streamlit demo of the frozen system |",
+        "| `PaperSentry_Interactive_Evidence_Voyage.html` | offline interactive explanation (copy in `docs/final/`); "
+        "built by `tools/voyage/` |",
         "| `scripts/` | notebook and report builders, independent verification, consistency check, ledger, demo "
         "checks |",
         "| `docs/final/` | architecture, dataset provenance, reproducibility, limitations, testing report, submission "
         "checklist, repository state |",
-        "| `v3/DECISION_LOG.md` | every protocol decision (D-001 onward; FINAL_JRV D-039 to D-048) |", "",
+        "| `v3/DECISION_LOG.md` | every protocol decision (D-001 onward; FINAL_JRV D-039 to D-048; Phase 3 D-053 "
+        "onward) |", "",
         "Not in git: datasets, model weights and checkpoints (`v3/runs/`), caches, `.venv`.", "",
         "## Requirements and installation", "",
         "Requirements are Windows with PowerShell, Python 3.11 and, for training, an NVIDIA GPU with 8 GB. The "

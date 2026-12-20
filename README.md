@@ -17,7 +17,7 @@ PaperSentry checks a scientific claim against a closed corpus of 5,183 PubMed ab
 | E1_CAL (pre-declared comparator) | 0.4935 | 0.4691 | 0.4810 | 0.3708–0.5833 |
 | E1 (pre-declared comparator) | 0.1683 | 0.6543 | 0.2677 | 0.2071–0.3272 |
 
-On the reserve, FINAL_JRV minus E1_CAL is -0.0607 F1 (paired 95% CI -0.1652 to 0.0439); the comparators were declared in the freeze manifest and scored in the same single pass. **FINAL_JRV's cross-validation advantage over E1_CAL did not replicate on the reserve.** The higher F1 than E1 is an observed improvement (no paired confidence interval against E1 was computed, so no statistical significance is claimed).
+On the reserve, FINAL_JRV minus E1_CAL is -0.0607 F1 (paired 95% CI -0.1652 to 0.0439); the comparators were declared in the freeze manifest and scored in the same single pass. **FINAL_JRV's cross-validation advantage over E1_CAL did not replicate on the reserve.** Against E1 as frozen, the paired ΔF1 is 0.1526 on the reserve (95% CI 0.0443 to 0.2677) and 0.2482 in CV (CI 0.2048 to 0.2891); both intervals exclude zero. E1_CAL, which adds calibrated abstention to the same E1 models, scored at least as high on the reserve, so this gain over E1 is not attributed to the FINAL_JRV architecture.
 
 **Development evidence: nested grouped 5-fold CV** (outer folds, seed 231000814; used for model selection, so some optimism is expected):
 
@@ -56,6 +56,15 @@ Agent − single pass: Δ 0.0066 (paired 95% CI -0.0072 to 0.0237). Agent − bu
 
 This is a different task from claim verification: each sentence of an RCT abstract is classified by rhetorical role (BACKGROUND, OBJECTIVE, METHODS, RESULTS, CONCLUSIONS). Its numbers are not comparable with claim-verification F1. The best model, **SciBERT with context**, reached **accuracy 0.9148** and **macro F1 0.8626** on 29,493 test sentences. Context against target-only SciBERT gives Δ macro F1 0.0517 (paired 95% CI 0.0469 to 0.0564). Source: `artifacts/metrics/standard/results.json`; also shown in Section 22 of the final notebook.
 
+## Interactive Evidence Voyage
+
+[PaperSentry_Interactive_Evidence_Voyage.html](PaperSentry_Interactive_Evidence_Voyage.html) is one offline HTML file (about 2.5 MB; no network access, enforced by a content security policy) for presenting and discussing the project. It has three modes:
+* **Voyage:** 20 stations from the question to the findings, each with interactive demos, the mathematics, the design reasons and the code location.
+* **Explorer:** a zoomable architecture map with real tensor shapes, and a walkthrough of one claim.
+* **Report:** a printable linear version.
+
+Every number marked **R** (RECORDED) is read from a hash-registered artifact; hover it to see the file and SHA-256. Worked examples and illustrations are labelled as such. The threshold demo re-applies the decision rule to the saved outer-fold scores and reproduces the recorded CV F1 exactly. The builder and verifier are in `tools/voyage/`; screenshots are in `docs/final/voyage_screenshots/`. The Phase 3 audit is [docs/final/COMPREHENSIVE_FINAL_AUDIT.md](docs/final/COMPREHENSIVE_FINAL_AUDIT.md).
+
 ## Repository structure
 
 | Path | Contents |
@@ -68,9 +77,10 @@ This is a different task from claim verification: each sentence of an RCT abstra
 | `notebooks/PaperSentry_Agentic_Supplement.ipynb` / `.html` | executed agentic-auditor notebook (STANDARD agent and models, saved evaluation, PubMed results) |
 | `PaperSentry_Final_Report.pdf` | final report (copy in `docs/final/`) |
 | `demo/pages/1_FINAL_JRV.py` | Streamlit demo of the frozen system |
+| `PaperSentry_Interactive_Evidence_Voyage.html` | offline interactive explanation (copy in `docs/final/`); built by `tools/voyage/` |
 | `scripts/` | notebook and report builders, independent verification, consistency check, ledger, demo checks |
 | `docs/final/` | architecture, dataset provenance, reproducibility, limitations, testing report, submission checklist, repository state |
-| `v3/DECISION_LOG.md` | every protocol decision (D-001 onward; FINAL_JRV D-039 to D-048) |
+| `v3/DECISION_LOG.md` | every protocol decision (D-001 onward; FINAL_JRV D-039 to D-048; Phase 3 D-053 onward) |
 
 Not in git: datasets, model weights and checkpoints (`v3/runs/`), caches, `.venv`.
 
@@ -109,6 +119,14 @@ Run these from the project root. Each one was run successfully for this submissi
 * Show run status:
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Status
+  ```
+* Open the Interactive Evidence Voyage (offline, in the default browser):
+  ```powershell
+  Start-Process "PaperSentry_Interactive_Evidence_Voyage.html"
+  ```
+* Rebuild the voyage and verify every recorded number against its artifact (D-055):
+  ```powershell
+  .\.venv\Scripts\python.exe tools\voyage\build_voyage.py; .\.venv\Scripts\python.exe tools\voyage\verify_voyage.py
   ```
 
 **Notebook.** Open `notebooks/PaperSentry_Final.ipynb` in Jupyter or VS Code with the kernel *PaperSentry (project venv)*, or read the executed export `notebooks/PaperSentry_Final.html`. `RUN_TRAINING = False` loads the frozen artifacts.
