@@ -20,6 +20,19 @@ SUMMARY = ROOT / "v3" / "results" / "FINAL_JRV" / "final" / "summary.json"
 MANIFEST = ROOT / "v3" / "results" / "FINAL_JRV" / "FREEZE_MANIFEST.json"
 
 
+README_FRESH_CLONE = "https://github.com/Mahmoud-Maher-Elsaid/PaperSentry#what-runs-from-a-fresh-clone"
+
+
+def missing_frozen_files() -> list[str]:
+    """Files named in the freeze manifest that are not present (the checkpoint and calibration are not in git).
+
+    A presence pre-check for the demo only; the pipeline still verifies every file's SHA-256 at start-up."""
+    if not MANIFEST.exists():
+        return []
+    files = json.loads(MANIFEST.read_text(encoding="utf-8"))["files"]
+    return [item["path"] for item in files.values() if not (ROOT / item["path"]).exists()]
+
+
 @st.cache_resource(show_spinner=False)
 def pipeline():
     from final_jrv.pipeline import Pipeline
@@ -29,8 +42,10 @@ def pipeline():
 
 st.title("PaperSentry · FINAL_JRV")
 st.caption("Retrieval-aligned joint verification · AASTMT · Mahmoud Maher (231000814)")
-st.caption("Data: SciFact claims and abstracts (Wadden et al., 2020; github.com/allenai/scifact), CC BY-NC 2.0, "
-           "shown for non-commercial academic use with attribution.")
+st.caption("Data: SciFact claims (Wadden et al., 2020; github.com/allenai/scifact; CC BY 4.0 per the upstream "
+           "LICENSE.md, CC BY-NC 2.0 per the original release and the Hugging Face card) and SciFact corpus abstracts "
+           "from S2ORC / Semantic Scholar (Lo et al., 2020; ODC-By 1.0). Shown for non-commercial academic use, which "
+           "is consistent with either licence statement; see THIRD_PARTY_NOTICES.md.")
 st.warning("Research prototype over a limited corpus. This is not medical advice. The corpus is limited to the 5,183 "
            "SciFact abstracts; relevant studies outside it are never found, and unjudged abstracts may hide evidence.")
 def limitations_panel(summary: dict) -> list[str]:
@@ -73,7 +88,14 @@ with st.form("claim"):
     claim = st.text_area("Scientific claim", max_chars=2000, height=100)
     explain = st.checkbox("Integrated Gradients for the top directional decision (slower)")
     go = st.form_submit_button("Verify", type="primary")
-if go and claim.strip() and MANIFEST.exists():
+missing = missing_frozen_files()
+if go and claim.strip() and MANIFEST.exists() and missing:
+    st.error("The frozen FINAL_JRV system cannot run in this copy of the repository: these files from the freeze "
+             "manifest are missing:\n\n" + "\n".join(f"* `{path}`" for path in missing) + "\n\nThe fine-tuned "
+             "checkpoint and its calibration are not published (about 440 MB of weights, and run files derived from "
+             f"the datasets). See [What runs from a fresh clone]({README_FRESH_CLONE}) in the README. The verified "
+             "results remain available in the sidebar, the executed notebook, the PDF report and the voyage.")
+elif go and claim.strip() and MANIFEST.exists():
     pipe, lock = pipeline()
     st.caption(f"Checkpoint {pipe.manifest['files']['weights']['path']} · SHA-256 verified at start-up against the freeze "
                f"manifest · device {pipe.device}")

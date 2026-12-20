@@ -242,3 +242,17 @@ Every run, skip, failure and gate decision is appended here.
 - 2026-12-20 21:13:09Z (elapsed 1939.7 min): verify: pytest ok=True, reserve accesses=1, opened once after freeze=True, missing=[]
 - 2026-12-20 21:13:09Z (elapsed 1939.7 min): verify: independent verification True, consistency True, frozen ledger True
 - 2026-12-20 21:13:09Z (elapsed 1939.7 min): stage verify: done
+- 2026-12-20 22:13:13Z (elapsed 1999.7 min): stage report: start
+- 2026-12-20 22:13:16Z (elapsed 1999.8 min): report: PaperSentry_Final_Report.pdf built; 15 page images in .tmp/report_pages for visual review
+- 2026-12-20 22:13:16Z (elapsed 1999.8 min): stage report: done
+- 2026-12-20 22:15:59Z (elapsed 2002.5 min): stage report: start
+- 2026-12-20 22:16:01Z (elapsed 2002.5 min): report: PaperSentry_Final_Report.pdf built; 15 page images in .tmp/report_pages for visual review
+- 2026-12-20 22:16:01Z (elapsed 2002.5 min): stage report: done
+- 2026-12-20 22:16:13Z (elapsed 2002.7 min): stage report: start
+- 2026-12-20 22:16:15Z (elapsed 2002.8 min): report: PaperSentry_Final_Report.pdf built; 15 page images in .tmp/report_pages for visual review
+- 2026-12-20 22:16:15Z (elapsed 2002.8 min): stage report: done
+- 2026-12-20 22:16:20Z (elapsed 2002.9 min): stage notebook: start
+- 2026-12-20 22:16:20Z (elapsed 2002.9 min): notebook: interpreter .venv\Scripts\python.exe; kernel papersentry-venv at .jupyter\data\kernels\papersentry-venv
+- 2026-12-20 22:18:33Z (elapsed 2005.1 min): notebook: agentic supplement executed; errors 0, figures 2, scan problems []
+- 2026-12-20 22:18:33Z (elapsed 2005.1 min): notebook: executed; errors 0, figures 14, scan problems []
+- 2026-12-20 22:18:33Z (elapsed 2005.1 min): stage notebook: done

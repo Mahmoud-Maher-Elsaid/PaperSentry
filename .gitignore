@@ -53,3 +53,6 @@ v3/results/FINAL_JRV/phase2/status.txt
 v3/results/FINAL_JRV/notebook_check.json
 credentials*.json
 *.secret
+
+# Local AI-assistant settings (never committed)
+.claude/

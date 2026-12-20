@@ -42,14 +42,14 @@
    "path": "PaperSentry_Final_Report.pdf",
    "run_id_embedded": true,
    "newer_than_reserve_scoring": true,
-   "metrics_checked": 151,
+   "metrics_checked": 152,
    "problems": []
   },
   "docs/final/LIMITATIONS.md": {
    "path": "docs/final/LIMITATIONS.md",
    "run_id_embedded": true,
    "newer_than_reserve_scoring": true,
-   "metrics_checked": 19,
+   "metrics_checked": 20,
    "problems": []
   },
   "docs/final/REPRODUCIBILITY.md": {

@@ -7511,7 +7511,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=762e9824">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=73061493">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7525,7 +7525,7 @@ model selection; the single sealed-reserve evaluation (Section 16b) is the <stro
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=6ec08cac">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=14a3ca56">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7575,14 +7575,14 @@ model selection; the single sealed-reserve evaluation (Section 16b) is the <stro
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>summary run_id: 551eab8ed5566b58 | generated: 2026-12-20T17:55:59.869607Z
 project: PaperSentry: Retrieval-Aligned Joint Verification of Scientific Claims | Mahmoud Maher 231000814
-notebook executed: 2026-12-20
+notebook executed: 2026-12-21
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=56cd6abe">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=257d40a9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7610,19 +7610,23 @@ abstract outside the gold evidence set is a false positive, so abstention (NEI) 
 </ul>
 <h2 id="4.-Datasets-and-provenance">4. Datasets and provenance<a class="anchor-link" href="#4.-Datasets-and-provenance">¶</a></h2><p>Sources, versions, licences and checksums are recorded in <code>docs/final/DATASET_PROVENANCE.md</code>.</p>
 <ul>
-<li><strong>SciFact</strong> (Wadden et al., EMNLP 2020; <a href="https://github.com/allenai/scifact">https://github.com/allenai/scifact</a>; licence CC BY-NC 2.0): expert-written
+<li><strong>SciFact</strong> (Wadden et al., EMNLP 2020; <a href="https://github.com/allenai/scifact">https://github.com/allenai/scifact</a>): expert-written
 claims over a corpus of 5,183 PubMed abstracts with sentence-level rationales. PaperSentry uses the claims of the
 original train and dev releases, minus a <strong>sealed internal reserve</strong>, as its development pool. The official
-SciFact test labels are never used.</li>
+SciFact test labels are never used. <strong>Licence:</strong> the upstream <code>LICENSE.md</code> (since 2023-09-28) gives the claims
+CC BY 4.0 and the corpus abstracts ODC-By 1.0; the original 2020 release and the Hugging Face card give
+CC BY-NC 2.0. This notebook's non-commercial academic use is consistent with either. Abstract sentences printed below
+come from the SciFact corpus, derived from S2ORC / Semantic Scholar (Lo et al., 2020, ACL; ODC-By 1.0). See
+<code>THIRD_PARTY_NOTICES.md</code> and <code>docs/final/LICENCES_CORRECTION.md</code>.</li>
 <li><strong>PubMed 200k RCT</strong> (Dernoncourt &amp; Lee, IJCNLP 2017; <a href="https://github.com/Franck-Dernoncourt/pubmed-rct">https://github.com/Franck-Dernoncourt/pubmed-rct</a>): sentence role
 classification, used by the earlier STANDARD stage. Its metrics are a different task and are reported separately
-(Section 22).</li>
+(Section 22). No licence was found upstream; its text is not reproduced.</li>
 </ul>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c77f0c29">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d499a3c3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7632,7 +7636,7 @@ classification, used by the earlier STANDARD stage. Its metrics are a different 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a386de4a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=696d0e6d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7675,13 +7679,7 @@ classification, used by the earlier STANDARD stage. Its metrics are a different 
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>development-pool claims:</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre> 658 | corpus abstracts: 5183 | reserve IDs (sealed): 117
+<pre>development-pool claims: 658 | corpus abstracts: 5183 | reserve IDs (sealed): 117
 schema: True | one label per gold abstract: True | evidence docs in corpus: True | rationale indices valid: True
 fold 0: fit 447, inner 79, outer 132 | claim-disjoint True | group-disjoint True | no reserve ID True
 fold 1: fit 447, inner 79, outer 132 | claim-disjoint True | group-disjoint True | no reserve ID True
@@ -7694,7 +7692,7 @@ fold 4: fit 447, inner 79, outer 132 | claim-disjoint True | group-disjoint True
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7217e0a3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a903996c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7704,7 +7702,7 @@ fold 4: fit 447, inner 79, outer 132 | claim-disjoint True | group-disjoint True
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c0e855e4">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6d0f1c4d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7750,7 +7748,7 @@ median sentences per abstract: 8 | max: 367
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a0e4901f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c4ca02c8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7764,7 +7762,7 @@ rationale sentence is lost.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=67bdcf1b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7d6b71df">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7822,7 +7820,7 @@ with sentence windows (Plan A training data): gold rationale sentences 838 | dro
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bb543de4">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=acba16cf">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7839,7 +7837,7 @@ with sentence windows (Plan A training data): gold rationale sentences 838 | dro
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1c83c73b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f33578a3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7882,7 +7880,7 @@ mining exclusions: {'candidates': 13160, 'group_linked': 54, 'kept': 12458, 'lin
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8d9e10e5">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0cf7da3f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7892,7 +7890,7 @@ mining exclusions: {'candidates': 13160, 'group_linked': 54, 'kept': 12458, 'lin
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2d441605">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ec839169">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7953,7 +7951,7 @@ mining exclusions: {'candidates': 13160, 'group_linked': 54, 'kept': 12458, 'lin
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ffaf1cde">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=22a047e1">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7967,7 +7965,7 @@ cell then proves that they are byte-identical to the package files.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=aa751f44">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=b4cdb582">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8102,7 +8100,7 @@ cell then proves that they are byte-identical to the package files.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=c101e427">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=f27168a6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8170,7 +8168,7 @@ cell then proves that they are byte-identical to the package files.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=f341e95a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=aa680c14">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8242,7 +8240,7 @@ cell then proves that they are byte-identical to the package files.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=24477c01">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=b5550d58">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8294,7 +8292,7 @@ cell then proves that they are byte-identical to the package files.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=2985b41c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=3a55b119">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8812,7 +8810,7 @@ cell then proves that they are byte-identical to the package files.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=413919cf">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=c80c6992">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8903,7 +8901,7 @@ cell then proves that they are byte-identical to the package files.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=2bd3543a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=babaffc2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9000,7 +8998,7 @@ cell then proves that they are byte-identical to the package files.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=1f1ff6ab">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=7c34b8f8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9156,7 +9154,7 @@ cell then proves that they are byte-identical to the package files.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=54b74806">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3d150f12">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9190,7 +9188,7 @@ cell then proves that they are byte-identical to the package files.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d160be6d">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=94508f15">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9206,7 +9204,7 @@ first epoch's window labels. The rationale BCE uses pos_weight = clip(N_neg / N_
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c0717986">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4440f8e0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9293,7 +9291,7 @@ final model: C1 | Tier 1 | Plan A | fixed epochs 6 (median of CV best epochs [6,
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8e97fbbc">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9031df5c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9331,7 +9329,7 @@ final model: C1 | Tier 1 | Plan A | fixed epochs 6 (median of CV best epochs [6,
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5b20b1ed">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4643cac9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9367,7 +9365,7 @@ same resampled groups. Training used a single seed, so seed variance is not meas
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=285d28cd">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2720102d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9377,7 +9375,7 @@ same resampled groups. Training used a single seed, so seed variance is not meas
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=03b4b15c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=196cef55">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9421,7 +9419,7 @@ reserve claims: {'recall@1': '0.7284', 'recall@3': '0.8642', 'recall@5': '0.9259
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=122ce6e3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e732697a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9431,7 +9429,7 @@ reserve claims: {'recall@1': '0.7284', 'recall@3': '0.8642', 'recall@5': '0.9259
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=b2d42cec">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=63b22280">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9470,7 +9468,7 @@ FINAL_JRV sentence_selection_label 0.2012 0.1981 0.1996
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ed4a0525">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ef3accba">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9480,7 +9478,7 @@ FINAL_JRV sentence_selection_label 0.2012 0.1981 0.1996
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=2d210905">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=6b6400c9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9524,7 +9522,7 @@ SUPPORT     0.5620    0.5000  0.6415  212.0000
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c44d1db3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=53ef69d0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9534,7 +9532,7 @@ SUPPORT     0.5620    0.5000  0.6415  212.0000
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=98bbea2f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=1239caad">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9588,7 +9586,7 @@ G2: PASS | folds 5
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b7aafb40">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=383863c8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9600,7 +9598,7 @@ hash-recorded predictions file, and no reserve prediction was made afterwards.</
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=5d8e4c7b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=6da29209">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9660,7 +9658,7 @@ per-class F1: {'CONTRADICT': '0.2424', 'NEI': '0.9287', 'SUPPORT': '0.5319'}
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=55cebba7">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1ee018a9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9681,7 +9679,7 @@ rationales better than the joint model's rationale head under the chosen thresho
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=965e2211">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=acd98b8a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9691,7 +9689,7 @@ rationales better than the joint model's rationale head under the chosen thresho
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9c2f0441">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5a192634">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9779,7 +9777,7 @@ fold 4: status early_stopping, epochs 5, best epoch 2, peak GPU 4.69 GiB
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3704d5dc">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f29c884e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9789,7 +9787,7 @@ fold 4: status early_stopping, epochs 5, best epoch 2, peak GPU 4.69 GiB
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=f4bd3364">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=2c200699">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9856,7 +9854,7 @@ reserve abstract-level ECE 0.0799 | Brier 0.1085
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0a97dd14">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c07e218d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9866,7 +9864,7 @@ reserve abstract-level ECE 0.0799 | Brier 0.1085
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fd971442">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7de30f39">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9944,7 +9942,7 @@ reserve abstract-level ECE 0.0799 | Brier 0.1085
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=13b78018">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=45955bbd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9957,7 +9955,7 @@ next to them. Three development claims are scored live with the frozen checkpoin
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ddef2209">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0c717e86">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10124,7 +10122,7 @@ IG converged for 3 of 4 claims tried
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=80f67fa8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1d48b9fe">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10141,7 +10139,7 @@ is an ablation only and was never eligible for selection.</li>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=62dd14c6">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=1d4719b0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10189,7 +10187,7 @@ C0 inner F1 above the selected candidate: True
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b1fb350a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9885c15c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10202,7 +10200,7 @@ better. C0 cannot output rationales, and those are required by the task.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ba5793d5">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=34a538dd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10214,7 +10212,7 @@ better. C0 cannot output rationales, and those are required by the task.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_source:v3/docs/E1_results_audit_stats.json" id="cell-id=48e58317">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_source:v3/docs/E1_results_audit_stats.json" id="cell-id=38b6c631">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10244,7 +10242,7 @@ better. C0 cannot output rationales, and those are required by the task.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=851bc449">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=79ef540a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10254,7 +10252,7 @@ better. C0 cannot output rationales, and those are required by the task.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=4637d1cf">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d159eff8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10299,7 +10297,7 @@ MATCH    56
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=bd344599">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fe058b3e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10310,10 +10308,14 @@ sentence of a randomised-controlled-trial abstract gets its rhetorical role (BAC
 RESULTS, CONCLUSIONS). "Context" models also read the neighbouring sentences. Its accuracy and macro F1 are not
 comparable with any claim-verification F1 in this notebook. The highlighted result below is the best PubMed
 classifier, SciBERT with context, printed from the saved STANDARD results.</p>
+<p><strong>Training data.</strong> These PubMed models were trained on a fixed 2,500-abstract subset of the PubMed 200k RCT
+training split, which is 1.3% of its 190,654 training abstracts (<code>configs/profiles.json:3</code>, applied in
+<code>src/papersentry/data/prepare.py:197</code>), and evaluated on the full test split of 29,493 sentences. Published results
+trained on the full split are therefore not directly comparable.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=516eeb2f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=4cd31411">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10358,7 +10360,7 @@ tfidf              0.8011    0.7222  29493.0
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2f9d81f7">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a47c2aca">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10383,7 +10385,7 @@ with FINAL_JRV's numbers), follows.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=48bd72ae">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_check-summary" id="cell-id=68579aee">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10426,7 +10428,7 @@ agent − budget-matched single pass: Δ 0.0090 (paired 95% CI -0.0028 to 0.0255
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=96a68866">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=758880e4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10441,7 +10443,7 @@ evaluated with the STANDARD models only, not with FINAL_JRV.</p>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3c813a29">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fd241342">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>

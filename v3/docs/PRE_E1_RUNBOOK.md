@@ -25,10 +25,10 @@
 Open **Windows PowerShell** and paste this once per session. Every later block assumes it.
 
 ```powershell
-Set-Location F:\AI\Ran_Project\PaperSentry
-$root = "F:\AI\Ran_Project\PaperSentry"
+Set-Location <PROJECT_ROOT>   # the folder where you cloned PaperSentry
+$root = (Get-Location).Path
 $py   = "$root\.venv\Scripts\python.exe"
-$G    = @("-c", "safe.directory=F:/AI/Ran_Project/PaperSentry")   # per-command only; never global
+$G    = @("-c", "safe.directory=<PROJECT_ROOT>")   # per-command only; never global
 $env:TEMP = "$root\v3\.cache\tmp"; $env:TMP = $env:TEMP            # keep temp files inside the project
 $env:HF_HUB_OFFLINE = "1"; $env:TRANSFORMERS_OFFLINE = "1"           # no downloads
 $env:CUBLAS_WORKSPACE_CONFIG = ":4096:8"

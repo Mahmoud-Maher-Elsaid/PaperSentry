@@ -57,10 +57,12 @@ comparable with FINAL_JRV's numbers, because they use a different test set (SciF
 claim-level metric.
 
 **Data and licences.** The SciFact claims and abstracts shown in this notebook's outputs come from SciFact
-(Wadden et al., 2020, EMNLP; https://github.com/allenai/scifact), licensed CC BY-NC 2.0; they are reproduced for
-non-commercial academic use with attribution. PubMed 200k RCT (Dernoncourt and Lee, 2017, IJCNLP;
+(Wadden et al., 2020, EMNLP; https://github.com/allenai/scifact). The upstream `LICENSE.md` (since 2023-09-28) gives
+the claims CC BY 4.0 and the corpus abstracts ODC-By 1.0 (the abstracts are part of S2ORC / Semantic Scholar,
+Lo et al., 2020, ACL); the original 2020 release and the Hugging Face card give CC BY-NC 2.0. They are reproduced
+for non-commercial academic use with attribution, which is consistent with either statement. PubMed 200k RCT (Dernoncourt and Lee, 2017, IJCNLP;
 https://github.com/Franck-Dernoncourt/pubmed-rct) is used only through aggregate metrics; no PubMed RCT text is
-reproduced. Details: `docs/final/DATASET_PROVENANCE.md`.
+reproduced. Details: `docs/final/DATASET_PROVENANCE.md` and `THIRD_PARTY_NOTICES.md`.
 """)
 code("""
 import json, os, sys, hashlib, inspect, logging, warnings
@@ -335,6 +337,11 @@ md("""
 The earlier STANDARD stage also trained sentence-role classifiers on PubMed 200k RCT. This is **sentence
 classification**, not claim verification: each RCT abstract sentence is labelled BACKGROUND, OBJECTIVE, METHODS,
 RESULTS or CONCLUSIONS. "Context" models also see the neighbouring sentences; "target" models see only the sentence.
+
+**Training data.** These PubMed models were trained on a fixed 2,500-abstract subset of the PubMed 200k RCT
+training split, which is 1.3% of its 190,654 training abstracts (`configs/profiles.json:3`, applied in
+`src/papersentry/data/prepare.py:197`), and evaluated on the full test split of 29,493 sentences. Published results
+trained on the full split are therefore not directly comparable.
 """)
 code("""
 pm = RES["pubmed"]["models"]

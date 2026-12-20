@@ -103,13 +103,17 @@ Scoring follows the original SciFact task (Wadden et al., 2020):
 ## 4. Datasets and provenance
 Sources, versions, licences and checksums are recorded in `docs/final/DATASET_PROVENANCE.md`.
 
-* **SciFact** (Wadden et al., EMNLP 2020; https://github.com/allenai/scifact; licence CC BY-NC 2.0): expert-written
+* **SciFact** (Wadden et al., EMNLP 2020; https://github.com/allenai/scifact): expert-written
   claims over a corpus of 5,183 PubMed abstracts with sentence-level rationales. PaperSentry uses the claims of the
   original train and dev releases, minus a **sealed internal reserve**, as its development pool. The official
-  SciFact test labels are never used.
+  SciFact test labels are never used. **Licence:** the upstream `LICENSE.md` (since 2023-09-28) gives the claims
+  CC BY 4.0 and the corpus abstracts ODC-By 1.0; the original 2020 release and the Hugging Face card give
+  CC BY-NC 2.0. This notebook's non-commercial academic use is consistent with either. Abstract sentences printed below
+  come from the SciFact corpus, derived from S2ORC / Semantic Scholar (Lo et al., 2020, ACL; ODC-By 1.0). See
+  `THIRD_PARTY_NOTICES.md` and `docs/final/LICENCES_CORRECTION.md`.
 * **PubMed 200k RCT** (Dernoncourt & Lee, IJCNLP 2017; https://github.com/Franck-Dernoncourt/pubmed-rct): sentence role
   classification, used by the earlier STANDARD stage. Its metrics are a different task and are reported separately
-  (Section 22).
+  (Section 22). No licence was found upstream; its text is not reproduced.
 """)
 
 # ----------------------------------------------------------------------------------------------------- 5 loading
@@ -628,6 +632,11 @@ sentence of a randomised-controlled-trial abstract gets its rhetorical role (BAC
 RESULTS, CONCLUSIONS). "Context" models also read the neighbouring sentences. Its accuracy and macro F1 are not
 comparable with any claim-verification F1 in this notebook. The highlighted result below is the best PubMed
 classifier, SciBERT with context, printed from the saved STANDARD results.
+
+**Training data.** These PubMed models were trained on a fixed 2,500-abstract subset of the PubMed 200k RCT
+training split, which is 1.3% of its 190,654 training abstracts (`configs/profiles.json:3`, applied in
+`src/papersentry/data/prepare.py:197`), and evaluated on the full test split of 29,493 sentences. Published results
+trained on the full split are therefore not directly comparable.
 """)
 code("""
 std = S["context"]["standard_pubmed"]

@@ -16,3 +16,7 @@
 12. **Official scorer.** The allenai scorer was not available offline. Equivalence rests on the E1 count reproduction, the synthetic scorer test and the independent re-implementation (315/315 checks MATCH).
 13. **C0 ablation.** The C0 ablation (no rationale loss) scored a higher fold-0 inner F1 than C1 (yes). It ran on one fold only and cannot output rationales.
 14. **Not medical advice.** The demo is a research prototype over a limited corpus.
+15. **PubMed training subset.** The PubMed models were trained on a fixed 2,500-abstract subset of the training split, which is 1.3% of its 190,654 training abstracts (`configs/profiles.json:3`, applied in `src/papersentry/data/prepare.py:197`), and evaluated on the full test split of 29,493 sentences. Published results trained on the full split are therefore not directly comparable.
+16. **Reserve timeline.** The order freeze → reserve access → hash-recorded predictions → scoring is shown by the freeze manifest, the seal access record, the predictions record and the git commits (67ab1da, fc7f17d, a9011c2). Git commit timestamps are set by the author's machine and are not independently attested.
+17. **Registration number.** The author's registration number is published intentionally and was also used as the single random seed, so it appears in configurations, run-folder names and records.
+18. **Unpublished checkpoint.** The fine-tuned checkpoint, its calibration and the run files are not in git, so the demo, the final notebook and the data-dependent tests cannot run from a fresh clone (see the README).

@@ -16,6 +16,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FINAL = Path(os.environ.get("FINAL_JRV_RESULTS", ROOT / "v3" / "results" / "FINAL_JRV")) / "final"
 OUT = Path(os.environ.get("FINAL_JRV_REPORT", ROOT / "PaperSentry_Final_Report.pdf"))
+# D-060: PubMed training subset (configs/profiles.json "standard" pub_train; raw training split size), disclosed in 15.2
+PUBMED_TRAIN_SUBSET = 2500
+PUBMED_TRAIN_TOTAL = 190654
 
 
 def f(x, d=4):
@@ -41,6 +44,8 @@ REFERENCES = [
     "Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). On Calibration of Modern Neural Networks. ICML.",
     "Li, X., Burns, G., Peng, N. (2021). A Paragraph-level Multi-task Learning Model for Scientific Fact-Verification "
     "(ParagraphJoint). SDU@AAAI. https://arxiv.org/abs/2012.14500",
+    "Lo, K., Wang, L. L., Neumann, M., Kinney, R., Weld, D. S. (2020). S2ORC: The Semantic Scholar Open Research Corpus. "
+    "ACL. https://aclanthology.org/2020.acl-main.447/",
     "Pradeep, R., Ma, X., Nogueira, R., Lin, J. (2021). Scientific Claim Verification with VerT5erini. LOUHI. "
     "https://aclanthology.org/2021.louhi-1.11/",
     "Robertson, S., Zaragoza, H. (2009). The Probabilistic Relevance Framework: BM25 and Beyond. Foundations and "
@@ -107,6 +112,14 @@ def build() -> Path:
     caption = ParagraphStyle("Caption", parent=st["Normal"], fontName="SansItalic", fontSize=8, leading=10.5)
 
     class Doc(SimpleDocTemplate):
+        def beforeDocument(self):
+            # D-060: metadata is title, author and subject only; the date is the report date (as on the title page)
+            # at day precision, with no time or time zone, and the creator field carries no tool or machine name.
+            day = date.today().strftime("%Y%m%d")
+            self.canv._doc.info._dateFormatter = lambda *_: f"D:{day}"
+            self.canv.setCreator("")
+            self.canv.setKeywords("")
+
         def afterFlowable(self, flow):
             if isinstance(flow, Paragraph) and flow.style.name == "Heading1":
                 text = flow.getPlainText()
@@ -243,15 +256,19 @@ def build() -> Path:
     # ------------------------------------------------------------------ data
     h1("3. Dataset provenance")
     grid(["Dataset", "Source", "Licence", "Use here"],
-         [["SciFact", "allenai/scifact (Wadden et al., 2020)", "CC BY-NC 2.0",
+         [["SciFact", "allenai/scifact (Wadden et al., 2020); abstracts from S2ORC (Lo et al., 2020)",
+           "two statements: upstream LICENSE.md (since 2023): claims CC BY 4.0, abstracts ODC-By 1.0; original "
+           "2020 release and Hugging Face card: CC BY-NC 2.0",
            "claims of the original train + dev releases; corpus of 5,183 abstracts; official test labels never used"],
-          ["PubMed 200k RCT", "Franck-Dernoncourt/pubmed-rct (Dernoncourt & Lee, 2017)", "see repository",
-           "earlier STANDARD stage (sentence roles); not used for claim verification"]], [28, 52, 24, 66])
+          ["PubMed 200k RCT", "Franck-Dernoncourt/pubmed-rct (Dernoncourt & Lee, 2017)", "no licence found upstream",
+           "earlier STANDARD stage (sentence roles); not used for claim verification"]], [26, 44, 50, 50])
     ds = s["data_stats_plan_a"]
     n_dev = cv["pooled"]["FINAL_JRV"]["abstract_label_only"]["claims"]
     t(f"The development pool has {n_dev} claims "
       f"after removing a sealed internal reserve of {res['claims']} claims, whose IDs, hashes and single-access "
-      "record are kept by the seal API. Checksums and versions are listed in docs/final/DATASET_PROVENANCE.md. No "
+      "record are kept by the seal API. PaperSentry's non-commercial academic use is consistent with either SciFact "
+      "licence statement (details in THIRD_PARTY_NOTICES.md and docs/final/LICENCES_CORRECTION.md). Checksums and "
+      "versions are listed in docs/final/DATASET_PROVENANCE.md. No "
       f"dataset text is redistributed in this report. Plan A training data: {ds['gold_pairs']} gold evidence pairs, "
       f"{ds['judged_nei_pairs']} annotated NEI pairs and {ds['mined_per_epoch']} mined negatives per epoch; "
       f"{ds['gold_rationale_sentences']} gold rationale sentences, of which "
@@ -506,7 +523,11 @@ def build() -> Path:
       f"The best model, SciBERT with context, reached accuracy {f(best['accuracy'])} and macro F1 "
       f"{f(best['macro_f1'])} on {best['n']:,} test sentences. Context against target-only SciBERT gives Δ macro F1 "
       f"{f(ce['point_delta'])} (paired 95% CI {f(ce['ci95'][0])} to {f(ce['ci95'][1])}). These numbers are not "
-      "comparable with any claim-verification F1 in this report.")
+      "comparable with any claim-verification F1 in this report. "
+      f"The models were trained on a fixed {PUBMED_TRAIN_SUBSET:,}-abstract subset of the PubMed 200k RCT training "
+      f"split ({100 * PUBMED_TRAIN_SUBSET / PUBMED_TRAIN_TOTAL:.1f}% of its {PUBMED_TRAIN_TOTAL:,} training abstracts; "
+      "configs/profiles.json:3, applied in src/papersentry/data/prepare.py:197) and evaluated on the full test split "
+      f"of {best['n']:,} sentences, so they are not directly comparable with results trained on the full split.")
 
     # ------------------------------------------------------------------ verification
     h1("16. Independent verification and official-scorer status")
@@ -555,7 +576,12 @@ def build() -> Path:
         "and are not directly comparable.",
         "The fold grouping and the audits were AI-assisted, not human annotation.",
         "The official allenai scorer was not available offline. Equivalence rests on the evidence in Section 16.",
-        "The demo is a research prototype over a limited corpus and is not medical advice."])
+        "The demo is a research prototype over a limited corpus and is not medical advice.",
+        f"The PubMed models (Section 15.2) were trained on {PUBMED_TRAIN_SUBSET:,} of the {PUBMED_TRAIN_TOTAL:,} "
+        "training abstracts.",
+        "The reserve timeline rests on the freeze manifest, the seal access record, the predictions record and git "
+        "commit timestamps; the timestamps are set by the author's machine and are not independently attested.",
+        "The registration number is published intentionally and was used as the single random seed."])
     p("<b>Oracle diagnostic — not a trained-model result.</b> The E1 audit estimated an upper bound for E1 with its "
       "predictions on non-evidence abstracts removed. It is a thought experiment, not a model, and is shown only in "
       "the notebook with its source file.", box)
@@ -566,7 +592,8 @@ def build() -> Path:
       "it meets at inference. It raised NEI detection on irrelevant abstracts and passed both pre-registered gates on "
       "cross-validation. On the single confirmatory reserve evaluation it scored a higher F1 than the earlier "
       "system as frozen (paired 95% CI above zero), and its cross-validation "
-      "advantage over the same old models with calibrated abstention (E1_CAL) did not replicate: no advantage over the same old models with calibrated abstention (E1_CAL). Calibration "
+      "advantage over the same old models with calibrated abstention (E1_CAL) did not replicate on the reserve. "
+      "Calibration "
       "and abstention therefore explain much of the gain over E1. The joint model's contribution beyond them is not "
       "established on held-out data, and its rationale selection is weaker. Promising next steps are more seeds and "
       "a larger confirmatory set, a stronger rationale head or a ranker-assisted rationale gate, and human "
@@ -612,7 +639,7 @@ def architecture_figure() -> None:
 
     ax = axes[0]
     ax.axis("off")
-    ax.set_xlim(0, 1)
+    ax.set_xlim(-0.02, 1)   # D-060: room for the round-pad of boxes at x = 0 (was clipped)
     ax.set_ylim(0, 1)
     steps = [("Claim", 0.0, 0.07), ("Hybrid retrieval\nBM25 + MiniLM, RRF\n(frozen, top-k)", 0.10, 0.16),
              ("Sentence windows\nclaim + title +\nwhole sentences", 0.29, 0.15),
@@ -624,7 +651,7 @@ def architecture_figure() -> None:
         arrow(ax, steps[i][1] + steps[i][2], 0.5, steps[i + 1][1], 0.5)
     ax = axes[1]
     ax.axis("off")
-    ax.set_xlim(0, 1)
+    ax.set_xlim(-0.02, 1)   # D-060: room for the round-pad of boxes at x = 0 (was clipped)
     ax.set_ylim(0, 1)
     toks = ["[CLS]", "claim", "[SEP]", "title", "[SEP]", "s1", "[SEP]", "s2", "[SEP]", "…", "[SEP]"]
     for i, tk in enumerate(toks):

@@ -70,9 +70,13 @@ STATIONS = [
              "dev claims. FINAL_JRV used the official training claims: {{sf.data.removed_cross:int}} were removed "
              "because they share abstracts with the STANDARD evaluation claims, {{sf.data.reserve:int}} were sealed "
              "as an internal reserve, and {{sf.data.pool:int}} remained for grouped cross-validation.</p>"
-             "<p>Licences as recorded in the repository: SciFact CC BY-NC 2.0 (non-commercial research; the few "
-             "development examples shown here are attributed to it); PubMed 200k RCT is recorded as "
-             "<em>unverified</em>, so no PubMed text appears in this file. Raw data is not committed to git.</p>"),
+             "<p>Licences. SciFact has two licence statements: the upstream LICENSE.md (since 2023-09-28) gives "
+             "the claims CC BY 4.0 and the corpus abstracts ODC-By 1.0, while the original 2020 release and the "
+             "Hugging Face card give CC BY-NC 2.0. This non-commercial academic use is consistent with either. The "
+             "few development claims and abstract sentences shown here come from SciFact (Wadden et al., 2020); "
+             "the abstracts are part of S2ORC / Semantic Scholar (Lo et al., 2020, ODC-By 1.0). No licence was "
+             "found for PubMed 200k RCT, so no PubMed text appears in this file. Raw data is not committed to git; "
+             "see THIRD_PARTY_NOTICES.md.</p>"),
          keys=["pub.data.final_sentences", "sf.data.corpus", "sf.data.pool", "sf.data.reserve"],
          why=("Sealing a reserve before any FINAL_JRV training gives one honest, single-use test; the official "
               "test labels are not public, and the official dev claims were already used by the STANDARD stage."),
@@ -192,7 +196,12 @@ STATIONS = [
              "<p>The largest remaining error is BACKGROUND vs OBJECTIVE: both describe motivation, and authors "
              "use them inconsistently.</p>"
              "<p class='task-note'>These are <strong>PubMed sentence-classification</strong> results. They are not "
-             "SciFact claim-verification results.</p>"),
+             "SciFact claim-verification results.</p>"
+             "<p class='task-note'><strong>Training data:</strong> the PubMed models were trained on a fixed "
+             "2,500-abstract subset of the training split (1.3% of its 190,654 training abstracts; "
+             "configs/profiles.json, applied in src/papersentry/data/prepare.py) and evaluated on the full test "
+             "split of {{pub.scibert_context.n:int}} sentences, so they are not directly comparable with results "
+             "trained on the full split.</p>"),
          keys=["pub.scibert_context.accuracy", "pub.scibert_context.macro_f1", "pub.scibert_context.n"],
          why="Paired bootstrap over abstracts compares models on the same sentences and respects the dependence "
              "between sentences of one abstract.",
