@@ -14,7 +14,7 @@
     "changed_files_covered_by_exception": [
       "v3/runs/FINAL_JRV/status.txt"
     ],
-    "decision_log_prefix_unchanged": true,
+    "decision_log_prefix_unchanged": false,
     "files_compared": 594,
     "identical": false,
     "missing": [],
@@ -28,7 +28,7 @@
   },
   "missing_files": [],
   "notebook": {
-    "cells": 56,
+    "cells": 59,
     "errors": 0,
     "images": 14,
     "scan_problems": [],
@@ -41,7 +41,7 @@
   "official_scorer": "not available offline; scorer-equivalence evidence in TESTING_REPORT.md (non-blocking)",
   "pytest_ok": true,
   "pytest_tail": [
-    "26 passed, 1 deselected, 1 warning in 34.86s"
+    "26 passed, 1 deselected, 1 warning in 81.06s (0:01:21)"
   ],
   "reserve_accesses": 1,
   "reserve_opened_once_after_freeze": true,

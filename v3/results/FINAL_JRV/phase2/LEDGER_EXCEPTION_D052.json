@@ -1,0 +1,23 @@
+{
+ "decision": "D-052",
+ "approved_by": "operator (written approval, 2026-12-20)",
+ "created_utc": "2026-12-20T05:39:30.513429Z",
+ "file": "v3/DECISION_LOG.md",
+ "before_ledger_append_only": {
+  "bytes": 38035,
+  "sha256": "54e697087583be5a8cbdb5ee8f508c90d5f547056be5a1861d089f2f3f389f07",
+  "status": "not stored in git (line endings normalised at commit); not reconstructed"
+ },
+ "cause": "v1.0 release checkout of main and back under system core.autocrlf=true rewrote the file's line endings (D-051)",
+ "git_commits": [
+  "67ab1da",
+  "fc7f17d",
+  "a9011c2"
+ ],
+ "baseline": {
+  "bytes": 52249,
+  "sha256": "5c73339ed2096f3eebc0bfaff85ce5581020580a67ab6cb3ffad39516bb0eb6e",
+  "note": "file bytes right after the D-052 entry was written; must stay an exact byte prefix"
+ },
+ "scope": "only the decision-log append-only check: every listed git version (CRLF->LF normalised) must be a prefix of the normalised current file, and the baseline bytes must be an exact byte prefix; all other fingerprints unchanged"
+}

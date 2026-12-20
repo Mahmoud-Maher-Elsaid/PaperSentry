@@ -12,10 +12,17 @@ The first `after` run wrote FROZEN_LEDGER_AFTER.json and FROZEN_LEDGER_COMPARE.j
 it is identical to BEFORE, or if its only differences are the files in the operator-approved LEDGER_EXCEPTION.json
 (D-050) and each such file still has exactly the SHA-256 recorded there. Any other change, a missing or added file,
 a broken decision-log prefix, or a changed original ledger file is not accepted.
+
+D-052 (operator-approved): the BEFORE bytes of the decision log were lost when a checkout rewrote its line endings and
+git had normalised them. For this one file only, the byte-prefix check is replaced, when LEDGER_EXCEPTION_D052.json
+exists, by: (a) the git-recorded versions at the commits listed there, after CRLF->LF normalisation, are each a prefix
+of the normalised current file; and (b) the pinned D-052 baseline bytes (length and SHA-256) are an exact byte prefix
+of the current file. Both must hold. No other check changes.
 """
 
 import hashlib
 import json
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -29,6 +36,26 @@ EXCLUDE_PREFIX = ["v3/results/FINAL_JRV/final/", "v3/results/FINAL_JRV/phase2/",
 EXCLUDE_FILE = {"v3/results/FINAL_JRV/RUN_LOG.md", "v3/results/FINAL_JRV/notebook_check.json"}
 APPEND_ONLY = "v3/DECISION_LOG.md"
 EXCEPTION = OUT / "LEDGER_EXCEPTION.json"
+EXCEPTION_D052 = OUT / "LEDGER_EXCEPTION_D052.json"
+
+
+def git_blob(commit: str, rel: str) -> bytes:
+    return subprocess.run(["git", "-c", f"safe.directory={ROOT.as_posix()}", "show", f"{commit}:{rel}"], cwd=ROOT,
+                          capture_output=True, check=True).stdout
+
+
+def decision_log_d052() -> dict:
+    """D-052 content check for the decision log; returns ok False if the exception file is absent."""
+    if not EXCEPTION_D052.exists():
+        return {"ok": False, "exception_file": None}
+    exc = json.loads(EXCEPTION_D052.read_text(encoding="utf-8"))
+    cur = (ROOT / APPEND_ONLY).read_bytes()
+    norm = cur.replace(b"\r\n", b"\n")
+    commits = {c: norm.startswith(git_blob(c, APPEND_ONLY).replace(b"\r\n", b"\n")) for c in exc["git_commits"]}
+    base = exc["baseline"]
+    base_ok = len(cur) >= base["bytes"] and hashlib.sha256(cur[:base["bytes"]]).hexdigest() == base["sha256"]
+    return {"ok": all(commits.values()) and base_ok, "exception_file": EXCEPTION_D052.name,
+            "git_versions_normalised_prefix": commits, "baseline_byte_prefix_unchanged": base_ok}
 
 
 def sha(path: Path, limit: int | None = None) -> str:
@@ -100,13 +127,15 @@ if __name__ == "__main__":
         else:
             exc = json.loads(EXCEPTION.read_text(encoding="utf-8")) if EXCEPTION.exists() else {"files": {}}
             originals_ok = all(sha(OUT / n) == h for n, h in exc.get("original_ledgers_sha256", {}).items())
-            exc_ok = (not result["missing"] and not result["added"] and result["decision_log_prefix_unchanged"]
+            d052 = decision_log_d052()
+            log_ok = result["decision_log_prefix_unchanged"] or d052["ok"]
+            exc_ok = (not result["missing"] and not result["added"] and log_ok
                       and set(result["changed"]) <= set(exc["files"])
                       and all(led["files"].get(k) == v["after_sha256"] for k, v in exc["files"].items()
                               if k in result["changed"]))
             result |= {"exception_file": "LEDGER_EXCEPTION.json" if EXCEPTION.exists() else None,
                        "changed_files_covered_by_exception": sorted(set(result["changed"]) & set(exc["files"])),
-                       "original_ledgers_unchanged": originals_ok,
+                       "original_ledgers_unchanged": originals_ok, "decision_log_d052": d052,
                        "accepted": originals_ok and (result["identical"] or exc_ok)}
             (OUT / "FROZEN_LEDGER_RECHECK.json").write_text(json.dumps(led, indent=1), encoding="utf-8")
             (OUT / "FROZEN_LEDGER_RECHECK_COMPARE.json").write_text(json.dumps(result, indent=1), encoding="utf-8")

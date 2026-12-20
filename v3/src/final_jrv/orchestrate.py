@@ -563,6 +563,20 @@ def stage_notebook() -> dict:
         subprocess.run([str(py), "-m", "nbconvert", "--to", "html", str(nb)], check=True, cwd=nb.parent, env=env)
     out = check_notebook(nb)
     if not MINI:
+        # supplementary agentic notebook (STANDARD agent and models; no training); executed with the same kernel
+        sup = ROOT / "notebooks" / "PaperSentry_Agentic_Supplement.ipynb"
+        subprocess.run([str(py), "-B", str(ROOT / "scripts" / "build_agentic_notebook.py")], check=True, cwd=ROOT,
+                       env=env)
+        subprocess.run([str(py), "-m", "nbconvert", "--to", "notebook", "--execute", "--inplace",
+                        "--ExecutePreprocessor.timeout=1800", f"--ExecutePreprocessor.kernel_name={KERNEL}", str(sup)],
+                       check=True, cwd=sup.parent, env=env)
+        subprocess.run([str(py), "-m", "nbconvert", "--to", "html", str(sup)], check=True, cwd=sup.parent, env=env)
+        sup_check = check_notebook(sup, save=False)
+        out["supplement"] = sup_check | {"notebook": "notebooks/PaperSentry_Agentic_Supplement.ipynb"}
+        log(f"notebook: agentic supplement executed; errors {sup_check['errors']}, figures {sup_check['images']}, "
+            f"scan problems {sup_check['scan_problems']}")
+        if sup_check["errors"] or sup_check["scan_problems"] or sup_check["unexecuted_code_cells"]:
+            sys.exit(4)
         write_json(ROOT / "notebooks" / "notebook_check.json", out | {"notebook": "notebooks/PaperSentry_Final.ipynb"})
     log(f"notebook: executed; errors {out['errors']}, figures {out['images']}, scan problems {out['scan_problems']}")
     if out["errors"] or out["scan_problems"]:
@@ -647,14 +661,15 @@ def scan_notebook(nb) -> list:
     return problems
 
 
-def check_notebook(nb) -> dict:
+def check_notebook(nb, save: bool = True) -> dict:
     cells = json.loads(nb.read_text(encoding="utf-8"))["cells"]
     errors = sum(o.get("output_type") == "error" for c in cells if c["cell_type"] == "code" for o in c.get("outputs", []))
     images = sum("image/png" in o.get("data", {}) for c in cells if c["cell_type"] == "code" for o in c.get("outputs", []))
     unexecuted = sum(c["cell_type"] == "code" and c.get("execution_count") is None for c in cells)
     out = {"errors": errors, "images": images, "unexecuted_code_cells": unexecuted, "cells": len(cells),
            "scan_problems": scan_notebook(nb)}
-    write_json(RESULTS / "notebook_check.json", out)
+    if save:
+        write_json(RESULTS / "notebook_check.json", out)
     return out
 
 
@@ -720,6 +735,7 @@ def stage_verify() -> dict:
                                                                "decision_log_prefix_unchanged", "files_compared")}
     required = ["PaperSentry_Final_Report.pdf", "docs/final/PaperSentry_Final_Report.pdf",
                 "notebooks/PaperSentry_Final.ipynb", "notebooks/PaperSentry_Final.html", "notebooks/notebook_check.json",
+                "notebooks/PaperSentry_Agentic_Supplement.ipynb", "notebooks/PaperSentry_Agentic_Supplement.html",
                 "demo/pages/1_FINAL_JRV.py", "docs/final/REPRODUCIBILITY.md", "README.md",
                 "v3/results/FINAL_JRV/phase2/INDEPENDENT_VERIFICATION.json",
                 "v3/results/FINAL_JRV/phase2/FROZEN_LEDGER_BEFORE.json", "run_final.ps1",

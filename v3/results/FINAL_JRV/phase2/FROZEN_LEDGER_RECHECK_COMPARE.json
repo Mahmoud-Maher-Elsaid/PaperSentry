@@ -5,12 +5,22 @@
  ],
  "missing": [],
  "added": [],
- "decision_log_prefix_unchanged": true,
+ "decision_log_prefix_unchanged": false,
  "files_compared": 594,
  "exception_file": "LEDGER_EXCEPTION.json",
  "changed_files_covered_by_exception": [
   "v3/runs/FINAL_JRV/status.txt"
  ],
  "original_ledgers_unchanged": true,
+ "decision_log_d052": {
+  "ok": true,
+  "exception_file": "LEDGER_EXCEPTION_D052.json",
+  "git_versions_normalised_prefix": {
+   "67ab1da": true,
+   "fc7f17d": true,
+   "a9011c2": true
+  },
+  "baseline_byte_prefix_unchanged": true
+ },
  "accepted": true
 }
