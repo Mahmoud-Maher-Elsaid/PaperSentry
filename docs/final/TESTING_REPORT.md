@@ -1,5 +1,33 @@
 # TESTING_REPORT (FINAL_JRV)
 
+## Public release fixes (D-060), 2026-12-21 (summary run_id 551eab8ed5566b58)
+
+No retraining, recalibration, rescoring or reserve access. Commands that execute project code wrote their temporary
+files under `.tmp/`. The run heartbeat `v3/runs/FINAL_JRV/status.txt` and the seal access record were hashed before and
+after: unchanged.
+
+| Check | Command | Result |
+|---|---|---|
+| Frozen ledger (read-only) | `.tmp/release_fixes/ledger_check.py snapshot` before, `compare` after; reuses `scripts/phase2_ledger.py` without writing its records | **accepted**: 594 fingerprints, 0 changed / missing / added; DECISION_LOG and RUN_LOG append-only; against the original Phase 2 ledger only the D-050 heartbeat differs (covered); D-052 and D-056 checks OK |
+| Root tests, local data | `.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --basetemp=<.tmp> tests` | **30 passed** |
+| V2 tests, local data | same, from `v2/` | **26 passed** |
+| V3 tests, local data | same, from `v3/`, `-m "not slow"` | **100 passed** (the new local-data marks are no-ops when the data exist) |
+| Root tests, fresh clone (no data, no weights) | same, in a clean clone of the branch | **30 passed** |
+| V2 tests, fresh clone | same | 15 passed, 9 skipped, **2 failed** (`test_audit.py::test_disjoint_subset_matches_standard_definition_on_frozen_data`, `test_science.py::test_runtime_plan_reads_completed_reference_without_writing`: `data/processed/standard/` missing; `v2/` is frozen, so not marked) |
+| V3 tests, fresh clone | same | **72 passed, 28 skipped**: 27 "requires local data: <path>" (data, model snapshots or the project venv) and 1 existing skip; 0 failed (before D-060: 10 failed, 17 errors) |
+| Streamlit, fresh clone | `streamlit.testing` AppTest: render, then submit a claim | renders with the verified results; on submit, an error message naming `FINAL_A/calib.json` and `FINAL_A/best.pt` and linking to the README; 0 exceptions (before: uncaught `FileNotFoundError`) |
+| Streamlit headless, fresh clone | `python -m streamlit run demo\pages\1_FINAL_JRV.py --server.headless true --server.port 8611` | HTTP 200, health ok; stopped by PID; port closed |
+| Streamlit app checks, local | `scripts/phase2_app_checks.py` with its output redirected to `.tmp` | the 3 development claims' displayed decisions equal the evaluation-path reference; CPU-only pipeline equal; limitations panel from `summary.json` |
+| Notebooks | `run_final.ps1 -Stage notebook` | 0 errors, 0 scan problems; code-cell outputs identical to the previous commit except the execution date (markdown changed: licences, PubMed subset) |
+| PDF report | `run_final.ps1 -Stage report` | 15 pages, inspected as images: architecture figure no longer clipped, licence table, §15.2, §18 and §19 as intended; docs/final copy identical; metadata title, author, subject and date `D:20261221` |
+| Voyage | `tools/voyage/build_voyage.py`, `verify_voyage.py`; headless Edge `#selftest` at 1440×900, 1024×768, 768×1024, 504×844 | **20/20** verify checks; self-test **46/46** at each size, 0 errors |
+| Cross-artifact consistency | `scripts/phase2_consistency.py` | **OK** (numbers in every deliverable are `summary.json` values; the single allowed extra is the PubMed subset share, recomputed from its sources) |
+| Links | relative Markdown links and anchors in a fresh clone | 54 checked, 0 broken |
+
+Not run: `scripts/phase2_independent_verify.py` and `run_final.ps1 -Stage verify`, which calls it. Both rescore the
+reserve through the seal API, which the release-fix rules exclude. No number changed: every result file is
+fingerprinted in the ledger (identical), and the consistency check compares every deliverable with `summary.json`.
+
 ## Phase 3: interactive voyage and comprehensive audit, 2026-12-20 (summary run_id 551eab8ed5566b58)
 
 No training, recalibration, threshold change or reserve access happened. Commands that execute project code redirected the heartbeat and logs to `.tmp/phase3/`. `v3/runs/FINAL_JRV/status.txt` stayed at SHA-256 a380a7ee… before and after every run.

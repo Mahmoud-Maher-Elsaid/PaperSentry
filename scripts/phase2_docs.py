@@ -252,8 +252,13 @@ def fresh_clone_md() -> list[str]:
         "folders under `v3/runs/FINAL_JRV/` (curves, out-of-fold predictions) and the files above |",
         "| Re-executing `notebooks/PaperSentry_Agentic_Supplement.ipynb` | the STANDARD-stage models and metrics in "
         "`artifacts/` (about 13 GB) |",
-        "| Data-dependent tests | `data/`, `artifacts/`, `v3/runs/`; in a fresh clone these tests are skipped with "
-        "the reason `requires local data: <path>` |", "",
+        "| Data-dependent tests | `data/`, `models/assets.json`, `v2/runs/`. In a fresh clone the V3 tests that need "
+        "them are skipped with the reason `requires local data: <path>`. Two V2 tests that need "
+        "`data/processed/standard/` still fail with `FileNotFoundError`, because `v2/` is a frozen, fingerprinted tree "
+        "and is not edited |",
+        "| Rebuilding and verifying the voyage (`tools/voyage/`) | `artifacts/metrics/standard/results.json`. Its "
+        "source-hash check also expects LF line endings, as stored in git (on Windows, clone with "
+        "`git -c core.autocrlf=false clone …`) |", "",
         "**Why they are not published.** The checkpoint and run folders are too large for git (`v3/runs/` is about "
         "18 GB, `artifacts/` about 13 GB), and they are derived from the datasets, whose raw files PaperSentry does not "
         "redistribute (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). The datasets can be obtained from their "
@@ -268,7 +273,8 @@ def fresh_clone_md() -> list[str]:
         "`reserve/confusion.csv`, figures);",
         "* the Streamlit page itself: it opens and shows the verified results; submitting a claim shows which frozen "
         "files are missing instead of failing;",
-        "* the tests: the root suite passes, and tests that need local data are skipped with their reason.", ""]
+        "* the tests: in a fresh clone the root suite passes (30), the V3 suite passes 72 and skips 28 with their "
+        "reasons, and the V2 suite passes 15, skips 9 and has the 2 data failures noted above.", ""]
 
 
 def readme() -> str:
@@ -347,7 +353,7 @@ def readme() -> str:
         "pip install -r requirements.txt",
         "python -m pytest -q tests",
         "python -m streamlit run demo/pages/1_FINAL_JRV.py --server.headless true",
-        "python tools/voyage/build_voyage.py && python tools/voyage/verify_voyage.py",
+        "python tools/voyage/build_voyage.py   # needs the local artifacts/ results file",
         "```", "",
         "## Tested commands (Windows PowerShell)", "", "Run these from the project root. Each one was run successfully "
         "for this submission on the author's machine, with the local data, checkpoint and run folders present (see "
