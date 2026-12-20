@@ -1044,10 +1044,12 @@ function buildReport() {
     h('li', { text: 'The official SciFact scorer was not available offline; the metrics were re-implemented twice and cross-checked.' }),
     h('li', { text: 'Integrated Gradients did not converge on the saved examples with 24 steps.' }),
     h('li', { text: 'The agent was evaluated only with STANDARD models; no significant improvement over the budget-matched single pass was shown.' }),
-    h('li', { text: 'No demonstration video is part of this file.' }))));
+    h('li', { text: 'No demonstration video is part of this file.' }),
+    h('li', { text: 'The PubMed models were trained on a 2,500-abstract subset (1.3% of the 190,654 training abstracts) and evaluated on the full test split.' }))));
   const srcList = h('ul', { class: 'io' }, ...Object.values(D.sources).map(s => h('li', { text: `${s.path} — SHA-256 ${s.sha256}` + (s.in_git ? '' : ' (local, not in git)') })));
   R.append(h('section', { id: 'r-references' }, h('h2', { text: 'References and provenance' }), h('ul', null,
-    h('li', { text: 'Wadden, D. et al. (2020). Fact or Fiction: Verifying Scientific Claims. EMNLP. (SciFact; CC BY-NC 2.0)' }),
+    h('li', { text: 'Wadden, D. et al. (2020). Fact or Fiction: Verifying Scientific Claims. EMNLP. (SciFact: claims CC BY 4.0 and corpus abstracts ODC-By 1.0 per the upstream LICENSE.md since 2023; CC BY-NC 2.0 in the original release and on the Hugging Face card)' }),
+    h('li', { text: 'Lo, K., Wang, L. L., Neumann, M., Kinney, R. and Weld, D. S. (2020). S2ORC: The Semantic Scholar Open Research Corpus. ACL. (Source of the SciFact abstracts; ODC-By 1.0.)' }),
     h('li', { text: 'Dernoncourt, F. and Lee, J. Y. (2017). PubMed 200k RCT: a Dataset for Sequential Sentence Classification in Medical Abstracts. IJCNLP.' }),
     h('li', { text: 'Beltagy, I., Lo, K. and Cohan, A. (2019). SciBERT: A Pretrained Language Model for Scientific Text. EMNLP.' }),
     h('li', { text: 'Vaswani, A. et al. (2017). Attention Is All You Need. NeurIPS.' }),

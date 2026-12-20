@@ -63,7 +63,7 @@ def test_epoch_resume_matches_uninterrupted_cpu_training(tmp_path):
 
 
 def test_notebook_has_all_sections_and_executes_without_retraining(monkeypatch):
-    notebook = nbformat.read(local("notebooks", "PaperSentry_Research.ipynb"), as_version=4)
+    notebook = nbformat.read(local("archive", "PaperSentry_Research.ipynb"), as_version=4)
     nbformat.validate(notebook)
     assert sum("\n## " in cell.source for cell in notebook.cells if cell.cell_type == "markdown") == 30
     assert notebook.metadata.kernelspec.name == "papersentry-local"

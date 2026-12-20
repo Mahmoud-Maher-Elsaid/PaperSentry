@@ -1,0 +1,58 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. Please also cite the datasets and models it uses (see README and THIRD_PARTY_NOTICES.md)."
+title: "PaperSentry: Retrieval-Aligned Joint Verification of Scientific Claims"
+authors:
+  - family-names: "Maher"
+    given-names: "Mahmoud"
+version: "1.1.0"
+date-released: "2026-12-21"
+license: MIT
+repository-code: "https://github.com/Mahmoud-Maher-Elsaid/PaperSentry"
+keywords:
+  - scientific claim verification
+  - SciFact
+  - SciBERT
+  - natural language processing
+references:
+  - type: conference-paper
+    title: "Fact or Fiction: Verifying Scientific Claims"
+    authors:
+      - family-names: "Wadden"
+        given-names: "David"
+      - family-names: "Lin"
+        given-names: "Shanchuan"
+      - family-names: "Lo"
+        given-names: "Kyle"
+      - family-names: "Wang"
+        given-names: "Lucy Lu"
+      - family-names: "van Zuylen"
+        given-names: "Madeleine"
+      - family-names: "Cohan"
+        given-names: "Arman"
+      - family-names: "Hajishirzi"
+        given-names: "Hannaneh"
+    year: 2020
+    collection-title: "Proceedings of EMNLP 2020"
+    url: "https://aclanthology.org/2020.emnlp-main.609/"
+  - type: conference-paper
+    title: "PubMed 200k RCT: a Dataset for Sequential Sentence Classification in Medical Abstracts"
+    authors:
+      - family-names: "Dernoncourt"
+        given-names: "Franck"
+      - family-names: "Lee"
+        given-names: "Ji Young"
+    year: 2017
+    collection-title: "Proceedings of IJCNLP 2017"
+    url: "https://aclanthology.org/I17-2052/"
+  - type: conference-paper
+    title: "SciBERT: A Pretrained Language Model for Scientific Text"
+    authors:
+      - family-names: "Beltagy"
+        given-names: "Iz"
+      - family-names: "Lo"
+        given-names: "Kyle"
+      - family-names: "Cohan"
+        given-names: "Arman"
+    year: 2019
+    collection-title: "Proceedings of EMNLP-IJCNLP 2019"
+    url: "https://aclanthology.org/D19-1371/"

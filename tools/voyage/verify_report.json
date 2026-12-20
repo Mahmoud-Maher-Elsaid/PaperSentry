@@ -1,7 +1,7 @@
 {
   "page": "PaperSentry_Interactive_Evidence_Voyage.html",
-  "bytes": 2413587,
-  "sha256": "229d73a8b4e58145f0f05d1b9b7673959c1dfeaac11dd62960b5725aa99719f7",
+  "bytes": 2414963,
+  "sha256": "60bde233266471b7834ec2b15067aa30da962b49c167fab0328cf7ee58095d12",
   "passed": 20,
   "total": 20,
   "checks": [
@@ -38,7 +38,7 @@
     {
       "name": "every rendered number shows its recorded value",
       "ok": true,
-      "detail": "145 tokens; bad []"
+      "detail": "146 tokens; bad []"
     },
     {
       "name": "embedded original figures are byte-identical to the repository files",

@@ -12,7 +12,7 @@
 - [x] Streamlit app checked: AppTest, headless HTTP 200, CPU only (`v3/results/FINAL_JRV/phase2/APP_CHECKS.json`)
 - [x] README results table generated from summary.json (`phase2/CONSISTENCY_REPORT.json`)
 - [x] Cross-artifact consistency OK (`v3/results/FINAL_JRV/phase2/CONSISTENCY_REPORT.json`)
-- [x] Frozen-artifact ledger: not identical in one git-ignored heartbeat file (`v3/runs/FINAL_JRV/status.txt`). The operator approved this exception, and it is hash-pinned (D-050, `phase2/LEDGER_EXCEPTION.json`). All other 593 fingerprints are identical, and the recheck is accepted (`phase2/FROZEN_LEDGER_RECHECK_COMPARE.json`)
+- [x] Frozen-artifact ledger: not identical in one git-ignored heartbeat file (`v3/runs/FINAL_JRV/status.txt`). The author approved this exception, and it is hash-pinned (D-050, `phase2/LEDGER_EXCEPTION.json`). All other 593 fingerprints are identical, and the recheck is accepted (`phase2/FROZEN_LEDGER_RECHECK_COMPARE.json`)
 - [x] `-Stage verify` exit 0 (`v3/results/FINAL_JRV/phase2/verify.json`)
 - [x] Staged files reviewed (no data, reserve IDs/text, weights or secrets); committed, merged and tagged `v1.0-submission` on the private remote
 - [x] Agentic component documented and demonstrated (submission update, D-051). The executed `notebooks/PaperSentry_Agentic_Supplement.ipynb` (+ HTML) covers autonomous decisions, multi-step retrieval, counter-evidence search, adaptive follow-up queries, tools, confidence-based abstention, action traces, the saved evaluation and the budget-matched single-pass comparison. It is linked from Section 23 of the final notebook, the README and Section 15 of the report. No agent improvement is claimed (paired CIs include 0)
@@ -24,7 +24,7 @@
 - [x] Interactive Evidence Voyage built and verified: `verify_voyage.py` 20/20; self-test 46/46 at 4 sizes and offline; 72 screenshots (`docs/final/TESTING_REPORT.md`)
 - [x] Comprehensive final audit written (`docs/final/COMPREHENSIVE_FINAL_AUDIT.md`); Phase 3 recomputation 153/153
 - [x] Test suites pass: root 30, V2 26, V3 100; heartbeat unchanged
-- [x] Phase 3 ledger accepted (D-056 resolved by the operator-approved exception D-058; `phase3/LEDGER_COMPARE.json`)
+- [x] Phase 3 ledger accepted (D-056 resolved by the author-approved exception D-058; `phase3/LEDGER_COMPARE.json`)
 - [x] `-Stage verify` rerun: exit 0 (`phase2/verify.json`)
 - [x] Phase 3 committed on `phase3-voyage-audit`, pushed and merged into `main`
 - [ ] Demonstration video — **none exists** in the repository; not created or claimed

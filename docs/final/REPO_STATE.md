@@ -10,9 +10,9 @@ The Phase 0 inspection started at **12:53:29Z**, which is the start of the budge
   - `v3/docs/CLAUDE_ARCHITECTURE_REVIEW_2026-12-19.md`.
 
   FINAL_JRV keeps them unchanged.
-- Layout: STANDARD in `src/papersentry`, V2 in `v2/`, V3 in `v3/src/papersentry_v3`. The established layout was kept, so the prompt's `papersentry/e4/` maps as follows:
+- Layout: STANDARD in `src/papersentry`, V2 in `v2/`, V3 in `v3/src/papersentry_v3`. The established layout was kept, so the specification's `papersentry/e4/` maps as follows:
 
-  | Prompt path | Path used |
+  | Specification path | Path used |
   |---|---|
   | `papersentry/e4/*` | `v3/src/final_jrv/*` |
   | `configs/e4.yaml` | `v3/configs/final_jrv.yaml` |
@@ -49,15 +49,15 @@ The Phase 0 inspection started at **12:53:29Z**, which is the start of the budge
 ## Token lengths
 Inputs are claim + title + all sentences, measured with the SciBERT tokenizer over gold, cited and top-5 retrieved pairs (`data_stats.json`).
 - P50 303, P90 501, **P95 590**, P99 808, max 1,937 tokens, so max_len = min(512, round-up-to-32(P95)) = **512**.
-- **Gold rationale sentences ending beyond the window:** 26.3% at 384 tokens and 12.6% at 512. Because 12.6% is too large to truncate, FINAL_JRV splits long abstracts into consecutive **sentence-aligned windows** instead of dropping trailing sentences. No sentence is lost, and only a single sentence longer than a whole window would be cut. This deviates from §2.3 of the prompt, which drops trailing sentences.
+- **Gold rationale sentences ending beyond the window:** 26.3% at 384 tokens and 12.6% at 512. Because 12.6% is too large to truncate, FINAL_JRV splits long abstracts into consecutive **sentence-aligned windows** instead of dropping trailing sentences. No sentence is lost, and only a single sentence longer than a whole window would be cut. This deviates from §2.3 of the FINAL_JRV specification, which drops trailing sentences.
 
-## Contradictions with the prompt, and resolutions
-1. The prompt says `E4`; the addendum says `FINAL_JRV`. FINAL_JRV is used everywhere.
+## Contradictions with the specification, and resolutions
+1. The FINAL_JRV specification says `E4`; its addendum says `FINAL_JRV`. FINAL_JRV is used everywhere.
 2. The official allenai evaluator is unavailable offline. See "Scorer" above.
-3. The prompt has a `--force-reopen` option. Per the addendum it does not exist: there is no reopen path at all.
+3. The specification has a `--force-reopen` option. Per its addendum it does not exist: there is no reopen path at all.
 4. Truncation is replaced by sentence-aligned windows (see "Token lengths").
-5. C0 runs after CV, and only if budget remains (addendum 17: completing the submission comes before optional ablations).
-6. The prompt's "Tier 2 for the reserve" picks the E1 unit with the best tuned inner F1. Only seed 231000814's five units are tuned, which matches the single-seed design.
+5. C0 runs after CV, and only if budget remains (specification addendum 17: completing the submission comes before optional ablations).
+6. The specification's "Tier 2 for the reserve" picks the E1 unit with the best tuned inner F1. Only seed 231000814's five units are tuned, which matches the single-seed design.
 
 ## Phase 2 state (2026-12-19, submission verification)
 - Branch `final-jrv`. HEAD `fc7f17d` (reserve predictions hash) on top of the freeze commit `67ab1da`. Remote: private `Mahmoud-Maher-Elsaid/PaperSentry`, default branch `main`; visibility checked PRIVATE.

@@ -38,7 +38,7 @@ Gates: G1 passed, G2 passed (CV ΔF1 vs E1_CAL 0.0496, 95% CI 0.0052 to 0.0925).
 2. **Joint verifier:** SciBERT reads `[CLS] claim [SEP] title [SEP] s1 [SEP] …`. A label head on [CLS] predicts NEI / SUPPORT / CONTRADICT, and a rationale head on each sentence's [SEP] scores the evidence sentences.
 3. **Decision:** `aggregate_abstract` with temperature T = 1.1161, k = 3, τ_label = 0.34 and τ_rat = 0.3.
 
-Details are in [docs/final/ARCHITECTURE.md](docs/final/ARCHITECTURE.md) and the [report](PaperSentry_Final_Report.pdf).
+Details are in [docs/final/ARCHITECTURE.md](docs/final/ARCHITECTURE.md) and the [report](PaperSentry_Final_Report.pdf). [docs/CODE_MAP.md](docs/CODE_MAP.md) shows which code the final system uses from each earlier project generation, and explains the project's terms (E1, E1_CAL, FINAL_JRV, C0/C1/C2, Plan A, G1/G2, D-numbers).
 
 ## Agentic evidence auditing (STANDARD stage)
 
@@ -54,7 +54,9 @@ Agent − single pass: Δ 0.0066 (paired 95% CI -0.0072 to 0.0237). Agent − bu
 
 ## PubMed 200k RCT sentence classification (separate task)
 
-This is a different task from claim verification: each sentence of an RCT abstract is classified by rhetorical role (BACKGROUND, OBJECTIVE, METHODS, RESULTS, CONCLUSIONS). Its numbers are not comparable with claim-verification F1. The best model, **SciBERT with context**, reached **accuracy 0.9148** and **macro F1 0.8626** on 29,493 test sentences. Context against target-only SciBERT gives Δ macro F1 0.0517 (paired 95% CI 0.0469 to 0.0564). Source: `artifacts/metrics/standard/results.json`; also shown in Section 22 of the final notebook.
+This is a different task from claim verification: each sentence of an RCT abstract is classified by rhetorical role (BACKGROUND, OBJECTIVE, METHODS, RESULTS, CONCLUSIONS). Its numbers are not comparable with claim-verification F1. The best model, **SciBERT with context**, reached **accuracy 0.9148** and **macro F1 0.8626** on 29,493 test sentences. Context against target-only SciBERT gives Δ macro F1 0.0517 (paired 95% CI 0.0469 to 0.0564). The PubMed models were trained on a fixed 2,500-abstract subset of the training split, which is 1.3% of its 190,654 training abstracts (`configs/profiles.json:3`, applied in `src/papersentry/data/prepare.py:197`), and evaluated on the full test split of 29,493 sentences. Published results trained on the full split are therefore not directly comparable.
+
+Source: `v3/results/FINAL_JRV/final/summary.json` (`context.standard_pubmed`), which records these numbers from the STANDARD results file `artifacts/metrics/standard/results.json` (local only, not in git). They are also shown in Section 22 of the final notebook and Section 9 of the agentic supplement.
 
 ## Interactive Evidence Voyage
 
@@ -79,18 +81,54 @@ Every number marked **R** (RECORDED) is read from a hash-registered artifact; ho
 | `demo/pages/1_FINAL_JRV.py` | Streamlit demo of the frozen system |
 | `PaperSentry_Interactive_Evidence_Voyage.html` | offline interactive explanation (copy in `docs/final/`); built by `tools/voyage/` |
 | `scripts/` | notebook and report builders, independent verification, consistency check, ledger, demo checks |
-| `docs/final/` | architecture, dataset provenance, reproducibility, limitations, testing report, submission checklist, repository state |
+| `docs/final/` | architecture, dataset provenance, licence correction, reproducibility, limitations, testing report, submission checklist, repository state, public release fixes |
+| `docs/CODE_MAP.md` | which modules the final system imports from earlier generations; glossary |
+| `archive/` | superseded material (the early, never-executed research notebook) |
+| `LICENSE`, `THIRD_PARTY_NOTICES.md`, `CITATION.cff` | MIT licence for the project's code; third-party licences; how to cite |
 | `v3/DECISION_LOG.md` | every protocol decision (D-001 onward; FINAL_JRV D-039 to D-048; Phase 3 D-053 onward) |
 
-Not in git: datasets, model weights and checkpoints (`v3/runs/`), caches, `.venv`.
+Not in git: datasets, model weights and checkpoints (`v3/runs/`), caches, `.venv`. See [What runs from a fresh clone](#what-runs-from-a-fresh-clone).
+
+## What runs from a fresh clone
+
+The repository publishes the code, the executed notebooks, the PDF report, the voyage and every aggregate result. It does **not** publish the datasets, the fine-tuned checkpoint or the run folders. Without them, the following cannot run:
+
+| Component | Needs (not in git) |
+|---|---|
+| Streamlit demo (`demo/pages/1_FINAL_JRV.py`): claim verification | `v3/runs/FINAL_JRV/FINAL_A/best.pt` (the fine-tuned checkpoint, about 440 MB) and `v3/runs/FINAL_JRV/FINAL_A/calib.json`, both listed with their SHA-256 in `v3/results/FINAL_JRV/FREEZE_MANIFEST.json`; the SciBERT and MiniLM snapshots (`models/assets.json`, `.cache/hf/`); the SciFact corpus in `data/` |
+| Re-executing `notebooks/PaperSentry_Final.ipynb` | `data/processed/`, `models/assets.json`, the CV run folders under `v3/runs/FINAL_JRV/` (curves, out-of-fold predictions) and the files above |
+| Re-executing `notebooks/PaperSentry_Agentic_Supplement.ipynb` | the STANDARD-stage models and metrics in `artifacts/` (about 13 GB) |
+| Data-dependent tests | `data/`, `models/assets.json`, `v2/runs/`. In a fresh clone the V3 tests that need them are skipped with the reason `requires local data: <path>`. Two V2 tests that need `data/processed/standard/` still fail with `FileNotFoundError`, because `v2/` is a frozen, fingerprinted tree and is not edited |
+| Rebuilding and verifying the voyage (`tools/voyage/`) | `artifacts/metrics/standard/results.json`. Its source-hash check also expects LF line endings, as stored in git (on Windows, clone with `git -c core.autocrlf=false clone …`) |
+
+**Why they are not published.** The checkpoint and run folders are too large for git (`v3/runs/` is about 18 GB, `artifacts/` about 13 GB), and they are derived from the datasets, whose raw files PaperSentry does not redistribute (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). The datasets can be obtained from their sources; checksums are in [docs/final/DATASET_PROVENANCE.md](docs/final/DATASET_PROVENANCE.md). Retraining is locked after the confirmatory run (D-047), so a new checkpoint would not be the frozen system.
+
+**What you can inspect without them:**
+* all source code, configurations and protocol records;
+* the executed notebooks with their outputs (`notebooks/*.ipynb` and the HTML exports);
+* the [PDF report](PaperSentry_Final_Report.pdf) and the offline [Interactive Evidence Voyage](PaperSentry_Interactive_Evidence_Voyage.html);
+* the aggregate results (`v3/results/FINAL_JRV/final/summary.json`, `reserve/metrics.json`, `reserve/confusion.csv`, figures);
+* the Streamlit page itself: it opens and shows the verified results; submitting a claim shows which frozen files are missing instead of failing;
+* the tests: in a fresh clone the root suite passes (30), the V3 suite passes 72 and skips 28 with their reasons, and the V2 suite passes 15, skips 9 and has the 2 data failures noted above.
 
 ## Requirements and installation
 
-Requirements are Windows with PowerShell, Python 3.11 and, for training, an NVIDIA GPU with 8 GB. The environment lives inside the project. `scripts/setup.ps1` creates `.venv` with `py -3.11 -m venv .venv`, installs torch 2.7.1 (CUDA 12.8 wheel) and then `requirements.txt`. The local model snapshots (SciBERT, MiniLM) and the datasets must be present as described in [docs/final/DATASET_PROVENANCE.md](docs/final/DATASET_PROVENANCE.md). Everything runs offline afterwards.
+The project was developed and tested on **Windows with PowerShell**, Python 3.11 and, for training, an NVIDIA GPU with 8 GB. The environment lives inside the project. `scripts/setup.ps1` creates `.venv` with `py -3.11 -m venv .venv`, installs torch 2.7.1 (CUDA 12.8 wheel) and then `requirements.txt`. The local model snapshots (SciBERT, MiniLM) and the datasets must be present as described in [docs/final/DATASET_PROVENANCE.md](docs/final/DATASET_PROVENANCE.md). Everything runs offline afterwards.
 
-## Tested commands
+**macOS / Linux (not tested).** The orchestrator `run_final.ps1` is Windows-specific. The Python entry points are portable; the equivalent set-up is:
+```bash
+python3.11 -m venv .venv
+. .venv/bin/activate
+pip install torch==2.7.1   # choose the CPU or CUDA build for your platform from pytorch.org
+pip install -r requirements.txt
+python -m pytest -q tests
+python -m streamlit run demo/pages/1_FINAL_JRV.py --server.headless true
+python tools/voyage/build_voyage.py   # needs the local artifacts/ results file
+```
 
-Run these from the project root. Each one was run successfully for this submission.
+## Tested commands (Windows PowerShell)
+
+Run these from the project root. Each one was run successfully for this submission on the author's machine, with the local data, checkpoint and run folders present (see [What runs from a fresh clone](#what-runs-from-a-fresh-clone)).
 
 * Verify the submission (tests, independent verification, consistency, ledger status):
   ```powershell
@@ -145,14 +183,27 @@ The main points are:
 * Mined negatives are unjudged, so their labels may be noisy.
 * Training used a single seed, and the corpus is closed.
 * The audits were AI-assisted.
+* The PubMed models were trained on a 2,500-abstract subset (1.3% of the training split).
+* The reserve timeline rests on git commit timestamps set by the author's machine, which are not independently attested.
+* The registration number is published intentionally and was also used as the random seed.
 
 The full list is in [docs/final/LIMITATIONS.md](docs/final/LIMITATIONS.md).
 
 ## Datasets and citations
 
-* **SciFact:** Wadden et al. (2020), *Fact or Fiction: Verifying Scientific Claims*, EMNLP. https://github.com/allenai/scifact. Licence CC BY-NC 2.0, non-commercial research.
-* **PubMed 200k RCT:** Dernoncourt & Lee (2017), IJCNLP. https://github.com/Franck-Dernoncourt/pubmed-rct. Used only by the earlier STANDARD stage.
-* **SciBERT:** Beltagy et al. (2019), EMNLP. **MiniLM:** all-MiniLM-L6-v2 (Apache 2.0).
+* **SciFact:** Wadden, D., Lin, S., Lo, K., Wang, L. L., van Zuylen, M., Cohan, A., Hajishirzi, H. (2020). *Fact or Fiction: Verifying Scientific Claims.* EMNLP. https://aclanthology.org/2020.emnlp-main.609/ · https://github.com/allenai/scifact.
+  **Licence: two statements.** The upstream `LICENSE.md` (since 2023-09-28) gives the claims **CC BY 4.0** and the corpus abstracts **ODC-By 1.0**, because the abstracts are part of S2ORC. The original 2020 release and the Hugging Face dataset card give **CC BY-NC 2.0**. PaperSentry uses SciFact for non-commercial academic purposes, which is consistent with either reading. The frozen record `v3/protocol/licences.json` keeps the old statement; see [docs/final/LICENCES_CORRECTION.md](docs/final/LICENCES_CORRECTION.md).
+* **S2ORC** (source of the SciFact abstracts): Lo, K., Wang, L. L., Neumann, M., Kinney, R., Weld, D. S. (2020). *S2ORC: The Semantic Scholar Open Research Corpus.* ACL. https://aclanthology.org/2020.acl-main.447/. Abstract sentences reproduced as examples in the notebooks and the voyage are attributed to S2ORC / Semantic Scholar (ODC-By 1.0) and SciFact.
+* **PubMed 200k RCT:** Dernoncourt, F., Lee, J. Y. (2017). *PubMed 200k RCT: a Dataset for Sequential Sentence Classification in Medical Abstracts.* IJCNLP. https://aclanthology.org/I17-2052/ · https://github.com/Franck-Dernoncourt/pubmed-rct. No licence was found upstream; used only by the earlier STANDARD stage, and its text is not redistributed.
+* **SciBERT:** Beltagy, I., Lo, K., Cohan, A. (2019). EMNLP-IJCNLP. https://aclanthology.org/D19-1371/ (Apache 2.0). **MiniLM:** sentence-transformers/all-MiniLM-L6-v2 (Apache 2.0).
+
+## Licence
+
+PaperSentry's own code is released under the [MIT licence](LICENSE). Datasets, dataset excerpts, model weights and other third-party content keep their own licences: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). To cite the project, use [CITATION.cff](CITATION.cff).
+
+## AI assistance
+
+This project was built with AI assistance (Claude Code). `AGENTS.md` and `CLAUDE.md` are the instructions that were used for the AI coding assistant. Audits and claim grouping were AI-assisted, as stated in the limitations, and every reported number is produced by scripts from saved artifacts.
 
 ## Earlier project stages
 

@@ -34,8 +34,10 @@ def evidence_card(doc: dict, expanded: bool = False) -> None:
 
 st.title("PaperSentry")
 st.caption("Scientific evidence verification · AASTMT · Mahmoud Maher")
-st.caption("Data: SciFact claims and abstracts (Wadden et al., 2020; github.com/allenai/scifact), CC BY-NC 2.0, "
-           "shown for non-commercial academic use with attribution.")
+st.caption("Data: SciFact claims (Wadden et al., 2020; github.com/allenai/scifact; CC BY 4.0 per the upstream "
+           "LICENSE.md, CC BY-NC 2.0 per the original release and the Hugging Face card) and SciFact corpus abstracts "
+           "from S2ORC / Semantic Scholar (Lo et al., 2020; ODC-By 1.0). Shown for non-commercial academic use, which "
+           "is consistent with either licence statement; see THIRD_PARTY_NOTICES.md.")
 with st.sidebar:
     st.header("Audit settings")
     profile = st.radio("Experiment profile", ("standard", "smoke", "extended"), format_func=str.upper)

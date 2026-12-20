@@ -86,6 +86,13 @@ def main():
     vals = values(s, [])
     allowed4 = {f"{v:.4f}" for v in vals} | {f"{-v:.4f}" for v in vals}
     allowed_pct = {f"{100 * v:.1f}" for v in vals if 0 <= v <= 1}
+    # D-060: the one non-summary percentage allowed is the disclosed PubMed training-subset share, recomputed here from
+    # configs/profiles.json (standard pub_train) and the raw training split (190,654 abstracts; counted from
+    # data/raw/pubmed/train.txt when present, else the documented count).
+    pub_train = json.loads((ROOT / "configs" / "profiles.json").read_text(encoding="utf-8"))["standard"]["pub_train"]
+    raw = ROOT / "data" / "raw" / "pubmed" / "train.txt"
+    total = (sum(line.startswith("###") for line in raw.open(encoding="utf-8")) if raw.exists() else 190654)
+    allowed_pct.add(f"{100 * pub_train / total:.1f}")
     ids = seal.sealed_ids(RESERVE)
     prefixes = [r["claim"][:60] for r in t1_all() if r["id"] in ids]   # held in memory only, never written
     scored = datetime.fromisoformat(s["sources"]["reserve_scored_utc"].replace("Z", "+00:00")).timestamp()

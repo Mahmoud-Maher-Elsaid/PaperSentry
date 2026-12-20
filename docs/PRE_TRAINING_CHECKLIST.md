@@ -1,6 +1,6 @@
 # Pre-training checklist (STANDARD)
 
-Work through the gates in order, in PowerShell from `F:\AI\Ran_Project\PaperSentry`. Do not start STANDARD `run` until gates 1–4 pass. Background for each item is in `docs/CLAUDE_INDEPENDENT_AUDIT.md`.
+Work through the gates in order, in PowerShell from the project root (`<PROJECT_ROOT>`, the folder where you cloned PaperSentry). Do not start STANDARD `run` until gates 1–4 pass. Background for each item is in `docs/CLAUDE_INDEPENDENT_AUDIT.md`.
 
 ## Gate 0: Git ownership (needed only for commits; does not block training)
 
@@ -8,15 +8,15 @@ Work through the gates in order, in PowerShell from `F:\AI\Ran_Project\PaperSent
 
 ```powershell
 # Option A: per command, changes nothing outside the project
-git -c safe.directory=F:/AI/Ran_Project/PaperSentry status
+git -c safe.directory=<PROJECT_ROOT> status
 # Option B: permanent; edits your user-level ~/.gitconfig (operator decision)
-git config --global --add safe.directory F:/AI/Ran_Project/PaperSentry
+git config --global --add safe.directory <PROJECT_ROOT>
 ```
 
 ## Gate 1: Pinned environment
 
 ```powershell
-Set-Location 'F:\AI\Ran_Project\PaperSentry'
+Set-Location '<PROJECT_ROOT>'
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 . .\scripts\env.ps1
@@ -92,7 +92,7 @@ Get-Content artifacts\logs\standard\operations.log -Wait -Tail 20
 
 ```powershell
 & $PaperSentryPython -m papersentry --profile standard report
-& $PaperSentryPython -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=600 notebooks/PaperSentry_Research.ipynb
+& $PaperSentryPython -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=600 archive/PaperSentry_Research.ipynb
 New-Item -ItemType Directory -Force artifacts/figures/standard/report_render
 pdftoppm -r 120 -png reports/PaperSentry_Technical_Report.pdf artifacts/figures/standard/report_render/page
 & $PaperSentryPython -m streamlit run demo/app.py
