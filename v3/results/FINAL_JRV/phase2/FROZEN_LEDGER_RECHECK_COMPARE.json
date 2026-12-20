@@ -20,7 +20,13 @@
    "fc7f17d": true,
    "a9011c2": true
   },
-  "baseline_byte_prefix_unchanged": true
+  "baseline_byte_prefix_unchanged": false,
+  "d056": {
+   "ok": true,
+   "exception_file": "LEDGER_EXCEPTION_D056.json",
+   "git_blob_byte_prefix": true,
+   "baseline_byte_prefix_unchanged": true
+  }
  },
  "accepted": true
 }

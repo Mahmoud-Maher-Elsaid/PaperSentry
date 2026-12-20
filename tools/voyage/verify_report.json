@@ -1,0 +1,112 @@
+{
+  "page": "PaperSentry_Interactive_Evidence_Voyage.html",
+  "bytes": 2413587,
+  "sha256": "d0ec85d6ebb8923c8cbbc2b4b6a307b31ee1f258bc3544f0eb4b8664f27caee3",
+  "passed": 20,
+  "total": 20,
+  "checks": [
+    {
+      "name": "builder runs",
+      "ok": true,
+      "detail": "wrote PaperSentry_Interactive_Evidence_Voyage.html: 2.41 MB, 20 stations, 34 nodes, 276 metrics, 18 figures"
+    },
+    {
+      "name": "page size under 6 MB",
+      "ok": true,
+      "detail": "2.41 MB"
+    },
+    {
+      "name": "docs/final copy is byte-identical",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "embedded data block found",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "every source file matches its embedded SHA-256",
+      "ok": true,
+      "detail": "69 files; mismatched []"
+    },
+    {
+      "name": "every RECORDED metric re-resolves from its artifact",
+      "ok": true,
+      "detail": "276 metrics; bad []"
+    },
+    {
+      "name": "every rendered number shows its recorded value",
+      "ok": true,
+      "detail": "145 tokens; bad []"
+    },
+    {
+      "name": "embedded original figures are byte-identical to the repository files",
+      "ok": true,
+      "detail": "18 figures; bad []"
+    },
+    {
+      "name": "threshold demo sources are hash-registered",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "node: page decision rule reproduces every recorded outer-fold F1",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "mean": 0.4804318159446813
+      }
+    },
+    {
+      "name": "node: mean outer F1 equals the recorded mean exactly",
+      "ok": true,
+      "detail": "0.4804318159446813 vs 0.4804318159446813"
+    },
+    {
+      "name": "seal registry provides reserve IDs",
+      "ok": true,
+      "detail": 117
+    },
+    {
+      "name": "no claim shown or scored in the page is a reserve claim",
+      "ok": true,
+      "detail": "664 claim ids checked; overlap 0"
+    },
+    {
+      "name": "no reserve claim ID appears in the page text",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "no reserve claim text appears in the page",
+      "ok": true,
+      "detail": "117 prefixes scanned; hits 0"
+    },
+    {
+      "name": "no absolute Windows or user paths",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "no e-mail addresses",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no secrets or tokens",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "no network references (http, CDN, fonts, link, fetch, XHR, websocket, iframe)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "content security policy blocks network access",
+      "ok": true,
+      "detail": null
+    }
+  ]
+}

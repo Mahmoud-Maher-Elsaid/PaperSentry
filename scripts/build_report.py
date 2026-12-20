@@ -200,7 +200,7 @@ def build() -> Path:
       f"frozen FINAL_JRV reached precision {f(H['reserve_precision'])}, recall {f(H['reserve_recall'])} and F1 "
       f"{f(H['reserve_f1'])} (95% CI {f(H['reserve_f1_ci_lo'])}–{f(H['reserve_f1_ci_hi'])}). The pre-declared "
       f"comparators, scored in the same pass, reached F1 {f(H['reserve_e1_cal_f1'])} (E1_CAL) and "
-      f"{f(H['reserve_e1_f1'])} (E1). FINAL_JRV's reserve F1 is higher than E1's as frozen (an observed improvement; no paired confidence interval against E1 was computed, so no statistical significance is claimed). "
+      f"{f(H['reserve_e1_f1'])} (E1). FINAL_JRV's reserve F1 is higher than E1's as frozen (paired ΔF1 {f(H['reserve_delta_vs_e1'])}, 95% CI {f(H['reserve_delta_vs_e1_ci_lo'])}–{f(H['reserve_delta_vs_e1_ci_hi'])}, excluding zero; E1_CAL gains as much, so the gain is credited to calibrated abstention). "
       "FINAL_JRV's cross-validation advantage over E1_CAL did not replicate on the reserve. Every number was recomputed by an independent script "
       f"({vs['MATCH']} of {vs['checks']} checks matched).")
 
@@ -405,8 +405,8 @@ def build() -> Path:
       "label-only F1, but on the reserve its F1 is below E1_CAL's and the paired CI includes zero. The reserve "
       "therefore does not confirm that advantage: FINAL_JRV's cross-validation advantage over E1_CAL did not "
       "replicate on the reserve. Both systems scored higher F1 than E1 as frozen, on CV and on the reserve; these "
-      "are observed improvements (no paired confidence interval against E1 was computed, so no statistical "
-      "significance is claimed). On CV the paired ΔF1 against E1_CAL has a 95% CI above zero. FINAL_JRV's gain lies in the label decision, above all abstention on irrelevant abstracts. Its "
+      f"have paired 95% CIs above zero for FINAL_JRV (reserve ΔF1 {f(H['reserve_delta_vs_e1'])}, CI {f(H['reserve_delta_vs_e1_ci_lo'])}–{f(H['reserve_delta_vs_e1_ci_hi'])}; "
+      f"CV ΔF1 {f(H['cv_delta_vs_e1'])}, CI {f(H['cv_delta_vs_e1_ci_lo'])}–{f(H['cv_delta_vs_e1_ci_hi'])}), but E1_CAL gains as much. On CV the paired ΔF1 against E1_CAL has a 95% CI above zero. FINAL_JRV's gain lies in the label decision, above all abstention on irrelevant abstracts. Its "
       "rationale selection (sentence-level and label+rationale F1) is weaker than that of E1's dedicated ranker.")
 
     # ------------------------------------------------------------------ comparisons and figures
@@ -565,7 +565,7 @@ def build() -> Path:
     t("FINAL_JRV replaced a two-model pipeline with one joint verifier trained on the windows and retrieved negatives "
       "it meets at inference. It raised NEI detection on irrelevant abstracts and passed both pre-registered gates on "
       "cross-validation. On the single confirmatory reserve evaluation it scored a higher F1 than the earlier "
-      "system as frozen (an observed improvement, not tested with a paired interval), and its cross-validation "
+      "system as frozen (paired 95% CI above zero), and its cross-validation "
       "advantage over the same old models with calibrated abstention (E1_CAL) did not replicate: no advantage over the same old models with calibrated abstention (E1_CAL). Calibration "
       "and abstention therefore explain much of the gain over E1. The joint model's contribution beyond them is not "
       "established on held-out data, and its rationale selection is weaker. Promising next steps are more seeds and "

@@ -1,0 +1,31 @@
+{
+ "decision": "D-056 (resolved by D-058)",
+ "approved_by": "operator (written instruction, 2026-12-20)",
+ "created_utc": "2026-12-20T20:55:20.280188Z",
+ "file": "v3/DECISION_LOG.md",
+ "cause": "a `sed -i` typo fix in the new D-055 entry rewrote the file and removed 485 CR bytes from earlier lines",
+ "superseded_byte_prefixes": {
+  "phase2_D052_baseline": {
+   "bytes": 52249,
+   "sha256": "5c73339ed2096f3eebc0bfaff85ce5581020580a67ab6cb3ffad39516bb0eb6e"
+  },
+  "phase3_BEFORE_append_only": {
+   "bytes": 52249,
+   "sha256": "5c73339ed2096f3eebc0bfaff85ce5581020580a67ab6cb3ffad39516bb0eb6e"
+  },
+  "status": "not reconstructed; the bytes no longer exist"
+ },
+ "content_proof": {
+  "git_commit": "59d2a3c",
+  "blob": "b677dc2709084498b056ffe4d5982485305a5f3a",
+  "blob_bytes": 51764,
+  "argument": "baseline pinned 05:39Z and still the whole file at 17:51Z; commit 59d2a3c at 05:47Z stored it with CRLF->LF; 52249 - 51764 = 485 CR bytes removed"
+ },
+ "git_commit": "59d2a3c",
+ "baseline": {
+  "bytes": 58941,
+  "sha256": "bcadb461b054a5736372a659890ca727b47fed547e7ba1514f068c44335b850c",
+  "note": "file bytes right after the D-058 entry was written; must stay an exact byte prefix"
+ },
+ "scope": "only the decision-log append-only checks (phase2 D-052 baseline prefix, phase3 BEFORE prefix): the 59d2a3c blob and this baseline must both be exact byte prefixes of the current file; all other fingerprints and checks unchanged"
+}

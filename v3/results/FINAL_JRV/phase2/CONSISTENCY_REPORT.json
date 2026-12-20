@@ -5,14 +5,14 @@
    "path": "README.md",
    "run_id_embedded": true,
    "newer_than_reserve_scoring": true,
-   "metrics_checked": 33,
+   "metrics_checked": 39,
    "problems": []
   },
   "notebook (executed outputs)": {
    "path": "notebooks/PaperSentry_Final.ipynb",
    "run_id_embedded": true,
    "newer_than_reserve_scoring": true,
-   "metrics_checked": 190,
+   "metrics_checked": 196,
    "problems": [],
    "error_outputs": 0,
    "figures": 14
@@ -42,14 +42,14 @@
    "path": "PaperSentry_Final_Report.pdf",
    "run_id_embedded": true,
    "newer_than_reserve_scoring": true,
-   "metrics_checked": 142,
+   "metrics_checked": 151,
    "problems": []
   },
   "docs/final/LIMITATIONS.md": {
    "path": "docs/final/LIMITATIONS.md",
    "run_id_embedded": true,
    "newer_than_reserve_scoring": true,
-   "metrics_checked": 13,
+   "metrics_checked": 19,
    "problems": []
   },
   "docs/final/REPRODUCIBILITY.md": {
@@ -79,6 +79,9 @@
     "reserve_delta_vs_e1_cal",
     "reserve_delta_vs_e1_cal_ci_lo",
     "reserve_delta_vs_e1_cal_ci_hi",
+    "reserve_delta_vs_e1",
+    "reserve_delta_vs_e1_ci_lo",
+    "reserve_delta_vs_e1_ci_hi",
     "cv_mean_f1_final_jrv",
     "cv_mean_f1_e1_cal",
     "cv_mean_f1_e1"

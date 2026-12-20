@@ -1,5 +1,27 @@
 # TESTING_REPORT (FINAL_JRV)
 
+## Phase 3: interactive voyage and comprehensive audit, 2026-12-20 (summary run_id 551eab8ed5566b58)
+
+No training, recalibration, threshold change or reserve access happened. Commands that execute project code redirected the heartbeat and logs to `.tmp/phase3/`. `v3/runs/FINAL_JRV/status.txt` stayed at SHA-256 a380a7ee… before and after every run.
+
+| Check | Command | Result | Proof |
+|---|---|---|---|
+| Phase 3 recomputation (fresh code) | `.\.venv\Scripts\python.exe scripts\phase3_audit_recompute.py` | **153/153 OK**: PubMed metrics; agent metrics and traces (295/5 stop reasons, 146 answered); independent agent bootstrap (both CIs include 0); CV means; leakage (658 pool, 117 reserve, 416 groups, PMID overlap 0); windowing (838 gold sentences covered, 0 lost) | `v3/results/FINAL_JRV/phase3/AUDIT_RECOMPUTE.json` |
+| Voyage verifier | `.\.venv\Scripts\python.exe tools\voyage\build_voyage.py; .\.venv\Scripts\python.exe tools\voyage\verify_voyage.py` | **20/20 PASS**: 276 metrics re-resolved; 69 source hashes; 145 rendered tokens; 18 original figures byte-identical; node reproduces all 5 outer-fold F1 exactly (mean 0.4804318159446813); reserve overlap 0; no paths, e-mails, secrets or network references; 2.41 MB | `tools/voyage/verify_report.json` |
+| Voyage self-test | headless Edge (project-local profile in `.tmp/edge-profile`) `--dump-dom "…#selftest"` at 1440×900, 1024×768, 768×1024 and 504×844 | **46/46** at each size, 0 console errors or warnings | `<pre id="selftest-result">` output |
+| Voyage offline | same, with `--proxy-server=127.0.0.1:9` | **46/46** | same |
+| Voyage screenshots | headless Edge `--screenshot`; the 390×844 shots go through a 390×844 iframe, because headless Edge's minimum window width is about 504 px | 72 PNGs (9 views × 4 sizes × 2 themes), inspected; the defects found were fixed | `docs/final/voyage_screenshots/` |
+| Root suite | `.\.venv\Scripts\python.exe -B -m pytest tests -q -p no:cacheprovider -m "not slow" --basetemp=.tmp\phase3\pytest\root` | **30 passed** | this section |
+| V2 suite | same for `v2/tests` | **26 passed** | this section |
+| V3 suite | same for `v3/tests` (includes FINAL_JRV and the miniature dry run) | **100 passed** in 214.6 s | this section |
+| CPU reproduction of the frozen model | `tools/voyage/extract_recorded.py` (CPU, sandboxed) | max logit difference 0.0098 vs saved C1 fold-0 scores; argmax 7/7 | `tools/voyage/recorded_inference.json` |
+| Streamlit headless | `.\.venv\Scripts\python.exe -m streamlit run demo\pages\1_FINAL_JRV.py --server.headless true --server.port 8599` | **HTTP 200**, health `ok`; stopped by PID; port closed | this section |
+| Cross-artifact consistency | `.\.venv\Scripts\python.exe -B scripts\phase2_consistency.py` | **OK** (exit 0) after the D-054 regeneration | `phase2/CONSISTENCY_REPORT.json` |
+| Phase 3 ledger | `.\.venv\Scripts\python.exe scripts\phase3_ledger.py after` | **accepted (exit 0)**: 594/594 fingerprints identical; RUN_LOG prefix intact; DECISION_LOG accepted via the operator-approved D-056 exception (D-058) after a content-level proof that only CR bytes were removed | `v3/results/FINAL_JRV/phase3/LEDGER_COMPARE.json` |
+| Verify stage | `powershell -ExecutionPolicy Bypass -File .\run_final.ps1 -Stage verify` | **exit 0**: pytest 26 passed; independent verification 315/315 MATCH; consistency OK; frozen ledger accepted; reserve accessed once after the freeze; heartbeat unchanged | `v3/results/FINAL_JRV/phase2/verify.json` |
+
+---
+
 ## Phase 2: submission verification, 2026-12-19 (summary run_id 551eab8ed5566b58)
 
 No training, recalibration or new reserve predictions happened in this phase. Every check below was run in this phase.

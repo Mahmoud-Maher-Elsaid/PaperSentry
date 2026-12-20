@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'none'; connect-src 'none'">
+<meta name="color-scheme" content="light dark">
+<title>PaperSentry — Interactive Evidence Voyage</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar" role="banner">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">¶</span>
+    <div>
+      <h1 class="brand-title">PaperSentry <span class="brand-sub">Interactive Evidence Voyage</span></h1>
+      <p class="brand-meta" id="brand-meta"></p>
+    </div>
+  </div>
+  <nav class="modes" aria-label="Mode">
+    <button type="button" class="mode-btn" data-mode="voyage" aria-pressed="true">Voyage</button>
+    <button type="button" class="mode-btn" data-mode="explorer" aria-pressed="false">Explorer</button>
+    <button type="button" class="mode-btn" data-mode="report" aria-pressed="false">Report</button>
+  </nav>
+  <div class="tools">
+    <button type="button" id="btn-play" class="icon-btn" aria-label="Play the voyage automatically" aria-pressed="false">▶</button>
+    <label class="speed"><span class="sr-only">Autoplay speed</span>
+      <select id="sel-speed" aria-label="Autoplay speed">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+      </select>
+    </label>
+    <button type="button" id="btn-motion" class="icon-btn" aria-pressed="false" aria-label="Reduce motion">◐ motion</button>
+    <button type="button" id="btn-theme" class="icon-btn" aria-label="Switch to dark theme">☾</button>
+    <button type="button" id="btn-help" class="icon-btn" aria-label="Keyboard shortcuts and help" aria-haspopup="dialog">?</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Mode 1: Voyage -->
+  <section id="mode-voyage" class="mode" aria-label="Research voyage">
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <canvas id="thread" aria-hidden="true"></canvas>
+        <canvas id="scene" role="img" aria-label=""></canvas>
+        <div class="stage-caption" id="scene-caption"></div>
+        <div class="stage-nav">
+          <button type="button" class="nav-btn" id="btn-prev" aria-label="Previous station">‹</button>
+          <ol class="rail" id="rail" aria-label="Stations"></ol>
+          <button type="button" class="nav-btn" id="btn-next" aria-label="Next station">›</button>
+        </div>
+      </div>
+      <aside class="panel" id="panel" aria-label="Station details">
+        <div class="sheet-handle" id="sheet-handle" role="button" tabindex="0" aria-label="Resize panel"></div>
+        <div class="panel-body" id="panel-body"></div>
+      </aside>
+    </div>
+    <p class="sr-only" aria-live="polite" id="live"></p>
+  </section>
+
+  <!-- Mode 2: Explorer -->
+  <section id="mode-explorer" class="mode" hidden aria-label="Architecture explorer">
+    <div class="explorer-bar">
+      <div class="seg" role="group" aria-label="Track">
+        <button type="button" data-track="all" aria-pressed="true">All</button>
+        <button type="button" data-track="pubmed" aria-pressed="false">PubMed</button>
+        <button type="button" data-track="scifact" aria-pressed="false">SciFact</button>
+        <button type="button" data-track="agent" aria-pressed="false">Agent</button>
+      </div>
+      <div class="seg" role="group" aria-label="Phase">
+        <button type="button" data-phase="all" aria-pressed="true">All phases</button>
+        <button type="button" data-phase="train" aria-pressed="false">Train</button>
+        <button type="button" data-phase="calibrate" aria-pressed="false">Calibrate</button>
+        <button type="button" data-phase="evaluate" aria-pressed="false">Evaluate</button>
+        <button type="button" data-phase="use" aria-pressed="false">Use</button>
+      </div>
+      <div class="seg" role="group" aria-label="Zoom">
+        <button type="button" id="z-out" aria-label="Zoom out">−</button>
+        <button type="button" id="z-fit" aria-label="Fit all">Fit</button>
+        <button type="button" id="z-in" aria-label="Zoom in">+</button>
+      </div>
+      <button type="button" id="btn-walk" class="primary">Follow one claim</button>
+      <span class="zoom-level" id="zoom-level" aria-live="polite"></span>
+    </div>
+    <div class="stage-wrap">
+      <div class="stage map-stage">
+        <canvas id="map" tabindex="0" role="application" aria-label="Zoomable architecture map. Use Tab to move between components, Enter to inspect, plus and minus to zoom, arrows to pan, 0 to fit, Escape to go up."></canvas>
+        <div class="walk" id="walk" hidden>
+          <div class="walk-text" id="walk-text" aria-live="polite"></div>
+          <div class="walk-ctl">
+            <button type="button" id="walk-back">Back</button>
+            <span id="walk-count"></span>
+            <button type="button" id="walk-next" class="primary">Next</button>
+            <button type="button" id="walk-close" aria-label="Close walkthrough">Close</button>
+          </div>
+        </div>
+        <ul class="sr-only" id="map-list" aria-label="Components"></ul>
+      </div>
+      <aside class="panel" id="inspector" aria-label="Inspector">
+        <div class="sheet-handle" role="button" tabindex="0" aria-label="Resize panel"></div>
+        <div class="panel-body" id="inspector-body"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Mode 3: Report -->
+  <section id="mode-report" class="mode report" hidden aria-label="Report"></section>
+
+</main>
+
+<footer class="foot">
+  Built with an AI assistant (Claude). All recorded numbers come from the project's verified artifacts; worked examples and illustrations are labelled.
+  <span class="legend"><span class="badge rec">R</span> RECORDED <span class="badge wex">W</span> WORKED EXAMPLE <span class="badge ill">I</span> ILLUSTRATION</span>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<dialog id="help" aria-labelledby="help-title">
+  <h2 id="help-title">Keyboard and help</h2>
+  <table class="keys">
+    <tr><th>← → / PageUp PageDown</th><td>previous / next station</td></tr>
+    <tr><th>Home / End</th><td>first / last station</td></tr>
+    <tr><th>Space</th><td>play / pause the voyage</td></tr>
+    <tr><th>1 2 3</th><td>Voyage · Explorer · Report</td></tr>
+    <tr><th>T</th><td>toggle theme</td></tr>
+    <tr><th>M</th><td>toggle reduced motion</td></tr>
+    <tr><th>Explorer: + − 0 arrows</th><td>zoom in / out / fit / pan</td></tr>
+    <tr><th>Explorer: Tab Enter Esc</th><td>next component / inspect / up one level</td></tr>
+  </table>
+  <p><span class="badge rec">R</span> <strong>RECORDED</strong>: read from a saved artifact (hover or focus a number to see its file and SHA-256).
+     <span class="badge wex">W</span> <strong>WORKED EXAMPLE</strong>: an exact computation on a small fictional or development input.
+     <span class="badge ill">I</span> <strong>ILLUSTRATION</strong>: a visual simulation of a mechanism, not a model output.</p>
+  <form method="dialog"><button class="primary" type="submit">Close</button></form>
+</dialog>
+<pre id="selftest-result" hidden></pre>
+<script id="voyage-data" type="application/json">/*__DATA__*/</script>
+<script>/*__JS__*/</script>
+</body>
+</html>

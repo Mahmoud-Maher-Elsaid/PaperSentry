@@ -216,3 +216,20 @@ Every run, skip, failure and gate decision is appended here.
 - 2026-12-20 05:42:35Z (elapsed 1009.1 min): verify: independent verification True, consistency True, frozen ledger True
 - 2026-12-20 05:42:35Z (elapsed 1009.1 min): stage verify: done
 - 2026-12-20 05:47:02Z: D-052 approved by the operator and recorded; LEDGER_EXCEPTION_D052.json pins the decision-log baseline; ledger recheck accepted; -Stage verify exit 0 (IV 315/315, consistency OK, frozen ledger accepted); v3/tests 100 passed; heartbeat unchanged.
+- 2026-12-20 17:55:59Z (elapsed 1742.5 min): stage collect: start
+- 2026-12-20 17:56:01Z (elapsed 1742.5 min): collect: summary.json (run_id 551eab8ed5566b58) with 10 figures from verified files
+- 2026-12-20 17:56:01Z (elapsed 1742.5 min): stage collect: done
+- 2026-12-20 17:56:01Z (elapsed 1742.5 min): stage notebook: start
+- 2026-12-20 17:56:01Z (elapsed 1742.5 min): notebook: interpreter .venv\Scripts\python.exe; kernel papersentry-venv at .jupyter\data\kernels\papersentry-venv
+- 2026-12-20 17:56:09Z (elapsed 1742.7 min): stage notebook: start
+- 2026-12-20 17:56:09Z (elapsed 1742.7 min): notebook: interpreter .venv\Scripts\python.exe; kernel papersentry-venv at .jupyter\data\kernels\papersentry-venv
+- 2026-12-20 17:58:53Z (elapsed 1745.4 min): notebook: agentic supplement executed; errors 0, figures 2, scan problems []
+- 2026-12-20 17:58:53Z (elapsed 1745.4 min): notebook: executed; errors 0, figures 14, scan problems []
+- 2026-12-20 17:58:53Z (elapsed 1745.4 min): stage notebook: done
+- 2026-12-20 17:58:54Z (elapsed 1745.4 min): stage report: start
+- 2026-12-20 17:58:58Z (elapsed 1745.5 min): report: PaperSentry_Final_Report.pdf built; 15 page images in .tmp/report_pages for visual review
+- 2026-12-20 17:58:58Z (elapsed 1745.5 min): stage report: done
+- 2026-12-20 20:56:21Z (elapsed 1922.9 min): stage verify: start
+- 2026-12-20 20:58:20Z (elapsed 1924.9 min): verify: pytest ok=True, reserve accesses=1, opened once after freeze=True, missing=[]
+- 2026-12-20 20:58:20Z (elapsed 1924.9 min): verify: independent verification True, consistency True, frozen ledger True
+- 2026-12-20 20:58:20Z (elapsed 1924.9 min): stage verify: done

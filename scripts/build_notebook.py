@@ -402,6 +402,9 @@ for n in ("E1_CAL", "E1"):
     print(f"  {n:7s} P {f(v['precision'])} R {f(v['recall'])} F1 {f(v['f1'])} CI [{f(ci[0])}, {f(ci[1])}]")
 print("paired ΔF1 FINAL_JRV - E1_CAL on the reserve:", f(H["reserve_delta_vs_e1_cal"]),
       f"[{f(H['reserve_delta_vs_e1_cal_ci_lo'])}, {f(H['reserve_delta_vs_e1_cal_ci_hi'])}]")
+print("paired ΔF1 FINAL_JRV - E1 on the reserve:", f(H["reserve_delta_vs_e1"]),
+      f"[{f(H['reserve_delta_vs_e1_ci_lo'])}, {f(H['reserve_delta_vs_e1_ci_hi'])}]",
+      "| in CV:", f(H["cv_delta_vs_e1"]), f"[{f(H['cv_delta_vs_e1_ci_lo'])}, {f(H['cv_delta_vs_e1_ci_hi'])}]")
 p = res["FINAL_JRV_pairs"]
 print("NEI on non-evidence:", f"{p['nei_detection_on_non_evidence']:.1%}", "| false positives from non-evidence:",
       f"{p['false_positive_share_from_non_evidence']:.1%}", "| ECE", f(p["ece"]), "| Brier", f(p["brier"]))
@@ -413,8 +416,9 @@ outer-fold results were used for model selection (gates, candidate and epochs), 
 some optimism in them is expected. The cause of the gap has not been measured, and none is claimed. On the reserve,
 FINAL_JRV's F1 is below E1_CAL's, and the 95% CI of the paired difference includes zero. The reserve therefore does
 not confirm the CV advantage of FINAL_JRV over E1_CAL: **FINAL_JRV's cross-validation advantage over E1_CAL did not
-replicate on the reserve.** Both systems scored higher F1 than E1 as frozen; these are observed improvements (no paired
-confidence interval against E1 was computed, so no statistical significance is claimed). The reserve has 117
+replicate on the reserve.** Both systems scored higher F1 than E1 as frozen. For FINAL_JRV the paired ΔF1 against E1
+has a 95% CI above zero on the reserve and in CV (printed by the cell above); E1_CAL gains as much, so the gain is
+credited to calibrated abstention rather than to the joint architecture. The reserve has 117
 claims, so the intervals are wide. On CV, FINAL_JRV's advantage holds only for the label decision. At the sentence
 level, and for label + rationale, E1_CAL scores higher (Sections 14 and 16a): E1's dedicated sentence ranker selects
 rationales better than the joint model's rationale head under the chosen threshold.
@@ -702,8 +706,8 @@ md("""
 Retraining one SciBERT model jointly for labels and rationales, on the windows and retrieved negatives it meets at
 inference, raised NEI detection on irrelevant abstracts and passed both pre-registered gates on cross-validation,
 although its rationale selection is weaker than E1's dedicated ranker. The
-single reserve evaluation shows a higher F1 than E1 as frozen (an observed improvement, not tested with a paired
-interval). FINAL_JRV's cross-validation advantage over E1_CAL did not replicate on the reserve. E1_CAL
+single reserve evaluation shows a higher F1 than E1 as frozen (paired 95% CI above zero, printed in the reserve
+section). FINAL_JRV's cross-validation advantage over E1_CAL did not replicate on the reserve. E1_CAL
 applies the same calibration and abstention machinery to the old models. Calibration and abstention therefore account
 for much of the improvement over E1. All numbers are in the tables above and in the report.
 

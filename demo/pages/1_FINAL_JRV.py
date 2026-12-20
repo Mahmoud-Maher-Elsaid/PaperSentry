@@ -42,7 +42,9 @@ def limitations_panel(summary: dict) -> list[str]:
         f"{h['reserve_e1_f1']:.4f}. FINAL_JRV did not beat E1_CAL on the reserve (paired ΔF1 "
         f"{h['reserve_delta_vs_e1_cal']:.4f}, CI {h['reserve_delta_vs_e1_cal_ci_lo']:.4f} to "
         f"{h['reserve_delta_vs_e1_cal_ci_hi']:.4f}): the cross-validation advantage over E1_CAL did not "
-        "replicate on the reserve. The higher F1 than E1 is an observed improvement (no paired test against E1).",
+        f"replicate on the reserve. Against E1 as frozen the paired ΔF1 is {h['reserve_delta_vs_e1']:.4f} "
+        f"(CI {h['reserve_delta_vs_e1_ci_lo']:.4f} to {h['reserve_delta_vs_e1_ci_hi']:.4f}), excluding zero; "
+        "E1_CAL gains as much, so this is credited to calibrated abstention, not to the joint architecture.",
         f"Cross-validation (development evidence, used for model selection): mean outer F1 "
         f"{h['cv_mean_f1_final_jrv']:.4f} (E1_CAL {h['cv_mean_f1_e1_cal']:.4f}, E1 {h['cv_mean_f1_e1']:.4f}).",
         "Single training seed; small evaluation sets; closed 5,183-abstract corpus.",
