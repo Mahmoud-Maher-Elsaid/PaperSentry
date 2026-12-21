@@ -9,7 +9,7 @@ from pathlib import Path
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[2]
-for rel in ("src", "v2/src", "v3/src"):
+for rel in ("src", "v2/src", "v3/src", "demo"):
     if str(ROOT / rel) not in sys.path:
         sys.path.insert(0, str(ROOT / rel))
 
@@ -38,6 +38,40 @@ def pipeline():
     from final_jrv.pipeline import Pipeline
 
     return Pipeline(), threading.Lock()
+
+
+@st.cache_resource(show_spinner=False)
+def public_pipeline():
+    """Public-bundle mode (D-062): the same Pipeline code with files from the verified public bundle."""
+    import public_bundle
+
+    return public_bundle.public_pipeline(), threading.Lock()
+
+
+def download_section(pub: dict) -> None:
+    """Offer the verified download when the local frozen run files are absent."""
+    import public_bundle
+
+    st.info(f"The local frozen run files are not in this copy of the repository (they are git-ignored). The same "
+            f"frozen model is published on the Hugging Face Hub as `{pub.get('repo_id')}` at the pinned revision "
+            f"`{str(pub.get('revision'))[:12]}`. Download it with the official SciFact corpus and the MiniLM retriever "
+            f"(about {pub['bytes'] / 1e6:.0f} MB; every file is checked against the SHA-256 in "
+            "`models/PUBLIC_MODEL_MANIFEST.json`). Model licence: CC BY-NC 4.0 (non-commercial). "
+            f"See [What runs from a fresh clone]({README_FRESH_CLONE}).")
+    st.code("python scripts/download_model.py\npython scripts/download_scifact.py", language="bash")
+    with st.expander("Files not yet present or not verified"):
+        st.write("\n".join(f"* {p}" for p in pub["problems"]))
+    if st.button(f"Download model and data (~{pub['bytes'] / 1e6:.0f} MB)"):
+        with st.status("Downloading and verifying…", expanded=True) as box:
+            try:
+                public_bundle.download_model(log=box.write)
+                public_bundle.download_scifact(log=box.write)
+            except Exception as error:  # noqa: BLE001 - shown to the user, nothing is used unverified
+                box.update(label="Download failed; nothing unverified is used", state="error")
+                st.error(str(error))
+                return
+            box.update(label="Downloaded and verified", state="complete")
+        st.rerun()
 
 
 st.title("PaperSentry · FINAL_JRV")
@@ -89,16 +123,33 @@ with st.form("claim"):
     explain = st.checkbox("Integrated Gradients for the top directional decision (slower)")
     go = st.form_submit_button("Verify", type="primary")
 missing = missing_frozen_files()
-if go and claim.strip() and MANIFEST.exists() and missing:
-    st.error("The frozen FINAL_JRV system cannot run in this copy of the repository: these files from the freeze "
-             "manifest are missing:\n\n" + "\n".join(f"* `{path}`" for path in missing) + "\n\nThe fine-tuned "
-             "checkpoint and its calibration are not published (about 440 MB of weights, and run files derived from "
-             f"the datasets). See [What runs from a fresh clone]({README_FRESH_CLONE}) in the README. The verified "
-             "results remain available in the sidebar, the executed notebook, the PDF report and the voyage.")
+public = None
+if MANIFEST.exists() and missing:
+    import public_bundle
+
+    public = public_bundle.status()
+    if public["available"]:
+        st.info(f"Mode: verified public bundle · `{public['repo_id']}` @ `{public['revision'][:12]}` · every file "
+                "SHA-256-checked against models/PUBLIC_MODEL_MANIFEST.json (the local frozen run files are absent)")
+    else:
+        download_section(public)
+elif MANIFEST.exists():
+    st.caption("Mode: local frozen files (SHA-256 verified against FREEZE_MANIFEST.json at start-up)")
+if go and claim.strip() and MANIFEST.exists() and missing and not public["available"]:
+    st.error("The frozen FINAL_JRV system cannot run yet in this copy of the repository: these files from the freeze "
+             "manifest are missing:\n\n" + "\n".join(f"* `{path}`" for path in missing) + "\n\nUse the verified "
+             "download above (or the two commands shown), or see "
+             f"[What runs from a fresh clone]({README_FRESH_CLONE}) in the README. The verified results remain "
+             "available in the sidebar, the executed notebook, the PDF report and the voyage.")
 elif go and claim.strip() and MANIFEST.exists():
-    pipe, lock = pipeline()
-    st.caption(f"Checkpoint {pipe.manifest['files']['weights']['path']} · SHA-256 verified at start-up against the freeze "
-               f"manifest · device {pipe.device}")
+    pipe, lock = public_pipeline() if missing else pipeline()
+    if missing:
+        st.caption(f"Public bundle {pipe.public['model']['repo_id']} @ {pipe.public['model']['revision'][:12]} · "
+                   f"model.safetensors SHA-256 {pipe.manifest['files']['weights']['sha256'][:12]}… verified · "
+                   f"device {pipe.device}")
+    else:
+        st.caption(f"Checkpoint {pipe.manifest['files']['weights']['path']} · SHA-256 verified at start-up against "
+                   f"the freeze manifest · device {pipe.device}")
     with st.spinner("Retrieving and verifying…"), lock:
         docs = pipe.verify(claim.strip())
     for d in docs:

@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "purpose": "Pinned, hash-verified download of the frozen FINAL_JRV model and the data the demo needs (scripts/download_model.py, scripts/download_scifact.py, demo public-bundle mode).",
+  "model": {
+    "repo_id": "Mahmoud-Maher1210/papersentry-final-jrv",
+    "revision": "9e66e9d6b9fbc29817b722af068674106453ae56",
+    "url": "https://huggingface.co/Mahmoud-Maher1210/papersentry-final-jrv",
+    "licence": "CC BY-NC 4.0 (weights, config, calibration, card); inference.py MIT; base model Apache-2.0",
+    "files": {
+      "calibration.json": {
+        "sha256": "0f16a36aa9e80b3f10653981d2dc9273577021879356f9fe9446ec710fa7fb1f",
+        "bytes": 58739,
+        "kind": "byte-identical copy",
+        "source_sha256": "0f16a36aa9e80b3f10653981d2dc9273577021879356f9fe9446ec710fa7fb1f"
+      },
+      "config.json": {
+        "sha256": "d38ec7bcd3450205336d967830a4ee730b01bf8d4a31ad8d622770ec0566757b",
+        "bytes": 2570,
+        "kind": "derived"
+      },
+      "inference.py": {
+        "sha256": "5ec3a8bc75dd6f18e871c3b1965f8ee5fbf3291d0d71a471c13d74a6c76ca7bf",
+        "bytes": 12961,
+        "kind": "written for this release"
+      },
+      "LICENSE": {
+        "sha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+        "bytes": 19347,
+        "kind": "written for this release"
+      },
+      "LICENSE-APACHE-2.0-SciBERT.txt": {
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "bytes": 11357,
+        "kind": "written for this release"
+      },
+      "model.safetensors": {
+        "sha256": "ff276036dd6c3f55b042821d6200079ecb06c26e8f2c54e21765436e0fe5f505",
+        "bytes": 439710552,
+        "kind": "derived",
+        "source_sha256": "458c06998ad65909c2d63e00e7b993100db6ed9f7b98c6a27cf2fa715538adc3"
+      },
+      "NOTICE": {
+        "sha256": "94f23c97ad862c3322c8eb624a27b8119a8c465e30a5a8adbe6966d2831717e7",
+        "bytes": 2183,
+        "kind": "written for this release"
+      },
+      "README.md": {
+        "sha256": "701d2039944bff2916e221a22b7896f50605d3274b1c4a50a4847ad2ac01e730",
+        "bytes": 12896,
+        "kind": "written for this release"
+      },
+      "special_tokens_map.json": {
+        "sha256": "d2207e01f191626729e08582912c9bf23876883924839b2bbee97489f804e00e",
+        "bytes": 125,
+        "kind": "derived"
+      },
+      "tokenizer_config.json": {
+        "sha256": "1c94c2f473d0f225a2c77b4274676698ffa5b0816b48e204d4498b5f3abfc89e",
+        "bytes": 339,
+        "kind": "derived"
+      },
+      "vocab.txt": {
+        "sha256": "f0a650346e51ede8996710f79ba65d83fdb8da05b159f17037b74ba4e3a36c6f",
+        "bytes": 227845,
+        "kind": "byte-identical copy",
+        "source_sha256": "f0a650346e51ede8996710f79ba65d83fdb8da05b159f17037b74ba4e3a36c6f"
+      },
+      "MANIFEST.json": {
+        "sha256": "acb3294c2f89ff5fcac064e4c6587e7d7fa8ab7e0925ced561abea6c18cab586",
+        "bytes": 3186,
+        "kind": "file list with hashes (this release)"
+      }
+    }
+  },
+  "frozen": {
+    "weights_sha256": "458c06998ad65909c2d63e00e7b993100db6ed9f7b98c6a27cf2fa715538adc3",
+    "calibration_sha256": "0f16a36aa9e80b3f10653981d2dc9273577021879356f9fe9446ec710fa7fb1f",
+    "derivation": "model.safetensors is a weights-only export of the frozen best.pt (all 203 tensors equal); calibration.json is a byte-identical copy (docs/final/MODEL_EQUIVALENCE_REPORT.md)"
+  },
+  "decision": {
+    "k": 3,
+    "tau_label": 0.34,
+    "tau_rat": 0.3,
+    "temperature": 1.116100321149802
+  },
+  "retriever": {
+    "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "licence": "Apache-2.0",
+    "use": "off the shelf (not fine-tuned); corpus embeddings rebuilt locally",
+    "files": {
+      "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+      "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+      "model.safetensors": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db"
+    },
+    "bytes": 91567205
+  },
+  "scifact": {
+    "url": "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz",
+    "sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+    "bytes": 3115079,
+    "member": "data/corpus.jsonl",
+    "corpus_sha256": "b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62",
+    "licence": "corpus abstracts ODC-By 1.0 (from S2ORC); see THIRD_PARTY_NOTICES.md",
+    "note": "hashes recorded from the project's own copy of the official release"
+  }
+}

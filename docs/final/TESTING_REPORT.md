@@ -1,5 +1,30 @@
 # TESTING_REPORT (FINAL_JRV)
 
+## Portfolio release v1.1 (D-062), 2026-12-21 (summary run_id 551eab8ed5566b58)
+
+The frozen FINAL_JRV model was published on the Hugging Face Hub as `Mahmoud-Maher1210/papersentry-final-jrv` at
+revision `9e66e9d6b9fbc29817b722af068674106453ae56`. Nothing was retrained, recalibrated or rescored, and the reserve
+was not accessed. The heartbeat and the seal access record were hashed before and after: unchanged.
+
+| Check | Result |
+|---|---|
+| Equivalence (`tools/model_release/equivalence.py`) | 203/203 tensors equal; tokenizer identical on 51,185 texts; 250/250 development claim-abstract pairs with bit-identical logits and rationale probabilities and equal decisions, on CPU and on CUDA; the 4 saved notebook demo claims reproduced |
+| Model card check (`model_card.py --check`) | 135 numbers, all source values; 0 leak findings; no private strings |
+| Private Hub upload | every file downloaded at the pinned revision equals MANIFEST.json (12/12) |
+| Download path on the private copy | `scripts/download_model.py` and `download_scifact.py` verified every file; public-mode check OK |
+| Anonymous download after publishing (no token, empty cache) | 12/12 files equal `models/PUBLIC_MODEL_MANIFEST.json`; `test_hub_files_match_manifest_online` passed; the card's `inference.py` example reproduces the frozen CPU decisions exactly |
+| Official SciFact archive | byte-identical to the project's copy (SHA-256 11c62128…) |
+| Rebuilt retrieval (fresh clone, CPU and CUDA) | 50/50 development claims: top-20 equal to the frozen pools |
+| Fresh clone of the public GitHub repository (branch `portfolio-v1.1`, empty HF cache) | downloads 2 min 50 s (model) and 22 s (corpus and index, with GPU); every hash verified; public-mode check OK on CPU and CUDA |
+| Streamlit in the fresh clone | AppTest: mode "verified public bundle" with revision; demo claims 12, 28, 32 display the frozen labels, confidences (91%, 98%, 94% for the top abstract) and rationales; headless HTTP 200 and health OK, stopped by PID. Clean clone before download: download button shown, 0 exceptions |
+| Tests, fresh clone | root 34 passed (33 passed and 1 skipped before the download); V3 72 passed, 28 skipped; V2 15 passed, 9 skipped, 2 known data failures (frozen `v2/` tree) |
+| Tests, local | root 34, V2 26, V3 100 passed |
+| Links | 60 relative links, 0 broken; Hub model page and pinned card: HTTP 200 |
+| Consistency, voyage, notebooks | consistency OK; voyage 20/20; both notebooks: 0 error outputs, 0 leak findings |
+| Frozen ledger | see `docs/final/PORTFOLIO_RELEASE_REPORT.md` |
+
+`scripts/phase2_independent_verify.py` was not run, because it rescores the reserve.
+
 ## Public release fixes (D-060), 2026-12-21 (summary run_id 551eab8ed5566b58)
 
 No retraining, recalibration, rescoring or reserve access. Commands that execute project code wrote their temporary

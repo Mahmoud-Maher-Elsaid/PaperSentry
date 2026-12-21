@@ -28,3 +28,13 @@
 - [x] `-Stage verify` rerun: exit 0 (`phase2/verify.json`)
 - [x] Phase 3 committed on `phase3-voyage-audit`, pushed and merged into `main`
 - [ ] Demonstration video — **none exists** in the repository; not created or claimed
+
+## Portfolio release v1.1 (2026-12-21, D-062)
+
+- [x] G1: model release rights verified from primary sources (`docs/final/MODEL_RELEASE_RIGHTS.md`); CC BY-NC 4.0
+- [x] G2: weights-only export tensor-identical; logits and decisions identical on 250 development pairs (CPU and CUDA); saved demo outputs reproduced (`docs/final/MODEL_EQUIVALENCE_REPORT.md`)
+- [x] G3: model card generated from summary.json; metric, leak and privacy check passed
+- [x] G4: private upload verified, then public; anonymous download 12/12 hashes; retrieval top-20 reproduced (50/50)
+- [x] Fresh clone of the public repository: verified downloads, Streamlit reproduces the 3 demo claims, HTTP 200, tests as documented
+- [x] Frozen ledger unchanged (only the D-050 heartbeat vs the original); consistency OK; voyage 20/20; `pipeline.py` unchanged
+- [ ] GitHub About, topics, tag `v1.1-portfolio` and release with 6 hash-verified assets (ticked in the follow-up commit after the release) (`docs/final/PORTFOLIO_RELEASE_REPORT.md`)
