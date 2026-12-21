@@ -222,7 +222,7 @@ PaperSentry's own code is released under the [MIT licence](LICENSE). Datasets, d
 
 ## AI assistance
 
-This project was built with AI assistance (Claude Code). `AGENTS.md` and `CLAUDE.md` are the instructions that were used for the AI coding assistant. Audits and claim grouping were AI-assisted, as stated in the limitations, and every reported number is produced by scripts from saved artifacts.
+This project was built with AI assistance (Claude Code). The instructions given to the AI coding assistant (`AGENTS.md`, `CLAUDE.md`) are kept locally and are no longer tracked from D-063 on; they remain in the git history up to commit e41b403. Audits and claim grouping were AI-assisted, as stated in the limitations, and every reported number is produced by scripts from saved artifacts.
 
 ## Earlier project stages
 

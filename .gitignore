@@ -54,8 +54,13 @@ v3/results/FINAL_JRV/notebook_check.json
 credentials*.json
 *.secret
 
-# Local AI-assistant settings (never committed)
-.claude/
+# Local AI-assistant settings, at any depth (never committed)
+**/.claude/
 
 # Public model manifest (D-062): pinned Hub revision and file hashes
 !models/PUBLIC_MODEL_MANIFEST.json
+
+# AI-assistant instruction files, at any depth: kept locally, not tracked (D-063)
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md

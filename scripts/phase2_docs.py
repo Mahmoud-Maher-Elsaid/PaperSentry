@@ -451,8 +451,9 @@ def readme() -> str:
         "weights and other third-party content keep their own licences: see "
         "[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). To cite the project, use [CITATION.cff](CITATION.cff).", "",
         "## AI assistance", "",
-        "This project was built with AI assistance (Claude Code). `AGENTS.md` and `CLAUDE.md` are the instructions that "
-        "were used for the AI coding assistant. Audits and claim grouping were AI-assisted, as stated in the "
+        "This project was built with AI assistance (Claude Code). The instructions given to the AI coding assistant "
+        "(`AGENTS.md`, `CLAUDE.md`) are kept locally and are no longer tracked from D-063 on; they remain in the git "
+        "history up to commit e41b403. Audits and claim grouping were AI-assisted, as stated in the "
         "limitations, and every reported number is produced by scripts from saved artifacts.", "",
         "## Earlier project stages", "",
         "The STANDARD, V2 and V3 stages, with their runbooks and protocols, are documented in `docs/` and `v3/`. Their "

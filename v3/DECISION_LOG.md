@@ -593,3 +593,19 @@ CONFIRMATORY_UNSEAL: scifact-internal-reserve
 - **Repository.** `demo/public_bundle.py` adds a public-bundle mode that reuses `final_jrv.pipeline.Pipeline` unchanged; `pipeline.py` and its hash verification are not modified. Also added: `scripts/download_model.py`, `scripts/download_scifact.py`, `tools/model_release/`, `tests/test_public_bundle.py` and `tests/fixtures/public_bundle_expected.json` (development claims only).
 - **Fresh clone of the public repository:** downloads verified; Streamlit reproduces the frozen decisions for the 3 demo claims; HTTP 200; tests pass, except the documented skips and the 2 known frozen V2 failures. Details: `docs/final/PORTFOLIO_RELEASE_REPORT.md`, `docs/final/TESTING_REPORT.md`.
 - **Worktree line endings:** after the D-060 merge, `core.autocrlf=true` had rewritten merged files, including this log, with CRLF. Content was unchanged, but the D-052/D-056 byte-prefix checks failed. The exact LF bytes were restored from git before this release began, and later checkouts and merges use `core.autocrlf=false`.
+
+## D-063 — Housekeeping: AI-assistant instruction files no longer tracked (2026-12-21)
+
+- **Review:** all 384 tracked files, at every depth, were searched for AI-tool configuration or instruction files
+  (`AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `.claude/`, and Cursor, Copilot, Aider, MCP and editor settings). Only
+  the root `AGENTS.md` and `CLAUDE.md` were tracked; `.claude/` was already ignored.
+- **Change:** `AGENTS.md` and `CLAUDE.md` were removed from the tracked tree at the operator's request. `.gitignore`
+  now covers `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md` and `.claude/` at any depth. The local copies are kept. The
+  files remain in the git history up to commit e41b403; history was not rewritten and no tag was moved.
+- **Historical metadata:** 17 earlier commits, from 07609f5 to 69d5e5c, carry a `Co-Authored-By: Claude` trailer, and
+  18 commits use an earlier author e-mail address. Commits since D-059 use the noreply identity with no trailer. The
+  earlier metadata cannot change without rewriting history, which was not done.
+- **Disclosure kept:** the README's AI-assistance statement still says the project was built with Claude Code and names
+  both instruction files, with where they can still be found.
+- **Effect:** no code, test, script or generator reads either file, and neither is in the fingerprint ledger. No
+  result, threshold, checkpoint, prediction or frozen artifact changed; the reserve was not accessed.
