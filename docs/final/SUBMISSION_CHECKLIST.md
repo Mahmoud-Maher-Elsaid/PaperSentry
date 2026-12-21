@@ -37,4 +37,4 @@
 - [x] G4: private upload verified, then public; anonymous download 12/12 hashes; retrieval top-20 reproduced (50/50)
 - [x] Fresh clone of the public repository: verified downloads, Streamlit reproduces the 3 demo claims, HTTP 200, tests as documented
 - [x] Frozen ledger unchanged (only the D-050 heartbeat vs the original); consistency OK; voyage 20/20; `pipeline.py` unchanged
-- [ ] GitHub About, topics, tag `v1.1-portfolio` and release with 6 hash-verified assets (ticked in the follow-up commit after the release) (`docs/final/PORTFOLIO_RELEASE_REPORT.md`)
+- [x] GitHub About, topics, tag `v1.1-portfolio` (on f2aa677) and release with 6 hash-verified assets (`docs/final/PORTFOLIO_RELEASE_REPORT.md`)
