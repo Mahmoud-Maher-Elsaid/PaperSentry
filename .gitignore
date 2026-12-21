@@ -56,3 +56,6 @@ credentials*.json
 
 # Local AI-assistant settings (never committed)
 .claude/
+
+# Public model manifest (D-062): pinned Hub revision and file hashes
+!models/PUBLIC_MODEL_MANIFEST.json

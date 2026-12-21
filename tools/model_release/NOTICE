@@ -1,0 +1,27 @@
+PaperSentry FINAL_JRV (fine-tuned joint claim verifier)
+Copyright (c) 2026 Mahmoud Maher
+
+The model weights in this repository (model.safetensors), its configuration, calibration and model card are
+licensed under the Creative Commons Attribution-NonCommercial 4.0 International licence (see LICENSE).
+inference.py is code copied from PaperSentry (https://github.com/Mahmoud-Maher-Elsaid/PaperSentry) and keeps that
+project's MIT licence (Copyright (c) 2026 Mahmoud Maher), stated in its header.
+
+-----------------------------------------------------------------------------------------------------------------
+Base model: SciBERT (allenai/scibert_scivocab_uncased, revision 24f92d32b1bfb0bcaf9ab193ff3ad01e87732fc1)
+Copyright the Allen Institute for AI. Licensed under the Apache License, Version 2.0
+(https://github.com/allenai/scibert, LICENSE.txt; a copy is in LICENSE-APACHE-2.0-SciBERT.txt).
+Modifications: the SciBERT encoder weights were fine-tuned, and a label head and a rationale head were added and
+trained, for scientific claim verification on SciFact (PaperSentry FINAL_JRV, 2026). vocab.txt is the unmodified
+SciBERT vocabulary. The upstream repository has no NOTICE file.
+Citation: Beltagy, Lo and Cohan. SciBERT: A Pretrained Language Model for Scientific Text. EMNLP 2019.
+
+-----------------------------------------------------------------------------------------------------------------
+Training data: SciFact (Wadden et al., Fact or Fiction: Verifying Scientific Claims, EMNLP 2020;
+https://github.com/allenai/scifact). The upstream LICENSE.md (since 2023-09-28, commit a5254a1) releases the claims
+and evidence annotations under CC BY 4.0 and the corpus abstracts under ODC-By 1.0; the original 2020 release and the
+Hugging Face dataset card (allenai/scifact) state CC BY-NC 2.0. These weights are released non-commercially
+(CC BY-NC 4.0), which is consistent with either statement.
+
+Corpus abstracts: from the Semantic Scholar S2ORC corpus (Lo, Wang, Neumann, Kinney and Weld. S2ORC: The Semantic
+Scholar Open Research Corpus. ACL 2020), licensed under the Open Data Commons Attribution License (ODC-By) 1.0.
+No dataset text is redistributed in this repository.

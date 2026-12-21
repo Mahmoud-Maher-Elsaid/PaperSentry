@@ -50,8 +50,24 @@ metrics are published.
 | SciBERT `allenai/scibert_scivocab_uncased` (Beltagy, Lo, Cohan, 2019, EMNLP) | `24f92d32b1bfb0bcaf9ab193ff3ad01e87732fc1` | Apache 2.0 (repository [allenai/scibert](https://github.com/allenai/scibert/blob/master/LICENSE.txt); the Hugging Face card has no licence tag) | https://huggingface.co/allenai/scibert_scivocab_uncased |
 | Sentence-Transformers `all-MiniLM-L6-v2` | `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` | Apache 2.0 (Hugging Face tag `license:apache-2.0`) | https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2 |
 
-The fine-tuned PaperSentry checkpoints are derived from SciBERT. They are not published (see "What runs from a fresh
-clone" in the [README](README.md)).
+The PaperSentry checkpoints are fine-tuned from SciBERT. The repository does not redistribute the SciBERT or MiniLM
+weights; the demo downloads MiniLM from its original repository at the revision above.
+
+## Published model: PaperSentry FINAL_JRV (D-062)
+
+The frozen final model is published on the Hugging Face Hub as
+[Mahmoud-Maher1210/papersentry-final-jrv](https://huggingface.co/Mahmoud-Maher1210/papersentry-final-jrv), pinned
+to revision `9e66e9d6b9fbc29817b722af068674106453ae56`. It is licensed separately from this repository's MIT code:
+
+- weights, configuration, calibration and model card: **CC BY-NC 4.0**, chosen because the SciFact licence statements
+  differ (see above);
+- the SciBERT base model and `vocab.txt`: Apache 2.0, with the licence text and a NOTICE file shipped in the Hub
+  repository;
+- `inference.py`: MIT.
+
+The training data are SciFact, with corpus abstracts from S2ORC (attributions as above). File hashes are in
+[models/PUBLIC_MODEL_MANIFEST.json](models/PUBLIC_MODEL_MANIFEST.json). Rights evidence:
+[docs/final/MODEL_RELEASE_RIGHTS.md](docs/final/MODEL_RELEASE_RIGHTS.md).
 
 ## Software (installed from PyPI, not vendored)
 

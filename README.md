@@ -89,13 +89,32 @@ Every number marked **R** (RECORDED) is read from a hash-registered artifact; ho
 
 Not in git: datasets, model weights and checkpoints (`v3/runs/`), caches, `.venv`. See [What runs from a fresh clone](#what-runs-from-a-fresh-clone).
 
+## Run the demo from a fresh clone
+
+The frozen FINAL_JRV model is published on the Hugging Face Hub: **[Mahmoud-Maher1210/papersentry-final-jrv](https://huggingface.co/Mahmoud-Maher1210/papersentry-final-jrv)**, pinned to revision `9e66e9d6b9fbc29817b722af068674106453ae56` ([model card](https://huggingface.co/Mahmoud-Maher1210/papersentry-final-jrv/blob/9e66e9d6b9fbc29817b722af068674106453ae56/README.md)). It is a weights-only export of the frozen checkpoint, proven tensor-identical, with identical logits and decisions ([MODEL_EQUIVALENCE_REPORT.md](docs/final/MODEL_EQUIVALENCE_REPORT.md)). **Model licence: CC BY-NC 4.0** (non-commercial; base model SciBERT Apache-2.0; see [MODEL_RELEASE_RIGHTS.md](docs/final/MODEL_RELEASE_RIGHTS.md)).
+
+```powershell
+git clone https://github.com/Mahmoud-Maher-Elsaid/PaperSentry
+cd PaperSentry
+.\scripts\setup.ps1                                 # creates .venv and installs requirements
+.\.venv\Scripts\python.exe scripts\download_model.py     # model from the Hub + MiniLM retriever
+.\.venv\Scripts\python.exe scripts\download_scifact.py   # official SciFact corpus
+.\.venv\Scripts\python.exe -m streamlit run demo\pages\1_FINAL_JRV.py
+```
+
+* The downloads total about 535 MB. Every file is checked against the SHA-256 in [models/PUBLIC_MODEL_MANIFEST.json](models/PUBLIC_MODEL_MANIFEST.json); a file that fails is deleted and refused. No token is needed. The files go to git-ignored folders (`models/final_jrv/`, `models/all-MiniLM-L6-v2/`, `.cache/public/`).
+* The model comes from the Hub at the pinned revision. The retriever is the off-the-shelf `sentence-transformers/all-MiniLM-L6-v2` at revision `1110a243fdf4`, from its original repository. The SciFact corpus comes from the official release, and its archive must match the project's own copy byte for byte. Nothing from the datasets is republished.
+* The BM25 and dense indexes are rebuilt locally on first use (about a minute on CPU). On 50 development claims, the rebuilt retrieval returns exactly the frozen top-20 pools.
+* Instead of the two commands, the demo page also offers a **Download model and data** button. The page shows which mode it runs in: local frozen files, or the verified public bundle with its revision.
+* Same decision code: the public mode reuses `final_jrv.pipeline.Pipeline` (only file locations differ), so labels, rationales and confidences equal the frozen system's. The tests in `tests/test_public_bundle.py` check this.
+
 ## What runs from a fresh clone
 
-The repository publishes the code, the executed notebooks, the PDF report, the voyage and every aggregate result. It does **not** publish the datasets, the fine-tuned checkpoint or the run folders. Without them, the following cannot run:
+The repository publishes the code, the executed notebooks, the PDF report, the voyage and every aggregate result. The frozen model is published separately on the Hugging Face Hub (above), and the demo runs from a fresh clone after the verified download. The repository does **not** publish the datasets, the original checkpoint file or the run folders. Without them, the following cannot run:
 
 | Component | Needs (not in git) |
 |---|---|
-| Streamlit demo (`demo/pages/1_FINAL_JRV.py`): claim verification | `v3/runs/FINAL_JRV/FINAL_A/best.pt` (the fine-tuned checkpoint, about 440 MB) and `v3/runs/FINAL_JRV/FINAL_A/calib.json`, both listed with their SHA-256 in `v3/results/FINAL_JRV/FREEZE_MANIFEST.json`; the SciBERT and MiniLM snapshots (`models/assets.json`, `.cache/hf/`); the SciFact corpus in `data/` |
+| Streamlit demo in **local frozen mode** | `v3/runs/FINAL_JRV/FINAL_A/best.pt` and `v3/runs/FINAL_JRV/FINAL_A/calib.json` (SHA-256 in `v3/results/FINAL_JRV/FREEZE_MANIFEST.json`), the SciBERT and MiniLM snapshots, and the corpus in `data/`. **Not needed for the public mode**: after `scripts/download_model.py` and `scripts/download_scifact.py`, the demo runs the same frozen model |
 | Re-executing `notebooks/PaperSentry_Final.ipynb` | `data/processed/`, `models/assets.json`, the CV run folders under `v3/runs/FINAL_JRV/` (curves, out-of-fold predictions) and the files above |
 | Re-executing `notebooks/PaperSentry_Agentic_Supplement.ipynb` | the STANDARD-stage models and metrics in `artifacts/` (about 13 GB) |
 | Data-dependent tests | `data/`, `models/assets.json`, `v2/runs/`. In a fresh clone the V3 tests that need them are skipped with the reason `requires local data: <path>`. Two V2 tests that need `data/processed/standard/` still fail with `FileNotFoundError`, because `v2/` is a frozen, fingerprinted tree and is not edited |
@@ -108,7 +127,7 @@ The repository publishes the code, the executed notebooks, the PDF report, the v
 * the executed notebooks with their outputs (`notebooks/*.ipynb` and the HTML exports);
 * the [PDF report](PaperSentry_Final_Report.pdf) and the offline [Interactive Evidence Voyage](PaperSentry_Interactive_Evidence_Voyage.html);
 * the aggregate results (`v3/results/FINAL_JRV/final/summary.json`, `reserve/metrics.json`, `reserve/confusion.csv`, figures);
-* the Streamlit page itself: it opens and shows the verified results; submitting a claim shows which frozen files are missing instead of failing;
+* the Streamlit page itself: before the download, it opens, shows the verified results and offers the verified download;
 * the tests: in a fresh clone the root suite passes (30), the V3 suite passes 72 and skips 28 with their reasons, and the V2 suite passes 15, skips 9 and has the 2 data failures noted above.
 
 ## Requirements and installation
