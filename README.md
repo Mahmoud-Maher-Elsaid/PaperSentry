@@ -104,7 +104,7 @@ cd PaperSentry
 
 * The downloads total about 535 MB. Every file is checked against the SHA-256 in [models/PUBLIC_MODEL_MANIFEST.json](models/PUBLIC_MODEL_MANIFEST.json); a file that fails is deleted and refused. No token is needed. The files go to git-ignored folders (`models/final_jrv/`, `models/all-MiniLM-L6-v2/`, `.cache/public/`).
 * The model comes from the Hub at the pinned revision. The retriever is the off-the-shelf `sentence-transformers/all-MiniLM-L6-v2` at revision `1110a243fdf4`, from its original repository. The SciFact corpus comes from the official release, and its archive must match the project's own copy byte for byte. Nothing from the datasets is republished.
-* The BM25 and dense indexes are rebuilt locally on first use (about a minute on CPU). On 50 development claims, the rebuilt retrieval returns exactly the frozen top-20 pools.
+* The BM25 and dense indexes are rebuilt locally on first use (22 s with a GPU in the fresh-clone test; longer on CPU). On 50 development claims, the rebuilt retrieval returns exactly the frozen top-20 pools.
 * Instead of the two commands, the demo page also offers a **Download model and data** button. The page shows which mode it runs in: local frozen files, or the verified public bundle with its revision.
 * Same decision code: the public mode reuses `final_jrv.pipeline.Pipeline` (only file locations differ), so labels, rationales and confidences equal the frozen system's. The tests in `tests/test_public_bundle.py` check this.
 
@@ -128,7 +128,7 @@ The repository publishes the code, the executed notebooks, the PDF report, the v
 * the [PDF report](PaperSentry_Final_Report.pdf) and the offline [Interactive Evidence Voyage](PaperSentry_Interactive_Evidence_Voyage.html);
 * the aggregate results (`v3/results/FINAL_JRV/final/summary.json`, `reserve/metrics.json`, `reserve/confusion.csv`, figures);
 * the Streamlit page itself: before the download, it opens, shows the verified results and offers the verified download;
-* the tests: in a fresh clone the root suite passes (30), the V3 suite passes 72 and skips 28 with their reasons, and the V2 suite passes 15, skips 9 and has the 2 data failures noted above.
+* the tests: in a fresh clone the root suite passes 33 and skips 1 (the public-bundle reproduction test, which runs once the model and corpus are downloaded: then 34 pass), the V3 suite passes 72 and skips 28 with their reasons, and the V2 suite passes 15, skips 9 and has the 2 data failures noted above.
 
 ## Requirements and installation
 
